@@ -1,0 +1,236 @@
+package com.nikodindon.memopousse.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nikodindon.memopousse.R
+import com.nikodindon.memopousse.data.RawCapture
+import com.nikodindon.memopousse.domain.CaptureRules
+import java.text.DateFormat
+import java.util.Date
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MemoPousseApp(model: CaptureViewModel) {
+    val notes by model.notes.collectAsStateWithLifecycle()
+    val draft by model.draft.collectAsStateWithLifecycle()
+    val saving by model.saving.collectAsStateWithLifecycle()
+    val error by model.error.collectAsStateWithLifecycle()
+    val loading by model.loading.collectAsStateWithLifecycle()
+    val loadFailed by model.loadFailed.collectAsStateWithLifecycle()
+    val savedId by model.savedId.collectAsStateWithLifecycle()
+    var screen by rememberSaveable { mutableStateOf("home") }
+    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var search by rememberSaveable { mutableStateOf("") }
+    val selected = notes.find { it.id == selectedId }
+    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val locale = LocalConfiguration.current.locales[0].language.takeIf { it == "en" } ?: "fr"
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val snapshot = notes.toList()
+            scope.launch {
+                val success = withContext(Dispatchers.IO) {
+                    try {
+                        val rows = JSONArray()
+                        snapshot.forEach { note ->
+                            rows.put(JSONObject().put("id", note.id)
+                                .put("original_text", note.originalText)
+                                .put("text", note.originalText)
+                                .put("created_at", java.time.Instant.ofEpochMilli(note.createdAt).toString())
+                                .put("updated_at", java.time.Instant.ofEpochMilli(note.createdAt).toString())
+                                .put("revision", 1)
+                                .put("language", note.language))
+                        }
+                        val json = JSONObject().put("schema_version", 1)
+                            .put("captures", rows).toString(2)
+                        val output = context.contentResolver.openOutputStream(uri, "wt")
+                            ?: throw java.io.IOException("Cannot open export destination")
+                        output.bufferedWriter(Charsets.UTF_8).use { it.write(json) }
+                        true
+                    } catch (_: java.io.IOException) { false }
+                    catch (_: SecurityException) { false }
+                }
+                snackbar.showSnackbar(context.getString(if (success) R.string.exported else R.string.export_error))
+            }
+        }
+    }
+    LaunchedEffect(savedId) {
+        if (savedId != null) {
+            selectedId = null
+            screen = "home"
+            model.consumeSaved()
+            snackbar.showSnackbar(context.getString(R.string.saved))
+        }
+    }
+    LaunchedEffect(error) {
+        if (error) {
+            snackbar.showSnackbar(context.getString(R.string.error))
+            model.clearError()
+        }
+    }
+    BackHandler(enabled = selectedId != null || screen != "home") {
+        if (!saving) { selectedId = null; screen = "home" }
+    }
+    val colors = if (isSystemInDarkTheme()) darkColorScheme(
+        primary = Color(0xFFA5D6A7), background = Color(0xFF121A15), surface = Color(0xFF18221B),
+    ) else lightColorScheme(
+        primary = Color(0xFF356A44), background = Color(0xFFF7FAF4), surface = Color(0xFFF7FAF4),
+        secondaryContainer = Color(0xFFE4F2DF),
+    )
+    MaterialTheme(colorScheme = colors) {
+        Scaffold(
+            topBar = {
+                TopAppBar(title = { Text(stringResource(if (screen == "capture") R.string.capture else R.string.app_name)) },
+                    navigationIcon = {
+                        if (selectedId != null || screen == "capture") {
+                            TextButton(enabled = !saving, onClick = { selectedId = null; screen = "home" }) {
+                                Text(stringResource(R.string.back))
+                            }
+                        }
+                    })
+            },
+            snackbarHost = { SnackbarHost(snackbar) },
+            bottomBar = {
+                if (screen != "capture" && selectedId == null) {
+                    NavigationBar {
+                        listOf("home" to R.string.home, "memory" to R.string.memory, "settings" to R.string.settings)
+                            .forEach { (route, label) ->
+                                NavigationBarItem(selected = screen == route,
+                                    onClick = { screen = route },
+                                    icon = { Text(when (route) { "home" -> "⌂"; "memory" -> "☘"; else -> "⚙" }) },
+                                    label = { Text(stringResource(label)) })
+                            }
+                    }
+                }
+            },
+        ) { padding ->
+            val contentModifier = Modifier.fillMaxSize().padding(padding).imePadding()
+            when {
+                selected != null -> {
+                    LazyColumn(modifier = contentModifier, contentPadding = PaddingValues(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        item { Text(stringResource(R.string.original), style = MaterialTheme.typography.headlineSmall) }
+                        item { Text(dateLabel(selected), style = MaterialTheme.typography.labelLarge) }
+                        item { Text(selected.originalText, style = MaterialTheme.typography.bodyLarge) }
+                        item { OutlinedButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete)) } }
+                    }
+                }
+                screen == "capture" -> {
+                    LazyColumn(modifier = contentModifier, contentPadding = PaddingValues(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        item { Text(stringResource(R.string.capture_help), style = MaterialTheme.typography.bodyLarge) }
+                        item {
+                            OutlinedTextField(value = draft, onValueChange = model::updateDraft,
+                                modifier = Modifier.fillMaxWidth(), enabled = !saving,
+                                label = { Text(stringResource(R.string.capture_hint)) }, minLines = 7,
+                                isError = draft.length > CaptureRules.MAX_LENGTH,
+                                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                                supportingText = { Text(stringResource(if (draft.length > CaptureRules.MAX_LENGTH) R.string.too_long else R.string.length, draft.length)) })
+                        }
+                        item {
+                            Button(onClick = { model.save(locale) }, enabled = CaptureRules.isValid(draft) && !saving,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                                Text(stringResource(if (saving) R.string.saving else R.string.save))
+                            }
+                        }
+                        item { Text(stringResource(R.string.local_only), style = MaterialTheme.typography.labelMedium) }
+                    }
+                }
+                screen == "settings" -> {
+                    LazyColumn(modifier = contentModifier, contentPadding = PaddingValues(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        item { Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.headlineSmall) }
+                        item { Text(stringResource(R.string.privacy_help)) }
+                        item { OutlinedButton(enabled = !loading && !loadFailed, onClick = { export.launch("memopousse-export.json") }) { Text(stringResource(R.string.export)) } }
+                        item { Text(stringResource(R.string.roadmap_title), style = MaterialTheme.typography.titleLarge) }
+                        item { Text(stringResource(R.string.roadmap_help)) }
+                    }
+                }
+                else -> {
+                    val visible = if (screen == "home") notes.take(10) else notes.filter {
+                        it.originalText.contains(search, ignoreCase = true)
+                    }
+                    LazyColumn(modifier = contentModifier, contentPadding = PaddingValues(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        if (screen == "home") {
+                            item {
+                                Text(stringResource(R.string.tagline), style = MaterialTheme.typography.headlineMedium)
+                                Spacer(Modifier.height(8.dp))
+                                Text(stringResource(R.string.offline))
+                            }
+                            item { Button(onClick = { screen = "capture" }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.add)) } }
+                            item { Text(stringResource(R.string.recent), style = MaterialTheme.typography.titleLarge) }
+                        } else {
+                            item { OutlinedTextField(value = search, onValueChange = { search = it },
+                                modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search)) }, singleLine = true) }
+                        }
+                        if (loading) {
+                            item { CircularProgressIndicator() }
+                        } else if (loadFailed) {
+                            item { Text(stringResource(R.string.load_error)) }
+                        } else if (notes.isEmpty()) {
+                            item {
+                                Text(stringResource(R.string.empty_title), style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.empty_help))
+                            }
+                        } else if (visible.isEmpty()) {
+                            item { Text(stringResource(R.string.no_results)) }
+                        }
+                        items(visible, key = { it.id }) { note ->
+                            Card(onClick = { selectedId = note.id }, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text(note.originalText, maxLines = 4, overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.bodyLarge)
+                                    Text(dateLabel(note), style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                        if (!loading && !loadFailed) {
+                            item { Text(stringResource(R.string.count, notes.size), style = MaterialTheme.typography.labelMedium) }
+                        }
+                    }
+                }
+            }
+        }
+        if (confirmDelete && selected != null) {
+            AlertDialog(onDismissRequest = { confirmDelete = false },
+                title = { Text(stringResource(R.string.delete_title)) },
+                text = { Text(stringResource(R.string.delete_help)) },
+                confirmButton = { TextButton(onClick = {
+                    model.delete(selected.id) { selectedId = null }
+                    confirmDelete = false
+                }) { Text(stringResource(R.string.delete)) } },
+                dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } })
+        }
+    }
+}
+
+@Composable
+private fun dateLabel(note: RawCapture): String = stringResource(
+    R.string.source_date, DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(note.createdAt)),
+)
