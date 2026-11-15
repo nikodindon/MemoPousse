@@ -3,7 +3,8 @@
 ## Implémenté
 
 - Aucun accès réseau Android, aucun micro, aucune permission stockage large.
-- Room dans l'espace privé de l'app, sauvegarde Android désactivée.
+- Room dans l'espace privé de l'app, allowBackup=false et règles XML explicites
+  excluant tous les domaines cloud/transfert appareil (Android 12+) et backup ancien.
 - Export à l'initiative de l'utilisateur, suppression locale confirmée.
 - API Bearer avec comparaison constante, secret >=32 caractères sans défaut.
 - SQLite paramétré, UUID validés, texte borné, schémas stricts, révisions optimistes.

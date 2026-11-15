@@ -1,196 +1,92 @@
-# État réel — 15 novembre 2026, itération 1
+# État du projet — correction Android du 15 novembre 2026
 
-## Mise à jour : diagnostic et réparation Git
+## Dépôt actif et publication
 
-Le dépôt local normal est désormais **`/home/niko/projects/memopousse/artifacts/MemoPousse-checkout`**.
-Il a été cloné depuis le bundle original, sans modifier ni supprimer celui-ci.
-Les 61 fichiers versionnés ont été comparés octet par octet avant les modifications
-documentaires : identiques. `git fsck --full` réussit, la branche main contient
-exactement d93ed03 → 773e0e2 → 30f5bba, et un commit de diagnostic vient ensuite.
-Le test d'écriture dans `.git` et le commit documentaire vérifient que les prochains
-commits peuvent fonctionner sans métadonnées externes dans /tmp.
+- Dépôt local normal : /home/niko/projects/memopousse/artifacts/MemoPousse-checkout.
+- Branche main ; origin = https://github.com/nikodindon/MemoPousse.git.
+- **Le dépôt GitHub existe et est privé**, confirmé via le connecteur pendant
+  cette session. La création et le push initiaux ont été effectués par le propriétaire.
+  Ne jamais recréer le repository.
+- Historique préservé : d93ed03 (backend), 773e0e2 (Android/CI), 30f5bba (documentation),
+  be5f69e (réparation Git). Le commit courant ajoute les corrections Android.
+- Le shell reste restreint : fetch/push peuvent échouer malgré l'accès du terminal
+  habituel. `git push origin main` a effectivement échoué avec
+  `Could not resolve host: github.com` ; le correctif est conservé localement,
+  non synchronisé depuis cette session. La CI de ce commit n'a pas été observée.
 
-**Cause locale déterminée :** `findmnt -T .git` dans le dossier initial montre un
-montage tmpfs `ro,nosuid,nodev,mode=555`. Ce `.git` est vide : ce n'est pas un dépôt
-endommagé, un problème de branche, de remote ou de propriétaire. L'utilisateur est
-niko (uid 1000), propriétaire du dossier ; la racine est inscriptible. Changer les
-modes Unix ne résoudrait pas un montage en lecture seule. Le nouveau `.git` est
-sur le volume ext4 inscriptible du workspace.
+## Fonctionnalités
 
-**Cause réseau déterminée :** dans cette session, la création d'une socket
-AF_INET/SOCK_STREAM lève `PermissionError(1, 'Operation not permitted')` et la
-résolution api.github.com échoue. `/proc/self/status` indique NoNewPrivs=1 et un
-filtre Seccomp actif. Cela établit une restriction de la session ; le diagnostic
-n'attribue pas chaque refus à une règle seccomp précise, faute d'accès à son détail.
-Aucun pare-feu, DNS hôte ou réglage Tailscale n'a été modifié.
+Capture texte Android locale Room, liste/recherche/détail, suppression confirmée,
+export JSON ; backend FastAPI/SQLite avec authentification, création idempotente,
+correction avec révision, lecture, suppression et export. Aucun LLM ni réseau requis
+pour enregistrer une découverte. Pas encore de synchronisation, audio, quiz ou FSRS.
 
-**Authentification distincte :** le connecteur GitHub renvoie bien le login
-`nikodindon` (identité confirmée). `gh auth status` signale un jeton invalide, mais
-les requêtes CLI ne joignent pas l'API ; ce message ne prouve pas une révocation.
-Aucune déconnexion ni modification des identifiants existants n'a été effectuée.
-Le connecteur retourne 404 sur MemoPousse : absence et restriction d'accès à un
-dépôt privé restent indiscernables. Ses outils ne proposent pas de création de
-repository. La recherche via Plugin Management n'a trouvé que ce plugin déjà connecté.
+## Corrections de cette session
 
-Le profil imposé à cette session interdit les élévations sandbox
-(`sandbox_approval: false`). Il n'existe donc pas de demande d'approbation ponctuelle
-utilisable par l'agent pour exécuter gh/git hors sandbox. L'autorisation du propriétaire
-sur les opérations Git ne modifie pas ce profil. Aucune protection n'a été contournée.
+- Trois erreurs Compose LocalContextGetResourceValueCall : stringResource dans le
+  composable, textes export actualisés par rememberUpdatedState et clés d'effets traduites.
+- Consommation de savedId après showSnackbar pour éviter l'annulation de l'effet.
+- Pluriels FR/EN avec pluralStringResource ; ressource dismiss inutilisée supprimée.
+- Règles explicites d'exclusion des sauvegardes et transferts Android, versions
+  anciennes et Android 12+, en complément de allowBackup=false.
+- Schéma Room réellement généré ajouté au suivi Git, sans changement de table.
+- 15 avertissements initiaux analysés : 4 traités, 11 annonces de nouvelles versions
+  acceptées sans modification arbitraire des dépendances. Aucun Lint désactivé/baseline.
 
-**Remotes du dépôt réparé :** origin = https://github.com/nikodindon/MemoPousse.git ;
-bundle-source = chemin du bundle original. L'ancien upstream vers le bundle a été
-retiré pour ne pas laisser croire à une synchronisation GitHub. Aucune branche
-origin/main distante n'a été obtenue ou inventée.
+## Validation réellement exécutée
 
-Dernières tentatives réelles depuis le nouveau dépôt :
+- **6 tests Kotlin/JUnit passent**, dont **3 tests ViewModel**, après recompilation
+  directe des sources avec Kotlin 2.2.21 et dépendances du modèle Gradle existant.
+- **13 tests backend passent** (5,19 s) avec uvloop ; Ruff check et format réussis.
+  Aucun code backend modifié. Le script pytest standard se bloque sur asyncio dans
+  ce contexte ; le lancement alternatif documenté dans ANDROID_VALIDATION passe.
+- XML et pluriels vérifiés ; toutes les ressources Android compilées avec aapt2.
+- Tests Room instrumentés et parcours UI non exécutés, car ADB ne démarre pas.
+- **Lint CLI hors ligne : No issues found**, sortie 0, avec les règles Compose
+  chargées explicitement et le manifeste actualisé ; aucune erreur de cache lors
+  du dernier essai. Cela ne remplace pas la tâche Gradle lintDebug complète.
+  Détails et limites dans docs/ANDROID_VALIDATION.md.
+- **La chaîne Gradle complète reste bloquée** : verrou wrapper global en lecture
+  seule ; cache temporaire essayé, mais service réseau interne Gradle interdit.
+- APK antérieur présent, signature valide, 11 262 442 octets ; daté du 15 novembre
+  à 11:47:37 CET et antérieur aux modifications. **Pas un APK corrigé recompilé.**
+- Les anciens XML Gradle attestent déjà 6 succès lors du lancement du propriétaire ;
+  ils ne sont pas présentés comme un nouveau build de cette session.
 
-```text
-gh repo view nikodindon/MemoPousse --json nameWithOwner,isPrivate,defaultBranchRef,url
-error connecting to api.github.com
+Rapport détaillé, erreurs exactes, inventaire Lint et commandes :
+[ANDROID_VALIDATION.md](ANDROID_VALIDATION.md).
 
-gh repo create nikodindon/MemoPousse --private --description <description du projet>
-error connecting to api.github.com
-
-git ls-remote origin refs/heads/main
-fatal: unable to access 'https://github.com/nikodindon/MemoPousse.git/': Could not resolve host: github.com
-
-git push -u origin main
-fatal: unable to access 'https://github.com/nikodindon/MemoPousse.git/': Could not resolve host: github.com
-```
-
-Git local réparé et historique préservé ; **publication GitHub toujours bloquée**.
-Existence distante, confidentialité, fichiers distants, égalité des HEAD et CI ne
-sont pas vérifiables. Il faut une session où l'exécution Git/gh dispose du réseau
-et, si nécessaire, d'une approbation sandbox autorisée. Aucun nouveau sprint démarré.
-Le nouveau bundle de reprise `artifacts/MemoPousse-git-recovery.bundle`, à la racine
-initiale du workspace, préserve aussi le commit documentaire. Le bundle itération 1
-reste inchangé. Les sections ci-dessous décrivent la livraison initiale et ses tests.
-
-## Résumé
-
-Fondations et première tranche de capture écrites. **Itération partiellement validée** :
-backend testé, tests Kotlin de règles exécutés, mais APK et livraison GitHub empêchés
-par les restrictions d'exécution. Aucun sprint majeur suivant n'est commencé.
-Le propriétaire doit examiner cette itération avant la suite.
-
-## Terminé dans le code
-
-- API FastAPI/SQLite : authentification obligatoire, captures UUID idempotentes,
-  lecture/liste, correction optimiste, suppression et export ; original intact.
-- Android Compose/Room : capture locale, liste, recherche, détail, suppression
-  confirmée, export JSON ; états chargement/écriture/erreur, brouillon SavedStateHandle.
-- Ressources françaises/anglaises, palette claire/sombre, aucune permission réseau.
-- Wrapper Gradle, tests JUnit/ViewModel/Room, script ADB ciblé et CI GitHub Actions.
-- Docker non-root, Compose limité au loopback, licence Apache-2.0 et documentation.
-
-## Audit observé
-
-| Outil | Résultat |
-|---|---|
-| Répertoire | vide initialement hors montages protégés |
-| Git | 2.43.0 ; `.git` monté en lecture seule, aucune branche initiale |
-| GitHub CLI | 2.65.0 ; accès API impossible dans le shell ; auth status signale échec |
-| Connecteur GitHub | get_repo nikodindon/MemoPousse retourne 404 ; aucune création de repo disponible |
-| Python | 3.12.3 ; FastAPI 0.162.0, Pydantic 2.13.4, pytest 9.0.3, HTTPX 0.28.1, Uvicorn 0.54.0 présents |
-| Java | OpenJDK 17.0.20.1 |
-| Gradle | pas de commande globale ; distribution 8.13 disponible en cache et exécutée |
-| Android SDK | plateformes 34/35/36, Build Tools 34/35/36/37 ; utilisé en lecture seule |
-| ADB | 1.0.41 / 34.0.4 ; démarrage du serveur interdit, socket 5037 refusé |
-| Émulateur | binaire présent, non démarré (restriction réseau/ADB) |
-| Docker | 29.9.0 ; accès au socket Docker refusé |
-| Compose | v5.6.0 ; validation de configuration réussie avec jeton de test synthétique |
-
-## Validations exécutées
-
-1. **13 tests backend passent**, dernière exécution 2,53 s : source exacte et
-   persistance après réouverture, validation, authentification, isolation entre
-   déploiements distincts, huit créations concurrentes d'un UUID (une seule insertion),
-   conflit de contenu, édition avec source préservée, conflit de révision, suppression,
-   export, pagination et refus de démarrage sans secret.
-2. **Ruff 0.17.3 check et format --check réussis** pour les six fichiers Python backend.
-   `compileall` backend réussi.
-3. **3 tests JUnit passent** après compilation directe Kotlin 2.2.21 : blancs rejetés,
-   Unicode/multiligne accepté et taille bornée. Reproductible :
-   `python3 scripts/test-kotlin-core.py` avec le cache Gradle prérempli.
-   Cela ne compile ni Compose, ni Room, ni le ViewModel et ne produit pas d'APK.
-4. XML Android et égalité des clés FR/EN vérifiés ; scripts shell vérifiés par `bash -n`.
-5. `docker compose config --quiet` réussi. Pas de build ou exécution Docker possible.
-6. Uvicorn démarre avec une base temporaire et un jeton synthétique puis s'arrête
-   proprement. Le smoke HTTP TCP avec curl échoue dans ce contexte restreint :
-   **pas de test réseau HTTP réussi**, seulement les tests ASGI réels en mémoire.
-
-Le TestClient standard se bloque ici sur les réveils asyncio inter-thread : l'envoi
-sur socket locale retourne Operation not permitted. Les mêmes tests ont été exécutés
-avec la politique uvloop déjà présente, sans modification du code applicatif :
+## Prochaine étape : terminal normal puis appareil
 
 ```bash
-python3 -c 'import uvloop,pytest; uvloop.install(); raise SystemExit(pytest.main(["-q", "-p", "no:cacheprovider", "backend/tests"]))'
+cd /home/niko/projects/memopousse/artifacts/MemoPousse-checkout/android
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+cd ..
+adb devices -l
+./scripts/test-adb.sh SERIAL_AUTORISE
 ```
 
-La CI utilise le lancement pytest standard dans un environnement normal. uvloop
-n'est pas une dépendance obligatoire de l'application ou de ses tests.
+Room est un test instrumenté : le script l'exécute avec un appareil autorisé.
+ADB échoue ici avec could not install *smartsocket* listener: Operation not permitted ;
+on ne peut donc pas conclure à l'absence de téléphone. Aucun appareil n'a été touché.
+Après compilation, valider capture, relance/persistance, recherche, détail, export,
+suppression confirmée, hors ligne, changement de langue et accessibilité.
 
-## Non validé / blocages
+En cas de push bloqué ici, depuis le terminal normal dans ce dépôt : git push origin main.
+Ne pas forcer le push ; ne pas déclarer la CI verte avant lecture du résultat.
 
-- **APK non compilé**, Gradle ne démarre pas son service de verrouillage :
-  `Could not determine a usable wildcard IP for this machine`.
-  Le premier essai de wrapper sans cache échoue aussi sur `SocketException:
-  Operation not permitted`. Distribution ensuite copiée vers /tmp pour ne pas
-  modifier les caches d'autres projets ; l'erreur réseau interne subsiste.
-- Room 2.8.5 n'est pas en cache. Son runtime/compilateur doivent être téléchargés
-  dans une session disposant d'un accès Maven. Le schéma KSP n'a pas encore été généré.
-- Tests ViewModel et test instrumenté de persistance Room **écrits, non exécutés**.
-  Aucun test Compose ou validation manuelle de l'interface n'est revendiqué.
-- **ADB : impossible de déterminer les appareils connectés**, et non constat d'absence
-  de téléphone. Aucun APK installé, aucune activité lancée, aucune donnée de téléphone touchée.
-- **GitHub : création privée tentée par gh, non aboutie** (API inaccessible).
-  Le 404 du connecteur ne permet pas d'affirmer que le dépôt n'existe pas sous
-  d'autres autorisations. Aucune publication publique, aucun dépôt existant modifié.
-- **Push tenté, sans succès ; CI non déclenchée et non observée.**
-- `pip check` global constate un conflit préexistant sans lien avec MemoPousse :
-  pygount 3.2.0 exige rich>=14 alors que rich 13.9.4 est installé. Aucun paquet
-  système/autre projet n'a été modifié ; le projet doit être installé dans son venv.
+## Contexte historique conservé
 
-## Historique et sauvegarde
+Le .git de la racine initiale /home/niko/projects/memopousse est un montage tmpfs
+vide en lecture seule. Le dépôt actif a été restauré dans artifacts/MemoPousse-checkout,
+avec son .git inscriptible. Le bundle original artifacts/MemoPousse-iteration1.bundle
+et le bundle de réparation Git ont été préservés dans la racine initiale.
+Les anciennes restrictions n'impliquent pas une déconnexion du compte : le terminal
+habituel a publié le dépôt et le connecteur le confirme aujourd'hui.
 
-Les métadonnées Git sont dans **`/tmp/memopousse-iteration1.git`** et le worktree
-reste ce répertoire. Le montage `.git` protégé n'a pas été changé.
+## Décisions en attente
 
-- `d93ed03` — API persistante authentifiée et tests.
-- `773e0e2` — application de capture hors ligne, tests et CI.
-- Le commit final ajoute les documents de livraison et la normalisation Git.
-
-Un bundle autonome est conservé dans **`artifacts/MemoPousse-iteration1.bundle`**.
-Les fichiers `artifacts/` sont locaux et ignorés par Git. Vérifier/restaurer dans
-un **nouveau dossier inscriptible**, sans écraser ce répertoire :
-
-```bash
-git --git-dir=/tmp/memopousse-iteration1.git bundle verify artifacts/MemoPousse-iteration1.bundle
-git clone artifacts/MemoPousse-iteration1.bundle ../MemoPousse-review
-```
-
-Le bundle restitue la branche main. Configurer ensuite le remote GitHub cible après
-vérification réelle de son existence et de ses droits. La commande Git normale
-dans le répertoire initial reste inutilisable tant que `.git` est protégé.
-
-## Prochaine reprise (après examen propriétaire)
-
-1. Ouvrir un checkout avec Git inscriptible et accès GitHub ; créer en privé si absent,
-   pousser sans forcer et vérifier les fichiers distants et la visibilité privée.
-2. Compiler avec Maven accessible, exécuter tests JVM/lint et corriger les erreurs
-   éventuelles ; committer le vrai schéma Room généré.
-3. Autoriser les sockets locaux de l'environnement ; tester l'API via HTTP et Docker.
-4. Tu peux brancher ton smartphone Android pour les tests ADB. Le serveur ADB doit
-   aussi être utilisable par cette session. Exécuter le script avec un SERIAL autorisé,
-   puis capture, arrêt/relance, hors ligne, recherche, export et navigation.
-5. Observer la CI et seulement ensuite entamer l'outbox/synchronisation HTTPS.
-
-## Décisions ouvertes et limites produit
-
-Un déploiement backend = un utilisateur. Pas de sync, import ou édition locale,
-micro, IA, quiz, FSRS, notifications ni exploration. Le choix FSRS reste à évaluer
-sur maintenance/licence/vecteurs de référence. Ajouter chiffrement de jeton Android
-et tombstones avant sync ; aucune clé n'est enregistrée sur appareil aujourd'hui.
-
-Le rapport complet est dans `docs/ITERATION_1_REPORT.md`. Ne pas qualifier cette
-livraison de validation complète des critères d'acceptation.
+Compléter le build Gradle et les tests physiques avant l'outbox/synchronisation HTTPS.
+FSRS reste à évaluer sur maintenance/licence/tests amont. Conserver l'original des
+captures et ne pas dupliquer la responsabilité des futures révisions côté backend.
+Aucun grand sprint fonctionnel supplémentaire engagé.

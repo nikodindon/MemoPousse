@@ -13,10 +13,15 @@ indépendante. L'application enregistre les découvertes sur le téléphone, san
 réseau ni IA. Les notes originales restent intactes. Recherche, détail, suppression
 confirmée et export JSON sont prévus dans l'interface.
 
-**État réel :** API validée par 13 tests, règles de saisie validées par 3 tests JVM.
-Compilation APK, tests ViewModel/Room, Docker et appareil physique restent à valider.
-La création GitHub et le push ont été empêchés par l'environnement d'exécution.
-Consulter [le rapport de validation](docs/PROGRESS.md) avant toute utilisation.
+**État actuel :** [le dépôt GitHub](https://github.com/nikodindon/MemoPousse) existe
+et sa visibilité privée est confirmée. Les trois erreurs Compose du rapport Lint
+ont été corrigées dans les sources ; pluriels et règles de sauvegarde sont ajustés.
+Lint CLI hors ligne ne signale aucune issue. Les 13 tests backend et les 6 tests
+Kotlin/JUnit (dont ViewModel) passent dans cette
+session avec les méthodes alternatives décrites dans le rapport. La chaîne Gradle
+complète après correction et les tests Room sur appareil restent à valider : les
+restrictions de cette session bloquent Gradle/ADB. Un APK antérieur existe mais ne
+contient pas ces corrections. Voir [la validation Android](docs/ANDROID_VALIDATION.md).
 
 ## Backend
 
@@ -63,7 +68,9 @@ cd android
 ```
 
 APK attendu : `android/app/build/outputs/apk/debug/app-debug.apk`.
-Il n'a pas encore pu être produit dans l'environnement initial.
+Un APK préexistant de 11 262 442 octets a été constaté ; il précède les corrections
+actuelles et ne prouve pas leur compilation. Relancer la commande ci-dessus dans
+un terminal autorisant Gradle avant installation.
 ID debug : `com.nikodindon.memopousse.debug`.
 Le français est la langue par défaut ; les ressources anglaises suivent la langue du système.
 
@@ -86,8 +93,8 @@ ruff format --check backend
 ```
 
 La CI prépare tests Python, lint, tests JVM, compilation APK et vérification Docker.
-Son succès n'a pas été observé faute de push. Dependabot surveillera les dépendances
-après publication privée.
+L'état de la CI n'a pas été observé pour les corrections actuelles ; le push depuis
+cette session reste soumis aux restrictions réseau. Dependabot est configuré.
 
 [Architecture](docs/ARCHITECTURE.md) · [Décisions](docs/DECISIONS/0001-local-first.md) ·
 [Feuille de route](docs/ROADMAP.md) · [Continuité Codex](AGENTS.md).

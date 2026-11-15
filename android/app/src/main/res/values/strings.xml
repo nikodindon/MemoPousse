@@ -18,12 +18,14 @@
     <string name="recent">Vos dernières découvertes</string>
     <string name="search">Rechercher dans mes découvertes</string>
     <string name="no_results">Aucune découverte ne correspond à cette recherche.</string>
-    <string name="count">%1$d découvertes conservées</string>
+    <plurals name="count">
+        <item quantity="one">%1$d découverte conservée</item>
+        <item quantity="other">%1$d découvertes conservées</item>
+    </plurals>
     <string name="length">%1$d / 20 000 caractères</string>
     <string name="too_long">Cette découverte dépasse 20 000 caractères.</string>
     <string name="error">Opération impossible. Votre saisie est conservée. Réessayez.</string>
     <string name="load_error">Lecture des découvertes impossible. Fermez puis relancez l’application pour réessayer.</string>
-    <string name="dismiss">Fermer</string>
     <string name="back">Retour</string>
     <string name="original">Découverte originale</string>
     <string name="source_date">Enregistrée le %1$s</string>

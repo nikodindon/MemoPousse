@@ -1,6 +1,15 @@
 # Changements
 
-## 0.1.0 — première itération, non publiée
+## Correctif Android — 15 novembre 2026
+
+- Corrige les ressources Compose des snackbars et la consommation de l'événement de sauvegarde.
+- Corrige les pluriels FR/EN et explicite les exclusions de sauvegarde/transfert Android.
+- Versionne le schéma Room réellement généré ; conserve toutes les versions de dépendances.
+- 6 tests JVM et 13 tests backend réussis ; Lint CLI hors ligne propre.
+- Nouveau build Gradle/APK et tests physiques encore bloqués dans cette session.
+- Dépôt GitHub privé désormais créé et confirmé ; la publication n'est plus à initialiser.
+
+## 0.1.0 — livraison initiale, avant publication GitHub
 
 - Application Kotlin/Compose : capture texte Room, liste, recherche, détail,
   suppression confirmée, export JSON via sélecteur de documents.

@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +50,11 @@ fun MemoPousseApp(model: CaptureViewModel) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val savedMessage = stringResource(R.string.saved)
+    val errorMessage = stringResource(R.string.error)
+    // Export can finish after a recomposition: read the latest translated messages.
+    val exportedMessage by rememberUpdatedState(stringResource(R.string.exported))
+    val exportErrorMessage by rememberUpdatedState(stringResource(R.string.export_error))
     val locale = LocalConfiguration.current.locales[0].language.takeIf { it == "en" } ?: "fr"
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
@@ -75,21 +81,22 @@ fun MemoPousseApp(model: CaptureViewModel) {
                     } catch (_: java.io.IOException) { false }
                     catch (_: SecurityException) { false }
                 }
-                snackbar.showSnackbar(context.getString(if (success) R.string.exported else R.string.export_error))
+                snackbar.showSnackbar(if (success) exportedMessage else exportErrorMessage)
             }
         }
     }
-    LaunchedEffect(savedId) {
+    LaunchedEffect(savedId, savedMessage) {
         if (savedId != null) {
             selectedId = null
             screen = "home"
+            snackbar.showSnackbar(savedMessage)
+            // Consuming earlier changes this effect's key and cancels the snackbar.
             model.consumeSaved()
-            snackbar.showSnackbar(context.getString(R.string.saved))
         }
     }
-    LaunchedEffect(error) {
+    LaunchedEffect(error, errorMessage) {
         if (error) {
-            snackbar.showSnackbar(context.getString(R.string.error))
+            snackbar.showSnackbar(errorMessage)
             model.clearError()
         }
     }
@@ -211,7 +218,7 @@ fun MemoPousseApp(model: CaptureViewModel) {
                             }
                         }
                         if (!loading && !loadFailed) {
-                            item { Text(stringResource(R.string.count, notes.size), style = MaterialTheme.typography.labelMedium) }
+                            item { Text(pluralStringResource(R.plurals.count, notes.size, notes.size), style = MaterialTheme.typography.labelMedium) }
                         }
                     }
                 }

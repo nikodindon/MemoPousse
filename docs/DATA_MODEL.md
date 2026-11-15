@@ -4,8 +4,8 @@
 
 Android RawCapture : id UUID (clé primaire), originalText exact, createdAt epoch ms,
 language fr/en, processingStatus=saved. Un statut saved signifie uniquement sauvegarde
-locale, jamais extraction IA terminée. Base Room version 1. Le schéma KSP devra être
-ajouté au dépôt après sa génération réelle ; pas de schéma inventé à la main.
+locale, jamais extraction IA terminée. Base Room version 1. Le schéma KSP réellement généré est
+versionné dans `android/app/schemas/com.nikodindon.memopousse.data.CaptureDatabase/1.json`.
 
 Serveur captures : id UUID, original_text immutable, text modifiable, language,
 created_at et updated_at UTC ISO 8601, revision entière commençant à 1. Les mises

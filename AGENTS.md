@@ -22,8 +22,8 @@ Kotlin : style officiel, coroutines structurées, pas d'accès disque sur le thr
 Python : Python 3.12+, types aux frontières, Ruff, SQL paramétré, connexions fermées.
 Les dépendances sont fixées dans les Gradle scripts et `backend/pyproject.toml`.
 Avant changement, consulter les notes officielles de compatibilité et tester.
-Exporter les schémas Room générés et les committer dès qu'une compilation KSP
-est possible. Ne pas utiliser de migration destructive. Versionner les migrations.
+Conserver et versionner les schémas Room générés dans `android/app/schemas`.
+Ne pas utiliser de migration destructive. Versionner les migrations.
 
 ## Sécurité
 
@@ -72,14 +72,16 @@ Sans appareil, continuer les tests disponibles et annoncer la validation matéri
 ## Git et livraison
 
 Cible privée : `nikodindon/MemoPousse`, branche `main`. Vérifier l'existence et les
-permissions avant création ; ne jamais écraser un dépôt existant ou forcer un push.
+permissions avant modification ; ne jamais recréer ce dépôt, écraser son historique ou forcer un push.
 Commits cohérents, pas d'artefacts générés sauf wrapper/schémas Room.
 Dans l'environnement initial, le dépôt actif restauré se trouve à
 `/home/niko/projects/memopousse/artifacts/MemoPousse-checkout`. Utiliser ce dossier
 pour les commandes Git ordinaires, sans GIT_DIR externe. Son `.git` est inscriptible.
 Le `.git` de `/home/niko/projects/memopousse` est un montage tmpfs en lecture seule :
 ne pas le remplacer ni le démonter. Les bundles originaux restent préservés.
-Le remote origin pointe vers GitHub, mais aucun push n'est encore confirmé.
+Le remote origin pointe vers le dépôt GitHub privé existant ; sa visibilité privée
+a été confirmée par le connecteur. La publication initiale a été effectuée par le
+propriétaire depuis son terminal. Ne pas tenter de recréer le repository.
 Le connecteur authentifie nikodindon ; le shell reste sans sockets TCP autorisées.
 Ne pas déconnecter/réauthentifier gh sur la seule foi d'un échec réseau.
 Voir la mise à jour diagnostic de PROGRESS. Dans une autre machine/session,
@@ -89,6 +91,9 @@ réévaluer les chemins et permissions avant toute opération.
 
 Capture conservée après fermeture réelle du processus, hors ligne ; échec disque
 sans perte de saisie ; export fidèle ; authentification testée ; reprises sans doublons.
-Ne pas déclarer un APK compilé ni une CI verte sans preuve observée.
+Ne pas déclarer un APK recompilé ni une CI verte sans preuve observée. Un APK
+préexistant ne valide pas les modifications courantes. Ne pas désactiver Lint ni
+ajouter de baseline pour masquer une erreur. Les alertes de nouvelles versions
+ne justifient pas une mise à niveau arbitraire des dépendances.
 Mettre à jour `docs/PROGRESS.md`, API, décisions et CHANGELOG à chaque livraison.
 L'itération 1 s'arrête au rapport ; attendre le retour du propriétaire pour les sprints majeurs.

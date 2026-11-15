@@ -1,78 +1,44 @@
-# Rapport de première itération — MemoPousse
+# Rapport de première itération — état actualisé au 15 novembre 2026
 
-15 novembre 2026. **Livraison locale partielle, pas de publication GitHub vérifiée.**
+La première itération contient Android Kotlin/Compose/Room et un backend
+FastAPI/Pydantic/SQLite indépendant, ainsi que Docker, tests, CI et documentation.
+Le téléphone est la source de vérité locale et le sera pour les futures révisions.
+Le serveur est mono-utilisateur par déploiement ; l'original des captures est conservé.
 
-Complément après diagnostic : Git local a été restauré dans
-`/home/niko/projects/memopousse/artifacts/MemoPousse-checkout`, avec un `.git`
-normal et inscriptible, les trois commits d'origine et tous les fichiers préservés.
-`origin` cible https://github.com/nikodindon/MemoPousse.git. Un commit documentaire
-supplémentaire consigne la réparation. Le bundle original n'a pas été modifié.
+Le dépôt **https://github.com/nikodindon/MemoPousse existe en privé**, confirmé par
+le connecteur. La création/publication initiales ont été réalisées depuis le terminal
+du propriétaire. Les anciennes mentions d'impossibilité de création décrivaient
+la session restreinte initiale, pas l'état actuel du dépôt.
 
-La cause du défaut Git est prouvée par un montage tmpfs en lecture seule sur le
-`.git` initial. La cause de l'échec réseau dans cette session est également observée :
-création de socket TCP interdite et résolution DNS impossible. Le connecteur confirme
-l'identité nikodindon ; la connexion du compte n'a pas été supprimée. La politique
-de session interdit les demandes d'élévation sandbox. Publication, visibilité privée
-et CI restent non vérifiées. Voir PROGRESS pour les commandes et erreurs exactes.
-Les points ci-dessous conservent le rapport de l'itération initiale.
+Le checkout normal à utiliser est :
+`/home/niko/projects/memopousse/artifacts/MemoPousse-checkout`, branche main,
+origin = https://github.com/nikodindon/MemoPousse.git. Les commits d93ed03, 773e0e2,
+30f5bba et be5f69e restent préservés. Le .git protégé de l'ancienne racine n'a pas
+été remplacé. Les bundles d'origine sont conservés.
 
-1. **Repository** : cible https://github.com/nikodindon/MemoPousse. Création privée
-   tentée, non aboutie. Le shell ne joint pas l'API et le connecteur retourne 404.
-   Aucun dépôt n'a été rendu public ni écrasé.
-2. **Branche/commits** : main dans le bundle local. d93ed03 (backend), 773e0e2
-   (Android/CI), puis commit de documentation. `.git` étant en lecture seule, les
-   métadonnées temporaires et la procédure de restauration sont dans PROGRESS.
-3. **Architecture** : Android Kotlin/Compose, ViewModel/Flow, Room privée ; backend
-   FastAPI/Pydantic avec SQLite. Android sera canonique pour les révisions hors ligne.
-   Un déploiement backend par utilisateur ; aucun système distribué anticipé.
-4. **Fichiers principaux** : android/app/src/main/java/com/nikodindon/memopousse/
-   contient MainActivity, MemoPousseApplication, data/CaptureDatabase.kt,
-   data/CaptureRepository.kt, ui/CaptureViewModel.kt et ui/MemoPousseApp.kt.
-   Backend : backend/app/main.py, config.py, models.py, storage.py et tests/test_api.py.
-   Configuration : docker-compose.yml, backend/Dockerfile, .github/workflows/ci.yml,
-   AGENTS.md et docs/PROGRESS.md.
-5. **Fonctionnalités réalisées dans le code** : saisie locale, liste, recherche,
-   détail, suppression confirmée, export JSON, états UI et FR/EN. API authentifiée
-   de création/lecture/correction/suppression/export avec source originale immutable.
-6. **Réellement vérifié utilisable** : API via client ASGI en mémoire et stockage
-   SQLite persistant, sans modèle IA, GPU ou réseau. Interface Android non exécutée :
-   les parcours décrits ne doivent pas être assimilés à une validation sur téléphone.
-7. **Backend** : 13 tests passent ; Ruff et compilation Python réussis. Uvicorn
-   démarre/termine proprement, mais curl HTTP échoue dans le contexte réseau restreint.
-8. **Android** : 3 tests JUnit des règles de capture passent via compilateur Kotlin
-   direct. Tests ViewModel et Room préparés mais non exécutés. XML/ressources vérifiés.
-9. **Compilation** : Gradle tenté avec et sans cache ; restriction réseau interne
-   empêche le démarrage. Aucun APK produit, Compose/Room non compilés. SDK/Java présents.
-10. **ADB** : binaire détecté et deux tentatives de détection exécutées. Ouverture
-    du socket ADB refusée ; présence de téléphone indéterminable. Aucune installation.
-11. **CI** : workflows Python, JVM/lint/APK et Docker écrits. Non déclenchés et aucun
-    résultat distant observé, car le push n'a pas abouti. Compose config valide ;
-    build/exécution Docker non testés, accès au daemon refusé.
-12. **Problèmes connus** : Git local protégé ; restrictions GitHub/Maven/sockets ;
-    Room actuel absent du cache ; schéma à générer ; aucune synchronisation/import.
-    Le pip check global signale un conflit préexistant pygount/rich hors projet.
-13. **Risques** : compilation Android encore susceptible de révéler des erreurs ;
-    pas de tests d'accessibilité/UI ; API mono-utilisateur et non auditée ; stockage
-    non chiffré par l'application ; migrations, limites HTTP en amont et tombstones
-    nécessaires avant déploiement distant/sync. Détails dans SECURITY et ARCHITECTURE.
-14. **Prochaine étape recommandée** : examiner cette base, reprendre dans un checkout
-    avec les accès requis, vérifier GitHub privé, obtenir la première compilation
-    complète et exécuter Room/parcours sur appareil avant la synchronisation.
+Le code permet capture, liste, recherche, détail, suppression confirmée et export
+JSON local, et gestion des captures authentifiées côté API. La synchronisation,
+l'audio, les quiz et la répétition espacée ne sont pas développés.
 
-## Critères d'acceptation
+La correction Android actuelle remplace trois context.getString par les ressources
+Compose, corrige les pluriels, explicite les règles de sauvegarde Android et retire
+une ressource inutilisée. Aucun changement de dépendances ni suppression de Lint.
+Le schéma Room généré est désormais versionné.
 
-| Critère | État |
-|---|---|
-| Repository privé créé / fichiers poussés | Non atteint |
-| Backend avec endpoints opérationnels | Validé en ASGI, HTTP TCP non validé |
-| Démarrage documenté et tests backend essentiels | Oui |
-| Projet Android et interface réelle dans le code | Oui, exécution non validée |
-| Capture persistante sur téléphone | Implémentée, validation matérielle en attente |
-| Compilation APK | Bloquée |
-| ADB détecté / tests physiques si appareil présent | Outil détecté ; détection appareil bloquée |
-| Architecture, AGENTS et PROGRESS | Oui |
-| CI configurée / succès observé | Configurée ; aucun succès observé |
-| Absence de secrets committés | Fichiers versionnés inspectés, tests synthétiques uniquement |
+Résultats de cette session : 6 tests Kotlin/JUnit réussis, dont 3 ViewModel, après
+recompilation directe ; 13 tests backend réussis avec uvloop, Ruff réussi ; ressources
+compilées avec aapt2 ; Lint CLI hors ligne ne signale aucune issue. La chaîne
+complète Gradle et les tests Room/ADB restent bloqués
+par les permissions de cette session. Un APK préexistant signé de 11 262 442 octets
+est constaté, mais il précède les corrections et n'est pas un nouveau build validé.
 
-Arrêt à cette première itération pour examen du propriétaire. Aucun sprint majeur
-suivant, déploiement personnel ou changement réseau n'a été entrepris.
+Le **[rapport de validation Android](ANDROID_VALIDATION.md)** contient les trois
+erreurs corrigées, l'analyse exhaustive des 15 avertissements, les commandes/erreurs,
+les limites de couverture et les actions exactes à lancer dans le terminal normal.
+[PROGRESS](PROGRESS.md) donne l'état de reprise et les prochaines étapes.
+
+La livraison demeure partiellement validée tant que le build complet corrigé,
+les parcours sur appareil et la CI n'ont pas été observés. Le push des corrections
+a échoué avec Could not resolve host: github.com ; le commit reste local. Cela
+ne signifie pas que GitHub est déconnecté.
+Aucun sprint LLM, Whisper ou FSRS n'est lancé.

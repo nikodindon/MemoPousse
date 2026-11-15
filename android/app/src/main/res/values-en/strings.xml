@@ -18,12 +18,14 @@
     <string name="recent">Your recent discoveries</string>
     <string name="search">Search my discoveries</string>
     <string name="no_results">No discoveries match this search.</string>
-    <string name="count">%1$d discoveries saved</string>
+    <plurals name="count">
+        <item quantity="one">%1$d discovery saved</item>
+        <item quantity="other">%1$d discoveries saved</item>
+    </plurals>
     <string name="length">%1$d / 20,000 characters</string>
     <string name="too_long">This discovery exceeds 20,000 characters.</string>
     <string name="error">Could not complete this action. Your draft is preserved. Try again.</string>
     <string name="load_error">Could not read discoveries. Close and reopen the app to try again.</string>
-    <string name="dismiss">Dismiss</string>
     <string name="back">Back</string>
     <string name="original">Original discovery</string>
     <string name="source_date">Saved on %1$s</string>
