@@ -1,0 +1,205 @@
+"""Minimal OpenAI-compatible transport. No SDK, proxy inheritance, redirect or logging."""
+
+import http.client
+import ipaddress
+import json
+import multiprocessing
+import socket
+import ssl
+import time
+from dataclasses import dataclass
+from urllib.parse import urlsplit
+
+from app.ai.config import AISettings
+from app.ai.prompt import messages
+
+MAX_RESPONSE = 262144
+TEMPORARY = {"TIMEOUT", "UNAVAILABLE", "RATE_LIMIT", "INVALID_OUTPUT", "TRUNCATED", "EMPTY"}
+
+
+class ProviderError(Exception):
+    def __init__(self, code: str):
+        self.code = code
+        super().__init__(code)  # Only a fixed code crosses logging/API boundaries.
+
+
+@dataclass
+class Completion:
+    content: str
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+
+
+def permitted(address: str, kind: str, scheme: str) -> bool:
+    ip = ipaddress.ip_address(address)
+    if ip.version == 6 and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    if (
+        ip.is_link_local
+        or ip.is_multicast
+        or ip.is_unspecified
+        or (ip.is_reserved and not ip.is_loopback)
+        or (ip.version == 4 and ip in ipaddress.ip_network("0.0.0.0/8"))
+        or str(ip) in {"168.63.129.16", "100.100.100.200"}
+    ):
+        return False
+    if kind == "cloud":
+        return scheme == "https" and ip.is_global
+    if scheme == "http":
+        return ip.is_loopback or ip.is_private
+    return True  # Explicit self-hosted HTTPS, including private/Tailscale destinations.
+
+
+def _request(settings: AISettings, source: str, language: str, repair: bool) -> Completion:
+    try:
+        url = urlsplit(settings.endpoint())
+    except ValueError:
+        raise ProviderError("CONFIGURATION") from None
+    if not settings.available:
+        raise ProviderError("CONFIGURATION")
+    deadline = time.monotonic() + settings.timeout
+    port = url.port or (443 if url.scheme == "https" else 80)
+    try:
+        addresses = socket.getaddrinfo(url.hostname, port, type=socket.SOCK_STREAM)
+    except OSError:
+        raise ProviderError("UNAVAILABLE") from None
+    if time.monotonic() >= deadline:
+        raise ProviderError("TIMEOUT")
+    if not addresses or any(
+        not permitted(row[4][0], settings.kind, url.scheme) for row in addresses
+    ):
+        raise ProviderError("DESTINATION")
+
+    class PinnedConnection(http.client.HTTPConnection):
+        def connect(self):
+            family, socktype, protocol, _, address = addresses[0]
+            self.sock = socket.socket(family, socktype, protocol)
+            self.sock.settimeout(max(0.01, deadline - time.monotonic()))
+            self.sock.connect(address)  # The checked numeric address; no second DNS lookup.
+            if url.scheme == "https":
+                self.sock.settimeout(max(0.01, deadline - time.monotonic()))
+                self.sock = ssl.create_default_context().wrap_socket(
+                    self.sock, server_hostname=url.hostname
+                )
+
+    connection = PinnedConnection(url.hostname, port, timeout=settings.timeout)
+    payload = {
+        "model": settings.model,
+        "messages": messages(source, language, repair),
+        "temperature": settings.temperature,
+        "max_tokens": settings.max_tokens,
+        "stream": False,
+    }
+    if settings.json_mode:
+        payload["response_format"] = {"type": "json_object"}
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if settings.api_key:
+        headers["Authorization"] = "Bearer " + settings.api_key
+    try:
+        connection.request(
+            "POST",
+            url.path + "/chat/completions",
+            json.dumps(payload, ensure_ascii=False).encode(),
+            headers,
+        )
+        response = connection.getresponse()
+        if response.status == 429:
+            raise ProviderError("RATE_LIMIT")
+        if response.status in {408, 425} or response.status >= 500:
+            raise ProviderError("UNAVAILABLE")
+        if response.status in {401, 403}:
+            raise ProviderError("PROVIDER_AUTH")
+        if 300 <= response.status < 400:
+            raise ProviderError("REDIRECT")
+        if response.status != 200:
+            raise ProviderError("MODEL_OR_REQUEST")
+        chunks = bytearray()
+        while len(chunks) <= MAX_RESPONSE:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise ProviderError("TIMEOUT")
+            # The supervisor also enforces an absolute deadline, including DNS/TLS/read.
+            if connection.sock is not None:
+                connection.sock.settimeout(remaining)
+            data = response.read1(min(4096, MAX_RESPONSE + 1 - len(chunks)))
+            if not data:
+                break
+            chunks.extend(data)
+        if len(chunks) > MAX_RESPONSE:
+            raise ProviderError("INVALID_OUTPUT")
+        if response.length is not None and response.length > 0:
+            raise ProviderError("TRUNCATED")
+        data = json.loads(chunks)
+        choice = data["choices"][0]
+        message = choice["message"]
+        if message.get("refusal"):
+            raise ProviderError("REFUSAL")
+        if choice.get("finish_reason") != "stop":
+            raise ProviderError("TRUNCATED")
+        content = message.get("content")
+        if not isinstance(content, str) or not content.strip():
+            raise ProviderError("EMPTY")
+        usage = data.get("usage") or {}
+
+        def tokens(key):
+            value = usage.get(key)
+            return value if type(value) is int and 0 <= value <= 10_000_000 else None
+
+        return Completion(content, tokens("prompt_tokens"), tokens("completion_tokens"))
+    except ProviderError:
+        raise
+    except ssl.SSLError:
+        raise ProviderError("TLS") from None
+    except TimeoutError:
+        raise ProviderError("TIMEOUT") from None
+    except (OSError, http.client.HTTPException):
+        raise ProviderError("UNAVAILABLE") from None
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise ProviderError("INVALID_OUTPUT") from None
+    finally:
+        connection.close()
+
+
+def _child(pipe, settings, source, language, repair):
+    try:
+        result = _request(settings, source, language, repair)
+        pipe.send(("OK", result))
+    except ProviderError as error:
+        pipe.send((error.code, None))
+    except Exception:
+        pipe.send(("INTERNAL", None))
+    finally:
+        pipe.close()
+
+
+class OpenAIAdapter:
+    def __init__(self, settings: AISettings):
+        self.settings = settings
+
+    def complete(self, source: str, language: str, repair: bool = False) -> Completion:
+        # A supervised, short-lived I/O process bounds even a blocked system DNS resolver.
+        # The HTTP API never starts this process; only the separate durable worker does.
+        context = multiprocessing.get_context("spawn")
+        reader, writer = context.Pipe(duplex=False)
+        child = context.Process(
+            target=_child, args=(writer, self.settings, source, language, repair)
+        )
+        child.start()
+        writer.close()
+        try:
+            if not reader.poll(self.settings.timeout + 2):
+                raise ProviderError("TIMEOUT")
+            code, result = reader.recv()
+            if code != "OK":
+                raise ProviderError(code)
+            return result
+        except EOFError:
+            raise ProviderError("INTERNAL") from None
+        finally:
+            reader.close()
+            if child.is_alive():
+                child.terminate()
+            child.join(timeout=2)
+            if child.is_alive():
+                child.kill()
+                child.join()

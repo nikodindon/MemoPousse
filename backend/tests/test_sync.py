@@ -145,7 +145,7 @@ def test_migration_preserves_v1_and_is_reproducible(tmp_path):
             row = db.execute("SELECT * FROM captures").fetchone()
             assert row["id"] == note["id"] and row["original_text"] == note["original_text"]
             assert row["text"] == "edited" and row["revision"] == 2
-            assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+            assert db.execute("PRAGMA user_version").fetchone()[0] == Store.schema_version
             assert db.execute("SELECT COUNT(*) FROM sync_tombstones").fetchone()[0] == 0
 
 

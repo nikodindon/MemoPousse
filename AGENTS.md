@@ -104,8 +104,13 @@ Sprint 01B autorisé : outbox transactionnelle, WorkManager, Keystore et tombsto
 Consulter docs/SYNCHRONIZATION.md et ADR 0002. Ne pas purger les tombstones ni
 réaffecter automatiquement les opérations à un nouveau serveur. Les anciennes notes
 restent locales sans consentement explicite. Room v2 exige MIGRATION_1_2 ; SQLite
-serveur utilise user_version=2. Ne jamais utiliser connectedDebugAndroidTest sur les
+serveur utilise user_version=3 (migration additive IA). Ne jamais utiliser connectedDebugAndroidTest sur les
 notes du propriétaire (nettoyage du runner par désinstallation) : le script ADB
 emploie l’instrumentation directe et conserve les données. Pour l’E2E, backend/base/
 jeton isolés et ADB reverse, sans exposition publique ni modification Tailscale.
-S’arrêter au rapport 01B ; attendre une autorisation pour les prochains sprints IA.
+Sprint 02 explicitement autorisé : extraction facultative, worker séparé, consentement,
+provenance et contrôle humain ; voir ADR 0003 et AI_PIPELINE. Conserver Room v2 et
+le protocole sync 1. Aucun Whisper, quiz, FSRS, recherche web ou agent explorateur.
+Ne jamais découvrir/utiliser des instances ou clés LLM personnelles pour les tests.
+Un endpoint live doit être explicitement fourni et autorisé ; sinon le déclarer non testé.
+S’arrêter au rapport 02 ; attendre une autorisation pour les prochains sprints.

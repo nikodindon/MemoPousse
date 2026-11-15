@@ -15,6 +15,14 @@ class CaptureCreate(BaseModel):
     id: UUID
     original_text: NoteText
     language: Language = "fr"
+    captured_at: datetime | None = None
+
+    @field_validator("captured_at")
+    @classmethod
+    def capture_time(cls, value):
+        if value is not None and value.tzinfo is None:
+            raise ValueError("Capture time must include a timezone")
+        return value
 
     @field_validator("original_text")
     @classmethod
