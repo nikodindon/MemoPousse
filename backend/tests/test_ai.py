@@ -741,3 +741,42 @@ def test_private_gateway_permission_does_not_grant_cloud_processing_consent(envi
     assert client.get("/api/v1/ai/config").json()["private_gateway"] is True
     assert not client.get("/api/v1/ai/config").json()["enabled"]
     assert enable(client, queue, remote_consent=True)["enabled"]
+
+
+def test_prompt_upgrade_never_relabels_or_regenerates_previous_results(environment):
+    client, queue, _ = environment
+    enable(client, queue)
+    note = capture(client)
+    assert analyse(client, queue, note).status_code == 202
+    fake = FakeProvider()
+    assert Worker(queue, fake).run_once()
+    # Existing rows from the previous release retain their original provenance.
+    with queue.store.connect() as db:
+        db.execute("UPDATE ai_runs SET prompt_version=?", ("memopousse-extract-1",))
+    old = status(client, note)["results"]
+    assert analyse(client, queue, note).status_code == 202
+    assert Worker(queue, fake).run_once() is False
+    assert len(fake.calls) == 1
+    assert status(client, note)["results"] == old
+    assert all(item["prompt_version"] == "memopousse-extract-1" for item in old)
+    assert PROMPT_VERSION == "memopousse-extract-3"
+
+
+def test_slow_local_model_lease_remains_exclusive_past_old_timeout(environment):
+    client, queue, now = environment
+    queue.settings = replace(queue.settings, timeout=1200)
+    enable(client, queue)
+    note = capture(client)
+    assert analyse(client, queue, note).status_code == 202
+    claimed = queue.claim()
+    assert claimed["lease_until"] == now[0] + 1215
+    now[0] += 121
+    restarted = AIStore(Store(queue.store.path), queue.settings, queue.clock)
+    assert restarted.claim() is None
+    assert status(client, note)["state"] == "RUNNING"
+    now[0] = claimed["lease_until"] + 1
+    recovered = restarted.claim()
+    assert recovered["id"] == claimed["id"]
+    assert recovered["lease_token"] != claimed["lease_token"]
+    assert recovered["lease_until"] == now[0] + 1215
+    assert status(client, note)["state"] == "RUNNING"
