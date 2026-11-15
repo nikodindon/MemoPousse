@@ -53,7 +53,7 @@
     <string name="pending_count">Pending items: %1$d</string>
     <string name="last_sync">Last confirmed upload: %1$s</string>
     <string name="never_synced">No confirmed upload since this server change</string>
-    <string name="server_connected">Connected. The server is compatible and authenticated.</string>
+    <string name="server_connected">Last test: connected. The server is compatible and authenticated.</string>
     <string name="server_saved">Settings saved. Discoveries remain on this phone.</string>
     <string name="sync_queued">Synchronization scheduled. Android and network availability determine when it runs.</string>
     <string name="sync_auth_error">The token was refused or is missing. Check server settings.</string>
@@ -72,4 +72,5 @@
     <string name="sync_done_other">Synchronized with the previous server</string>
     <string name="forget_server">Forget server</string>
     <string name="forget_server_help">Disable synchronization and remove the stored token. Discoveries and pending operations remain on this phone.</string>
+    <string name="sync_settings_error">Could not read or save server settings. Discoveries remain on this phone.</string>
 </resources>

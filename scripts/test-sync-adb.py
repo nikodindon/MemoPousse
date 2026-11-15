@@ -140,6 +140,7 @@ def main(serial: str) -> None:
                 or "FAILURES!!!" in output
                 or "INSTRUMENTATION_FAILED" in output
                 or "INSTRUMENTATION_STATUS_CODE: -3" in output
+                or "INSTRUMENTATION_STATUS_CODE: -4" in output
             ):
                 Path("/tmp/memopousse-sync-phase.log").write_text(output)
                 raise RuntimeError(

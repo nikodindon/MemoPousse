@@ -89,7 +89,9 @@ class ServerViewModel(private val app: MemoPousseApplication) : ViewModel() {
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (_: InvalidAddress) { message.value = "URL" }
             catch (_: MissingToken) { message.value = "AUTH" }
-            catch (_: Exception) { message.value = "KEY" }
+            catch (_: java.security.GeneralSecurityException) { message.value = "KEY" }
+            catch (_: java.security.ProviderException) { message.value = "KEY" }
+            catch (_: Exception) { message.value = "SETTINGS" }
             finally { busy.value = false }
         }
     }
@@ -159,5 +161,6 @@ private fun syncMessage(code: String): Int = when (code) {
     "CONFLICT" -> R.string.sync_conflict
     "INCOMPATIBLE" -> R.string.sync_incompatible
     "KEY" -> R.string.sync_key_error
+    "SETTINGS" -> R.string.sync_settings_error
     else -> R.string.sync_unreachable
 }

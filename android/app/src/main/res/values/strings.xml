@@ -53,7 +53,7 @@
     <string name="pending_count">Éléments en attente : %1$d</string>
     <string name="last_sync">Dernier envoi confirmé : %1$s</string>
     <string name="never_synced">Aucun envoi confirmé depuis ce changement de serveur</string>
-    <string name="server_connected">Connecté. Le serveur est compatible et authentifié.</string>
+    <string name="server_connected">Dernier test : connecté. Le serveur est compatible et authentifié.</string>
     <string name="server_saved">Paramètres enregistrés. Les découvertes restent sur ce téléphone.</string>
     <string name="sync_queued">Synchronisation programmée. La reprise dépend du réseau et du système Android.</string>
     <string name="sync_auth_error">Le jeton de connexion a été refusé ou manque. Vérifiez les paramètres du serveur.</string>
@@ -72,4 +72,5 @@
     <string name="sync_done_other">Synchronisé sur le précédent serveur</string>
     <string name="forget_server">Oublier le serveur</string>
     <string name="forget_server_help">Désactiver la synchronisation et retirer le jeton enregistré. Les découvertes et les opérations en attente restent sur ce téléphone.</string>
+    <string name="sync_settings_error">Lecture ou enregistrement des paramètres impossible. Les découvertes restent conservées sur ce téléphone.</string>
 </resources>
