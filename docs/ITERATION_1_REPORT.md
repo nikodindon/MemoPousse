@@ -2,6 +2,20 @@
 
 15 novembre 2026. **Livraison locale partielle, pas de publication GitHub vérifiée.**
 
+Complément après diagnostic : Git local a été restauré dans
+`/home/niko/projects/memopousse/artifacts/MemoPousse-checkout`, avec un `.git`
+normal et inscriptible, les trois commits d'origine et tous les fichiers préservés.
+`origin` cible https://github.com/nikodindon/MemoPousse.git. Un commit documentaire
+supplémentaire consigne la réparation. Le bundle original n'a pas été modifié.
+
+La cause du défaut Git est prouvée par un montage tmpfs en lecture seule sur le
+`.git` initial. La cause de l'échec réseau dans cette session est également observée :
+création de socket TCP interdite et résolution DNS impossible. Le connecteur confirme
+l'identité nikodindon ; la connexion du compte n'a pas été supprimée. La politique
+de session interdit les demandes d'élévation sandbox. Publication, visibilité privée
+et CI restent non vérifiées. Voir PROGRESS pour les commandes et erreurs exactes.
+Les points ci-dessous conservent le rapport de l'itération initiale.
+
 1. **Repository** : cible https://github.com/nikodindon/MemoPousse. Création privée
    tentée, non aboutie. Le shell ne joint pas l'API et le connecteur retourne 404.
    Aucun dépôt n'a été rendu public ni écrasé.

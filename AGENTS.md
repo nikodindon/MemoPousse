@@ -74,9 +74,16 @@ Sans appareil, continuer les tests disponibles et annoncer la validation matéri
 Cible privée : `nikodindon/MemoPousse`, branche `main`. Vérifier l'existence et les
 permissions avant création ; ne jamais écraser un dépôt existant ou forcer un push.
 Commits cohérents, pas d'artefacts générés sauf wrapper/schémas Room.
-Le `.git` de l'environnement initial est un montage en lecture seule. Ne pas le
-remplacer. Un bundle de secours et des métadonnées temporaires sont décrits dans
-PROGRESS. Reprendre dans un checkout normalement inscriptible pour publication.
+Dans l'environnement initial, le dépôt actif restauré se trouve à
+`/home/niko/projects/memopousse/artifacts/MemoPousse-checkout`. Utiliser ce dossier
+pour les commandes Git ordinaires, sans GIT_DIR externe. Son `.git` est inscriptible.
+Le `.git` de `/home/niko/projects/memopousse` est un montage tmpfs en lecture seule :
+ne pas le remplacer ni le démonter. Les bundles originaux restent préservés.
+Le remote origin pointe vers GitHub, mais aucun push n'est encore confirmé.
+Le connecteur authentifie nikodindon ; le shell reste sans sockets TCP autorisées.
+Ne pas déconnecter/réauthentifier gh sur la seule foi d'un échec réseau.
+Voir la mise à jour diagnostic de PROGRESS. Dans une autre machine/session,
+réévaluer les chemins et permissions avant toute opération.
 
 ## Acceptation et documentation
 

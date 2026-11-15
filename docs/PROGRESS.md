@@ -1,5 +1,71 @@
 # État réel — 15 novembre 2026, itération 1
 
+## Mise à jour : diagnostic et réparation Git
+
+Le dépôt local normal est désormais **`/home/niko/projects/memopousse/artifacts/MemoPousse-checkout`**.
+Il a été cloné depuis le bundle original, sans modifier ni supprimer celui-ci.
+Les 61 fichiers versionnés ont été comparés octet par octet avant les modifications
+documentaires : identiques. `git fsck --full` réussit, la branche main contient
+exactement d93ed03 → 773e0e2 → 30f5bba, et un commit de diagnostic vient ensuite.
+Le test d'écriture dans `.git` et le commit documentaire vérifient que les prochains
+commits peuvent fonctionner sans métadonnées externes dans /tmp.
+
+**Cause locale déterminée :** `findmnt -T .git` dans le dossier initial montre un
+montage tmpfs `ro,nosuid,nodev,mode=555`. Ce `.git` est vide : ce n'est pas un dépôt
+endommagé, un problème de branche, de remote ou de propriétaire. L'utilisateur est
+niko (uid 1000), propriétaire du dossier ; la racine est inscriptible. Changer les
+modes Unix ne résoudrait pas un montage en lecture seule. Le nouveau `.git` est
+sur le volume ext4 inscriptible du workspace.
+
+**Cause réseau déterminée :** dans cette session, la création d'une socket
+AF_INET/SOCK_STREAM lève `PermissionError(1, 'Operation not permitted')` et la
+résolution api.github.com échoue. `/proc/self/status` indique NoNewPrivs=1 et un
+filtre Seccomp actif. Cela établit une restriction de la session ; le diagnostic
+n'attribue pas chaque refus à une règle seccomp précise, faute d'accès à son détail.
+Aucun pare-feu, DNS hôte ou réglage Tailscale n'a été modifié.
+
+**Authentification distincte :** le connecteur GitHub renvoie bien le login
+`nikodindon` (identité confirmée). `gh auth status` signale un jeton invalide, mais
+les requêtes CLI ne joignent pas l'API ; ce message ne prouve pas une révocation.
+Aucune déconnexion ni modification des identifiants existants n'a été effectuée.
+Le connecteur retourne 404 sur MemoPousse : absence et restriction d'accès à un
+dépôt privé restent indiscernables. Ses outils ne proposent pas de création de
+repository. La recherche via Plugin Management n'a trouvé que ce plugin déjà connecté.
+
+Le profil imposé à cette session interdit les élévations sandbox
+(`sandbox_approval: false`). Il n'existe donc pas de demande d'approbation ponctuelle
+utilisable par l'agent pour exécuter gh/git hors sandbox. L'autorisation du propriétaire
+sur les opérations Git ne modifie pas ce profil. Aucune protection n'a été contournée.
+
+**Remotes du dépôt réparé :** origin = https://github.com/nikodindon/MemoPousse.git ;
+bundle-source = chemin du bundle original. L'ancien upstream vers le bundle a été
+retiré pour ne pas laisser croire à une synchronisation GitHub. Aucune branche
+origin/main distante n'a été obtenue ou inventée.
+
+Dernières tentatives réelles depuis le nouveau dépôt :
+
+```text
+gh repo view nikodindon/MemoPousse --json nameWithOwner,isPrivate,defaultBranchRef,url
+error connecting to api.github.com
+
+gh repo create nikodindon/MemoPousse --private --description <description du projet>
+error connecting to api.github.com
+
+git ls-remote origin refs/heads/main
+fatal: unable to access 'https://github.com/nikodindon/MemoPousse.git/': Could not resolve host: github.com
+
+git push -u origin main
+fatal: unable to access 'https://github.com/nikodindon/MemoPousse.git/': Could not resolve host: github.com
+```
+
+Git local réparé et historique préservé ; **publication GitHub toujours bloquée**.
+Existence distante, confidentialité, fichiers distants, égalité des HEAD et CI ne
+sont pas vérifiables. Il faut une session où l'exécution Git/gh dispose du réseau
+et, si nécessaire, d'une approbation sandbox autorisée. Aucun nouveau sprint démarré.
+Le nouveau bundle de reprise `artifacts/MemoPousse-git-recovery.bundle`, à la racine
+initiale du workspace, préserve aussi le commit documentaire. Le bundle itération 1
+reste inchangé. Les sections ci-dessous décrivent la livraison initiale et ses tests.
+
 ## Résumé
 
 Fondations et première tranche de capture écrites. **Itération partiellement validée** :
