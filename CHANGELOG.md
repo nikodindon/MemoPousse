@@ -7,6 +7,7 @@
 - Script ADB corrigé : instrumentation directe sans désinstallation ni effacement des notes.
 - 13 tests backend, Ruff et pip check réussis avec les commandes standard.
 - Accès GitHub/Gradle/Docker rétablis via approbation automatique ; parcours UI en attente de déverrouillage.
+- Push de e393ba6 et 147d2b5 réussi ; CI Android corrigée pour ne plus demander le paquet SDK `tools` introuvable.
 - Voir PROGRESS et ANDROID_VALIDATION pour le résultat de publication et les limites actuelles.
 
 ## Correctif Android — 15 novembre 2026

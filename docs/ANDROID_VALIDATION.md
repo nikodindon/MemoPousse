@@ -76,8 +76,12 @@ require_escalated approuvée automatiquement. Gradle fonctionne de la même mani
 ADB peut aussi nécessiter cette escalade selon l’opération. Il ne s’agit pas d’une
 permission globale : chaque opération reste évaluée par le mécanisme d’approbation.
 
-L’ancien blocage DNS n’est plus un obstacle absolu. Le résultat du push et la CI
-sont consignés dans PROGRESS après leur vérification effective. Aucun force-push,
+L’ancien blocage DNS n’est plus un obstacle absolu. Le push de e393ba6 et 147d2b5 a réussi. Le run CI 43709542857 valide backend et
+container, mais échoue avant Gradle sur le paquet SDK `tools` introuvable. L’entrée
+`packages` de setup-android@v3 est explicitement fixée à `platform-tools` ; SDK 36
+et Build Tools 35.0.0 restent installés par l’étape suivante. Cette configuration
+est documentée dans [la définition officielle de l’action](https://github.com/android-actions/setup-android/blob/v3/action.yml).
+Le résultat du run suivant est consigné dans PROGRESS après observation. Aucun force-push,
 changement de visibilité ni nouvelle création de dépôt. Aucun sprint LLM/Whisper.
 
 ## Correctifs inclus dans e393ba6

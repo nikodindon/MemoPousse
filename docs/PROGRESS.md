@@ -34,8 +34,12 @@ Rapport, commandes et limites : [ANDROID_VALIDATION.md](ANDROID_VALIDATION.md).
 
 ## Publication et CI
 
-Push et vérification GitHub Actions à effectuer après consignation des résultats.
-Ne pas présenter la CI comme verte avant observation du résultat pour le SHA publié.
+Push sans force réussi : origin/main = 147d2b5, contenant e393ba6. Écritures réelles
+index/commit et push approuvés automatiquement, sans intervention humaine.
+Run CI 43709542857 : backend et container réussis, Android échoue avant Gradle
+car setup-android@v3 demande le paquet SDK `tools` désormais introuvable.
+Correction : configurer `packages: platform-tools` ; conserver SDK 36, Build Tools
+35.0.0 et toutes les tâches Gradle. Prochain run à observer après publication.
 
 ## Fonctionnalités et suite
 
