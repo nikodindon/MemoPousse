@@ -1,3 +1,26 @@
+# Sprint 02C — préparation, budget live en attente
+
+Base main/eb8ed16, branche test/qwen-final-qualification. Demande du 16 novembre 2026 :
+préparer douze cas sans génération avant confirmation explicite d’un nouveau budget.
+Le budget 02B reste épuisé. Aucun appel de génération 02C effectué.
+
+Tailscale et /v1/models vérifiés en lecture seule, modèle attendu inchangé. Six cas
+historiques aux assertions conservées, six fixtures inédites et critères préétablis ;
+prompt extract-3 et paramètres gelés par empreintes. Journal séparé avec budget 12,
+verrou, réservation durable, absence de rejeu/retry/concurrence. Verrou de confirmation
+spécifique 02C, non activé par l’ancien consentement live. Code de production,
+Android, services et Tailscale inchangés.
+
+162 tests backend déterministes réussis, 19 live ignorés ; Ruff conforme. Les sorties
+simulées valident seulement le banc. Résultats Qwen/taux/recommandation finale en attente.
+[Protocole, fixtures et grille préparés](QWEN_FINAL_QUALIFICATION.md).
+
+La campagne, son analyse puis sa publication finale reprendront uniquement après
+confirmation des 12 générations. Aucun prompt 4, seconde campagne ou Whisper autorisé.
+Les sections suivantes conservent les preuves des sprints précédents.
+
+---
+
 # Sprint 02B — qualification Qwen locale, 15 novembre 2026
 
 Base main/0bd12ae, Sprint 02 fusionné par PR #20 et

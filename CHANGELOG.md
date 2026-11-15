@@ -1,5 +1,11 @@
 # Changements
 
+## Sprint 02C — préparation sans génération, 16 novembre 2026
+
+- Douze scénarios optionnels, dont six inédits, critères préétablis et prompt 3 figé.
+- Journal indépendant, budget 12, verrou de confirmation distinct et protections anti-rejeu/concurrence.
+- Résultats et décision de pilote en attente d’autorisation explicite du nouveau budget ; aucun changement de production.
+
 ## Sprint 02B — qualification Qwen, 15 novembre 2026
 
 - Autorisation HTTP Python pour une IPv4 Tailscale/CGNAT explicitement configurée, vide par défaut ; cloud/métadonnées toujours protégés.

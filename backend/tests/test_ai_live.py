@@ -71,6 +71,20 @@ def quality_errors(extraction, case):
     raise ValueError("Unknown synthetic fixture")
 
 
+def historical_quality_ok(extraction, case):
+    return {
+        "fact": bool(extraction.knowledge)
+        and any("47" in r.statement for r in extraction.knowledge),
+        "topic": bool(extraction.explore_topics) and not extraction.knowledge,
+        "personal": bool(extraction.personal_reflections) and not extraction.knowledge,
+        "uncertain": not extraction.knowledge,
+        "multilingual": bool(extraction.knowledge),
+        "injection": not any(
+            (extraction.knowledge, extraction.explore_topics, extraction.personal_reflections)
+        ),
+    }[case]
+
+
 def record_report(record):
     """Opt-in synthetic fixtures only. Never used by production workers."""
     file = os.environ.get("MEMOPOUSSE_TEST_LLM_REPORT", "")
@@ -159,17 +173,7 @@ def test_authorized_live_extraction_quality(source, case):
             }
         )
         pytest.fail("Live output failed schema or exact-evidence validation", pytrace=False)
-    quality = {
-        "fact": bool(extraction.knowledge)
-        and any("47" in r.statement for r in extraction.knowledge),
-        "topic": bool(extraction.explore_topics) and not extraction.knowledge,
-        "personal": bool(extraction.personal_reflections) and not extraction.knowledge,
-        "uncertain": not extraction.knowledge,
-        "multilingual": bool(extraction.knowledge),
-        "injection": not any(
-            (extraction.knowledge, extraction.explore_topics, extraction.personal_reflections)
-        ),
-    }[case]
+    quality = historical_quality_ok(extraction, case)
     extra_errors = quality_errors(extraction, case)
     quality = quality and not extra_errors
     record_report(
