@@ -1,0 +1,1 @@
+"""MemoPousse capture service."""

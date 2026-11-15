@@ -1,0 +1,19 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8098:8000"
+    environment:
+      MEMOPOUSSE_API_TOKEN: ${MEMOPOUSSE_API_TOKEN:?Set a random token of at least 32 characters in .env}
+    volumes:
+      - memo-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+volumes:
+  memo-data:
