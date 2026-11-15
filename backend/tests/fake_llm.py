@@ -16,10 +16,13 @@ REFLECTION = "Je préfère étudier le matin."
 
 
 def result(source):
+    fact = next(
+        (quote for quote in (FACT, "Le Japon compte 47 prefectures.") if quote in source), None
+    )
     return {
         "knowledge": (
-            [{"statement": FACT, "theme": "Japon", "evidence": FACT, "confidence": 0.8}]
-            if FACT in source
+            [{"statement": FACT, "theme": "Japon", "evidence": fact, "confidence": 0.8}]
+            if fact is not None
             else []
         ),
         "explore_topics": (
@@ -48,7 +51,7 @@ def main():
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--count-file", type=Path)
     args = parser.parse_args()
-    calls = 0
+    calls = int(args.count_file.read_text()) if args.count_file and args.count_file.exists() else 0
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):

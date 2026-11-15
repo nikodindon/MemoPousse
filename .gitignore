@@ -21,3 +21,6 @@ artifacts/
 .agents/
 .codex/
 .aws/
+
+# Provider/API secrets mounted explicitly by the operator.
+secrets/

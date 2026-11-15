@@ -13,6 +13,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -30,8 +34,18 @@ private fun knowledgeModel(app: MemoPousseApplication, capture: RawCapture? = nu
 
 @Composable
 private fun BindScreen(model: KnowledgeViewModel) {
-    LaunchedEffect(model) { model.load() }
-    DisposableEffect(model) { onDispose { model.clear() } }
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(model, owner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> model.load()
+                Lifecycle.Event.ON_STOP -> model.clear()
+                else -> Unit
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer); model.clear() }
+    }
 }
 
 @Composable
@@ -83,13 +97,16 @@ fun CaptureAnalysisScreen(app: MemoPousseApplication, capture: RawCapture, onSou
     val state by model.state.collectAsStateWithLifecycle()
     BindScreen(model)
     val analysis = state.analysis
-    // Only while this screen exists; at most twelve status reads per opening, never background polling.
-    LaunchedEffect(model) {
-        model.state.first { it.analysis != null && !it.busy }
-        repeat(12) {
-            delay(5_000)
-            if (model.state.value.analysis?.state !in setOf("QUEUED", "RUNNING", "RETRY_WAIT")) return@LaunchedEffect
-            if (!model.state.value.busy) model.refresh()
+    // At most twelve reads per foreground visit; stop polling and discard the view on backgrounding.
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(model, owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            model.state.first { it.analysis != null && !it.busy }
+            for (attempt in 0 until 12) {
+                delay(5_000)
+                if (model.state.value.analysis?.state !in setOf("QUEUED", "RUNNING", "RETRY_WAIT")) break
+                if (!model.state.value.busy) model.refresh()
+            }
         }
     }
     var approveProviderChange by remember(analysis?.errorCode) { mutableStateOf(false) }
