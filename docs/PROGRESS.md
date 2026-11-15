@@ -34,12 +34,22 @@ Rapport, commandes et limites : [ANDROID_VALIDATION.md](ANDROID_VALIDATION.md).
 
 ## Publication et CI
 
-Push sans force réussi : origin/main = 147d2b5, contenant e393ba6. Écritures réelles
-index/commit et push approuvés automatiquement, sans intervention humaine.
-Run CI 43709542857 : backend et container réussis, Android échoue avant Gradle
-car setup-android@v3 demande le paquet SDK `tools` désormais introuvable.
-Correction : configurer `packages: platform-tools` ; conserver SDK 36, Build Tools
-35.0.0 et toutes les tâches Gradle. Prochain run à observer après publication.
+Push sans force réussi : e393ba6, 147d2b5 et 5c91282 sont publiés sur main.
+Écritures réelles index/commit et push approuvés automatiquement, sans intervention
+humaine. Les sources Android sont toujours celles de e393ba6 ; 147d2b5 corrige le
+script ADB et 5c91282 configure les paquets SDK de la CI.
+
+Le premier run 43709542857 avait échoué avant Gradle car setup-android@v3 demandait
+le paquet SDK `tools` désormais introuvable. L’entrée `packages: platform-tools`
+corrige cette préparation en conservant SDK 36, Build Tools 35.0.0 et tous les tests.
+
+**CI verte observée sur 5c91282** : [run 43709700219](https://github.com/nikodindon/MemoPousse/actions/runs/43709700219).
+Backend (15 s), container (23 s), Android (4 min) réussis ; tâches Gradle complètes
+et publication de l’artefact memopousse-debug réussies. La CI n’exécute pas les
+tests sur le smartphone : Room a été testé localement sur l’appareil physique.
+Les avertissements de dépréciation Node/actions et de migration ubuntu-latest sont
+visibles ; aucune version d’action ni dépendance applicative changée arbitrairement.
+Le commit documentaire suivant consigne ce run ; il ne modifie aucun code Android.
 
 ## Fonctionnalités et suite
 

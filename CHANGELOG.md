@@ -8,7 +8,8 @@
 - 13 tests backend, Ruff et pip check réussis avec les commandes standard.
 - Accès GitHub/Gradle/Docker rétablis via approbation automatique ; parcours UI en attente de déverrouillage.
 - Push de e393ba6 et 147d2b5 réussi ; CI Android corrigée pour ne plus demander le paquet SDK `tools` introuvable.
-- Voir PROGRESS et ANDROID_VALIDATION pour le résultat de publication et les limites actuelles.
+- CI verte observée sur 5c91282 (run 43709700219) : Android, backend et conteneur ; APK CI publié en artefact.
+- Voir PROGRESS et ANDROID_VALIDATION pour les preuves et les limites de validation UI.
 
 ## Correctif Android — 15 novembre 2026
 

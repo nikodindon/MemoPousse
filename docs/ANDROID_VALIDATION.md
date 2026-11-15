@@ -81,7 +81,10 @@ container, mais échoue avant Gradle sur le paquet SDK `tools` introuvable. L’
 `packages` de setup-android@v3 est explicitement fixée à `platform-tools` ; SDK 36
 et Build Tools 35.0.0 restent installés par l’étape suivante. Cette configuration
 est documentée dans [la définition officielle de l’action](https://github.com/android-actions/setup-android/blob/v3/action.yml).
-Le résultat du run suivant est consigné dans PROGRESS après observation. Aucun force-push,
+**Run suivant réussi sur 5c91282** : [43709700219](https://github.com/nikodindon/MemoPousse/actions/runs/43709700219).
+Les trois jobs backend, container et android sont verts ; l’APK CI est publié en
+artefact memopousse-debug. La CI compile/tests JVM/Lint, mais ne teste pas Room
+sur téléphone : ce contrôle a été exécuté séparément sur l’appareil physique. Aucun force-push,
 changement de visibilité ni nouvelle création de dépôt. Aucun sprint LLM/Whisper.
 
 ## Correctifs inclus dans e393ba6

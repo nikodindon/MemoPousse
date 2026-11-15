@@ -11,6 +11,9 @@ Le correctif e393ba6 est compilé avec la chaîne Gradle complète : 6 tests JVM
 Lint sans erreur (11 annonces de versions) et nouvel APK. L’APK installé sur le
 RMX3834 Android 15 a le même SHA-256 que le build ; lancement et test Room réussis.
 13 tests backend, Ruff et pip check passent avec le lancement standard.
+Les commits e393ba6, 147d2b5 et 5c91282 sont publiés sans force-push.
+La CI complète est verte sur 5c91282 (run 43709700219), après correction de
+la préparation SDK qui demandait le paquet `tools` introuvable.
 
 Le script ADB utilise désormais l’instrumentation directe pour conserver les notes
 existantes : aucune désinstallation, aucun pm clear ni réglage global du téléphone.
