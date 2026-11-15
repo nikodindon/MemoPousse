@@ -2,6 +2,8 @@
 
 ## 0.2.0 — Sprint 01B, 15 novembre 2026
 
+- Publié et fusionné via PR #16 après CI push/PR verte ; merge 659ea7d.
+
 - Synchronisation opt-in des créations/suppressions Android vers un backend personnel ; aucune importation distante.
 - Room v2 : capture/outbox atomiques, états visibles, destination persistante et anciennes notes locales sans accord explicite.
 - WorkManager unique, backoff/reprises, configuration HTTPS et jeton AES-GCM/Keystore ; HTTP limité au loopback debug.

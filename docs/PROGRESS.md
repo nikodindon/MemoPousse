@@ -4,7 +4,8 @@
 
 Checkout : /home/niko/projects/memopousse/artifacts/MemoPousse-checkout.
 Dépôt privé : nikodindon/MemoPousse. Base validée : main/3583b9a.
-Branche du sprint : feat/android-backend-sync, publiée sans force-push.
+Branche actuelle : main. Branche du sprint feat/android-backend-sync publiée puis
+fusionnée sans force-push via [PR #16](https://github.com/nikodindon/MemoPousse/pull/16).
 Commits : 1b0c755 (tombstones/migration backend), 103b528 (Android/outbox),
 5f247c2 (E2E physique isolé), 4c5d242 (export/confidentialité),
 3939e69 (erreurs des paramètres), 2b7b758 (courses configuration/relance).
@@ -54,12 +55,21 @@ aucune protection n’a été désactivée. Le téléphone est autorisé mais ve
 
 ## Publication et CI
 
-Branche publiée : feat/android-backend-sync. Run du code 4c5d242 :
-[43726736449](https://github.com/nikodindon/MemoPousse/actions/runs/43726736449).
-Les trois jobs sont verts (preuve observée). CI renforcée : tests JVM, Lint et builds
-debug/release, compilation de l’APK instrumenté ; backend et container conservés.
-La CI n’exécute pas les tests du téléphone ; ils ont été réalisés séparément.
-PR/fusion et référence finale main à consigner après leurs vérifications effectives.
+[PR #16](https://github.com/nikodindon/MemoPousse/pull/16) fusionnée avec conservation
+des huit commits du sprint. Commit de fusion : **659ea7d**. Le checkout main a été
+actualisé par fast-forward ; aucune réécriture d’historique.
+
+Les six checks du head final cdc8b82 sont verts :
+[CI push 43730318076](https://github.com/nikodindon/MemoPousse/actions/runs/43730318076) et
+[CI PR 43730401844](https://github.com/nikodindon/MemoPousse/actions/runs/43730401844).
+Chaque run valide backend, container et Android (JVM/Lint/builds debug/release et
+compilation de l’APK instrumenté). Les tests physiques ont été réalisés séparément.
+Ce suivi documentaire est publié après fusion ; consulter les checks du dernier
+main pour sa propre exécution CI. Aucun code applicatif changé après ces validations.
+
+Le SHA-256 de l’APK matériel est identique au build local final indiqué ci-dessus.
+Fixtures privées retirées et liste ADB reverse vide après le banc ; backend isolé
+arrêté et répertoire temporaire supprimé. Aucune note personnelle effacée.
 
 ## Limites et suite
 

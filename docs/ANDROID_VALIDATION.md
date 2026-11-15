@@ -138,3 +138,13 @@ Le warning Starlette/httpx et les annonces de versions restent visibles.
 
 État CI/publication à consulter dans [PROGRESS](PROGRESS.md) ; la CI ne remplace pas
 le banc physique. [Protocole et garanties](SYNCHRONIZATION.md).
+
+## Publication
+
+[PR #16](https://github.com/nikodindon/MemoPousse/pull/16) fusionnée dans main
+(659ea7d), après six checks verts sur cdc8b82 :
+[run push](https://github.com/nikodindon/MemoPousse/actions/runs/43730318076),
+[run PR](https://github.com/nikodindon/MemoPousse/actions/runs/43730401844).
+Le SHA-256 matériel du dernier APK installé a été relu et correspond au build
+`d7ca7a814a73fa7d0f2b0b0803ac414294c8143b17bb8c1b12e677a53cc76a3f`.
+Les fichiers fixture/état sont absents et aucun tunnel ADB reverse ne reste.
