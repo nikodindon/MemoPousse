@@ -2,7 +2,8 @@
 
 ## Implémenté
 
-- Aucun accès réseau Android, aucun micro, aucune permission stockage large.
+- Accès réseau Android uniquement pour le serveur personnel explicitement configuré
+  et activé ; aucun micro ni permission stockage large.
 - Room dans l'espace privé de l'app, allowBackup=false et règles XML explicites
   excluant tous les domaines cloud/transfert appareil (Android 12+) et backup ancien.
 - Export à l'initiative de l'utilisateur, suppression locale confirmée.
@@ -26,9 +27,28 @@ SQL logique ne garantit pas l'effacement forensique des pages, WAL et anciennes
 sauvegardes. Les applications de documents choisies peuvent transférer un export
 vers un cloud ; ce choix relève de l'utilisateur.
 
-Aucune application Android n'enregistre encore de jeton. Avant la sync : URL HTTPS
-validée, refus des redirections vers un hôte différent, jeton chiffré avec Android
-Keystore, pas de désactivation de validation TLS ni exception HTTP globale.
+Le Bearer Android est chiffré AES-GCM avec une clé Android Keystore non exportable ;
+l’origine normalisée est liée par AAD. Room ne stocke que le ciphertext. Le champ
+UI est masqué, non sauvegardé avec l’état ; erreurs, diagnostics et exports n’exposent
+ni jeton ni réponse privée. Oublier le serveur retire sa configuration sans effacer
+les notes. Les sauvegardes Android restent désactivées.
+
+Le client exige HTTPS, TLS système et validation du nom d’hôte. Toutes les redirections
+sont refusées. Debug uniquement : HTTP vers le littéral 127.0.0.1 autorisé par XML
+et validateur pour ADB reverse ; aucun HTTP distant/Tailscale, même en debug. Release :
+aucune exception HTTP. Timeouts 10 s, réponse bornée à 256 KiB. Tester la connexion
+est une action explicite qui contacte /ready sans envoyer de découverte.
+
+Les notes préexistantes ne sont jamais inscrites sans consentement. La destination
+est fixée par capture/opération : changer l’URL ne transfère pas l’historique à un
+autre serveur. Les suppressions sont authentifiées, conditionnées par révision et
+conservent des tombstones durables. Les lignes masquées Android gardent leurs données
+jusqu’à confirmation de suppression ; SQLite/WAL n’offre pas d’effacement forensique.
+
+Tailscale Serve/HTTPS est documenté, non activé : aucune règle réseau, ACL, pare-feu,
+Funnel ou serveur personnel modifié. Le Bearer reste obligatoire. Les noms DNS des
+certificats peuvent être publiés par Certificate Transparency ; choisir un nom non
+sensible. [Guide et limites](SYNCHRONIZATION.md).
 
 L'API actuelle limite le texte après lecture JSON ; pour toute exposition distante,
 placer un reverse proxy authentifié/TLS avec limite de corps 128 KiB, délais et
@@ -37,4 +57,5 @@ un export streaming pour les gros volumes. Aucun service n'est déployé publiqu
 
 Les dépendances sont fixées mais non auditées automatiquement dans cette session.
 Dependabot et pip check sont configurés ; ils ne remplacent pas un audit CVE.
-La base backend a un schéma initial, pas encore un framework de migration.
+Les migrations Room 1→2 et SQLite user_version 1→2 sont versionnées et testées ;
+aucune migration destructive ni purge de tombstones.

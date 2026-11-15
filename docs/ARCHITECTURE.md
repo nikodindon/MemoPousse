@@ -14,23 +14,28 @@ SQL paramétré. WAL et index de date préparent la lecture de milliers de captu
 API synchrone exécutée dans le pool de threads FastAPI, pas de tâche IA en mémoire.
 Un déploiement = un utilisateur ; le jeton donne accès à cette base entière.
 
-Les deux applications sont indépendantes dans cette version. Le serveur ne remplace
+Le backend reste facultatif et ne remplace
 jamais une sauvegarde locale. Aucune fausse réponse IA ni donnée de démonstration
 n'est injectée en production. Les erreurs conservent la saisie côté téléphone.
 
-## Synchronisation prévue
+## Synchronisation 01B
 
-UUID créés sur appareil, source immutable, table outbox persistante écrite dans la
-même transaction que la capture. WorkManager effectuera les reprises avec backoff,
-contrainte réseau et nom de travail unique. Le serveur accepte déjà une création
-identique plusieurs fois ; un contenu différent au même UUID reçoit 409.
+Android reste la source des créations et suppressions, sans téléchargement ni
+fusion des modifications backend. Room v2 conserve captures, sync_outbox et
+sync_config. Capture/CREATE sont atomiques ; DELETE masque la note et remplace
+l’identité de l’opération jusqu’au tombstone confirmé. Les opérations restent liées
+à leur origine. Une ancienne note n’est inscrite qu’avec consentement explicite.
 
-L'outbox, le protocole de téléchargement, les tombstones et les paramètres serveur
-ne sont pas encore implémentés. Avant synchronisation des modifications/suppressions,
-ajouter des révisions et tombstones locaux/serveur ; le client ne peut appliquer une
-ancienne version à une modification locale. Pas de fusion silencieuse et pas de
-résurrection après retry d'une capture supprimée. Les endpoints DELETE actuels
-servent la gestion autonome du backend, pas un protocole de sync complet.
+WorkManager assure une chaîne ponctuelle unique, une contrainte réseau, un backoff
+persisté et un rattrapage périodique. Un mutex sérialise les workers. Keystore
+chiffre le Bearer avec AES-GCM et l’origine comme AAD. HttpURLConnection utilise
+TLS système, refuse les redirections et borne les réponses. Exception HTTP debug
+uniquement pour 127.0.0.1 ; la release refuse HTTP.
+
+SQLite backend v2 ajoute les tombstones durables. Les transactions BEGIN IMMEDIATE
+arbitrent créations, corrections et suppressions par révision ; une création tardive
+ne peut réutiliser un UUID supprimé. Aucun compte multi-utilisateur ajouté.
+[Protocole et états](SYNCHRONIZATION.md) · [ADR 0002](DECISIONS/0002-sync-outbox-tombstones.md).
 
 ## Autorité des révisions
 
@@ -41,6 +46,11 @@ planificateur permettent une future sauvegarde ; multi-appareils reporté. Voir 
 stratégie de répétition espacée pour le choix encore ouvert.
 
 ## Dépendances
+
+WorkManager 2.10.5 est ajouté pour la sync, avec compileSdk 36 et minSdk 26 conservés.
+org.json:json:20240303 est uniquement un runtime de test JVM du JSON Android.
+Le helper room-testing inutilisé est retiré : la migration instrumentée construit
+la base v1 depuis le JSON versionné et la fait migrer/valider par Room lui-même.
 
 Java 17, Gradle 8.13, AGP 8.13.2, Kotlin 2.2.21, Compose BOM 2025.12.01, Room 2.8.5,
 KSP 2.2.21-2.0.5, minSdk 26, compile/targetSdk 36. Versions explicites et stables,

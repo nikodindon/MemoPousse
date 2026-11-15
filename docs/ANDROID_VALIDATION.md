@@ -1,144 +1,140 @@
-# Validation Android et autonomie — 15 novembre 2026
+# Validation Android — Sprint 01B, 15 novembre 2026
 
-## Résultats observés
+## Sources et build observés
 
-Le build complet des sources du commit correctif **e393ba6** a réussi dans cette
-session, avec approbation automatique pour les caches et services Gradle. Aucun
-changement de source Android, dépendance, schéma Room ou règle Lint n’a été nécessaire.
+Base du sprint : 3583b9a. Branche : feat/android-backend-sync.
+Implémentation : 1b0c755 (backend), 103b528 (Android/outbox), 5f247c2 (banc physique),
+4c5d242 (export et confidentialité), 3939e69 (erreurs des paramètres),
+2b7b758 (réponses périmées/configuration et relance). Aucun LLM, audio ou déploiement personnel.
 
 ```bash
 cd android
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug \
+  :app:assembleDebugAndroidTest :app:lintRelease :app:assembleRelease
 ```
 
-Résultat : **BUILD SUCCESSFUL in 1m 54s**, 55 tâches dont 28 exécutées.
-Les tâches de ressources, KSP, compilation Kotlin, tests JVM et assemblage ont été
-exécutées ; ce n’est pas la réutilisation de l’ancien APK.
+**BUILD SUCCESSFUL**, dernière exécution complète : 33 s, 143 tâches (24 exécutées).
+Debug 0.2.0/versionCode 2 compilé et installé ; release non signée compilée pour
+contrôler sa politique réseau, sans publication ni installation de release.
 
-- 6 tests JVM réussis : 3 CaptureRulesTest, 3 CaptureViewModelTest ; zéro échec,
-  erreur ou test ignoré. Rapports datés du 15 novembre 2026 à 11:27:06–07 UTC.
-- Lint Gradle réussi : zéro erreur, 11 avertissements de nouvelles versions
-  (8 GradleDependency, 2 NewerVersionAvailable, 1 AndroidGradlePluginVersion).
-  Aucune baseline, désactivation de règle ou mise à niveau arbitraire.
-- 1 test Room instrumenté réussi sur RMX3834 / Android 15 : source originale avec
-  espaces, saut de ligne et emoji conservée après fermeture/réouverture de la base,
-  puis suppression vérifiée. Base synthétique test-UUID.db supprimée par le test.
-- Le script ADB corrigé a aussi réussi avec instrumentation directe : OK (1 test).
-- 13 tests backend réussis en 3,02 s avec le script pytest standard dans un venv
-  temporaire Python 3.12.3 ; Ruff check/format et pip check réussis. Un avertissement
-  de dépréciation Starlette/httpx subsiste ; aucune dépendance changée.
+APK debug : android/app/build/outputs/apk/debug/app-debug.apk, 12 136 841 octets.
+SHA-256 du build final :
+`d7ca7a814a73fa7d0f2b0b0803ac414294c8143b17bb8c1b12e677a53cc76a3f`.
+Les sources du banc E2E sont celles du code final ; le script recompilait/installe
+l’APK à chaque exécution. Une recompilation après commit peut changer la signature
+ou les métadonnées de l’APK sans modifier les sources fonctionnelles.
 
-## Traçabilité de l’APK
+Lint debug **et** release : zéro erreur, 13 avertissements de versions de dépendances
+(9 GradleDependency, 3 NewerVersionAvailable, 1 AndroidGradlePluginVersion).
+Aucune baseline, règle désactivée ou mise à niveau arbitraire. La ressource française
+ayant provoqué un faux positif orthographique a été reformulée.
 
-- Sources Android : e393ba6, ancêtre de HEAD ; diff Android vide pendant le build.
-- Fichier : android/app/build/outputs/apk/debug/app-debug.apk.
-- Date : 15 novembre 2026 à 11:27:11 UTC ; taille : 11 756 002 octets.
-- SHA-256 : `0ebecbbc9bc86c1dc654cefe8d23dda8c659d2762d52f2b7d1920288ab6aa1f6`.
-- APK installé sur le téléphone : SHA-256 identique, vérifié en relisant uniquement
-  le package APK, sans lire les données privées.
-- Identifiant : com.nikodindon.memopousse.debug. Aucun droit Internet ou micro.
+## Tests automatisés
 
-## Smartphone et protection des données
-
-Appareil explicitement sélectionné : 0N14A15I24100733, autorisé, Android 15.
-L’installation via adb install -r réussit ; MainActivity démarre avec Status: ok.
-La variante debug n’était pas installée avant cette validation.
-
-Le premier lancement de scripts/test-adb.sh a validé connectedDebugAndroidTest,
-mais le runner Gradle a ensuite retiré le package cible. Le script est corrigé :
-installation conservant les données des deux APK, puis am instrument -w -r, avec
-contrôle du résultat OK et des erreurs d’instrumentation. Aucune désinstallation,
-commande pm clear ou modification des réglages globaux n’est exécutée par le script.
-Le test Room utilise uniquement sa base nommée par UUID.
-
-Après déverrouillage par le propriétaire, les parcours suivants ont été exécutés
-par ADB et inspection des contrôles UI (uiautomator), sur le véritable APK installé.
-La variante debug était vide au début du parcours ; une découverte synthétique à
-identifiant unique a été créée. Aucun texte privé n’a été journalisé.
-
-| Contrôle | Preuve observée |
+| Groupe | Résultat observé |
 |---|---|
-| Démarrage | Accueil visible, processus vivant ; aucun FATAL EXCEPTION dans le buffer crash filtré sur le PID final MemoPousse |
-| Capture | Saisie via le champ UI, Enregistrer, découverte visible à l’accueil ; espaces en début/fin conservés |
-| Persistance Room | am force-stop sur MemoPousse seul, PID absent, relance avec PID différent, découverte toujours visible |
-| Recherche | Mémoire : saisie du marqueur en minuscules, découverte correspondante retrouvée |
-| Navigation | Accueil → Mémoire → détail → Retour → Paramètres |
-| Export JSON | CreateDocument/SAF, destination locale Download et nom de test unique ; fichier réellement écrit puis parsé |
-| Fidélité export | schema_version=1, une capture, original_text/text identiques à la saisie avec espaces, UUID valide, langue fr, revision=1, dates ISO identiques |
-| Conservation par le script ADB | Nouvelle exécution du script avec la découverte présente : OK (1 test Room), package et découverte toujours présents après instrumentation |
-| Annulation de suppression | Boîte de confirmation visible, Annuler : découverte conservée |
-| Confirmation de suppression | Boîte rouverte, Supprimer : retour à l’état vide |
-| Persistance de suppression | Nouvel arrêt réel du processus puis relance : état vide conservé |
-| Nettoyage | Seule la découverte synthétique supprimée via l’UI ; seul son export unique supprimé et absence du fichier vérifiée |
+| JVM | 24 réussis : CaptureRules 3, CaptureViewModel 3, HttpSyncApi 12, SyncPolicy 4, CaptureExport 2 |
+| Room/Keystore sur Android 15 | 19 réussis : 1 test historique + 18 de persistance/sync/sécurité |
+| Backend | 27 pytest réussis, anciens tests conservés ; Ruff check/format et pip check réussis |
+| E2E physique réel | 5 phases strictes réussies : online, offline, restart, resume, cleanup |
 
-Aucune désinstallation, commande pm clear, modification des réglages globaux ou
-transmission cloud. Les erreurs transitoires de lecture de hiérarchie du sélecteur
-SAF ont été résolues en relisant ses contrôles ; l’export applicatif a réussi sans
-changement de code. Les scripts de pilotage temporaires et les payloads de test ne
-sont pas versionnés. Aucun dump UI ou export privé n’est ajouté au dépôt.
+JVM : sérialisation fidèle (Unicode/espaces et source fortement échappée), réponses
+200/201/401/403/409/410/5xx, 429, timeout, JSON invalide/trop volumineux, dates/révision
+invalides, redirection inter-origines non suivie, certificat TLS auto-signé refusé,
+URL release/debug, injection d’en-tête refusée, backoff borné. L’export utilise une
+liste explicite de champs, sans destination, état de sync, configuration ou jeton ;
+les suppressions masquées ne sont jamais exportées.
 
-Commande du script réexécutée avec une découverte présente :
+Room : insertion atomique capture/outbox et rollback via trigger SQLite en échec,
+consentement des anciennes notes, désactivation, changement de destination sans
+réaffectation, retry/backoff, réponse perdue et réouverture de base, auth bloquée,
+conflit sans modification de révision, ancien 401 après réparation du jeton et
+ancien échec après relance manuelle ignorés, suppressions avant/après envoi, acquittement
+de création concurrent à une suppression, absence de doublon et conservation locale.
+Keystore : round-trip après réinstanciation, AAD d’une autre origine et ciphertext
+altéré refusés. NetworkSecurityPolicy debug : seul 127.0.0.1 accepte HTTP.
+
+Migration : le helper room-testing initial présentait un AbstractMethodError dû au
+mélange JSON serialization 1.8.1/core 1.7.3 dans son classpath de test. Aucune version
+applicative n’a été forcée pour le contourner. Ce helper inutilisé est retiré : le
+test construit la vraie base SQLite v1 depuis le JSON versionné, insère une source
+Unicode, puis fait ouvrir/migrer la base par Room et son validateur de schéma v2.
+Les assertions contrôlent source, dates, langue, état LOCAL_ONLY et outbox vide.
+Aucune migration destructive ou réduction de couverture.
+
+## Banc de synchronisation physique reproductible
 
 ```bash
-adb devices -l
-./scripts/test-adb.sh 0N14A15I24100733
+# Dans le venv backend dev, depuis la racine, avec SDK/Java/ADB disponibles :
+python scripts/test-sync-adb.py SERIAL_AUTORISE
 ```
 
-Ce script vérifie compilation, installation, démarrage et Room ; les parcours UI
-ci-dessus ont été pilotés séparément. Ils ne sont pas ajoutés aux tests de la CI.
-Couverture limitée à ce téléphone Android 15 en français et au build debug : ni
-changement global de langue/réseau, ni panne disque réelle injectée, ni certification
-multi-appareils. Le test Room couvre aussi une source Unicode avec saut de ligne ;
-le parcours UI utilise un texte ASCII synthétique et des espaces.
+Le script compile/tests/lint le debug, installe sans désinstallation ni pm clear,
+puis crée un backend FastAPI réel sur un port loopback éphémère. Base, Bearer et
+répertoire temporaires sont isolés ; le seul tunnel ADB reverse créé est retiré.
+Aucun Docker, serveur personnel, réglage réseau global ou Tailscale modifié.
 
-## Accès et publication
+PhoneSyncTest utilise le vrai Application/repository/Room/WorkManager/HttpSyncApi et
+le ViewModel des paramètres. Le fixture privé est transmis par stdin ADB shell -T,
+jamais en argument de commande ni dans les logs ; il est retiré après les essais.
+Le script refuse de remplacer une configuration serveur personnelle déjà présente.
+Les captures préexistantes ne sont pas inscrites, envoyées ou supprimées.
 
-GitHub : compte nikodindon, dépôt privé existant, permission push confirmée.
-GitHub et Docker échouent dans le sandbox direct puis fonctionnent après escalade
-require_escalated approuvée automatiquement. Gradle fonctionne de la même manière.
-ADB peut aussi nécessiter cette escalade selon l’opération. Il ne s’agit pas d’une
-permission globale : chaque opération reste évaluée par le mécanisme d’approbation.
+Sur **0N14A15I24100733 / RMX3834 / Android 15**, phases réussies :
 
-L’ancien blocage DNS n’est plus un obstacle absolu. Le push de e393ba6 et 147d2b5 a réussi. Le run CI 43709542857 valide backend et
-container, mais échoue avant Gradle sur le paquet SDK `tools` introuvable. L’entrée
-`packages` de setup-android@v3 est explicitement fixée à `platform-tools` ; SDK 36
-et Build Tools 35.0.0 restent installés par l’étape suivante. Cette configuration
-est documentée dans [la définition officielle de l’action](https://github.com/android-actions/setup-android/blob/v3/action.yml).
-**Run suivant réussi sur 5c91282** : [43709700219](https://github.com/nikodindon/MemoPousse/actions/runs/43709700219).
-Les trois jobs backend, container et android sont verts ; l’APK CI est publié en
-artefact memopousse-debug. La CI compile/tests JVM/Lint, mais ne teste pas Room
-sur téléphone : ce contrôle a été exécuté séparément sur l’appareil physique. Aucun force-push,
-changement de visibilité ni nouvelle création de dépôt. Aucun sprint LLM/Whisper.
+1. Création d’une note locale avant configuration, puis configuration via le vrai
+   ServerViewModel (HTTP distant rejeté, jeton chiffré, test /ready authentifié).
+   Nouvelle découverte créée localement et envoyée automatiquement par WorkManager.
+2. Vérification SYNCED/Room et backend ; vrai POST répété depuis Android donnant
+   200 sans doublon. La note antérieure reste LOCAL_ONLY et absente du serveur.
+3. Arrêt du backend isolé. Nouvelle capture conservée dans Room avec outbox,
+   tentative/erreur RETRY et état RETRY_WAIT.
+4. Force-stop du seul processus MemoPousse, PID absent, relance puis nouveau
+   processus d’instrumentation : UUID, source, configuration et file retrouvés.
+5. Rétablissement du même backend/base et retour au premier plan : envoi automatique
+   observé côté SQLite serveur, **sans Synchroniser maintenant** pour cette reprise.
+6. Suppression locale masquée, tombstone confirmé, absence de ligne backend.
+   Ancien CREATE rejoué depuis Android : 410/CONFLICT, sans résurrection.
+7. Nettoyage des seules notes synthétiques ; UUID des notes préexistantes conservés,
+   aucune opération de cette destination restante, oubli du serveur via ViewModel,
+   jeton/fixtures/tunnel/backend temporaires retirés.
 
-## Correctifs inclus dans e393ba6
+À chaque phase éligible, le banc lit les logs du **seul PID MemoPousse connu**, sans
+les afficher ni les conserver, et vérifie l’absence du jeton temporaire. Le secret
+stocké dans Room est vérifié chiffré, et n’entre pas dans le sérialiseur d’export.
+Les cinq phases ont été réexécutées après l’ajout de ces contrôles et ont réussi.
 
-Ressources Compose via stringResource, messages export via rememberUpdatedState,
-consommation de savedId après showSnackbar, pluriels FR/EN et exclusions explicites
-des sauvegardes/transferts. Schéma Room versionné sans changement de table.
-Les validations alternatives historiques (JUnit direct, Lint CLI, aapt2) sont
-remplacées ici par les tâches Gradle complètes et le test réel sur appareil.
+Le script général `scripts/test-adb.sh SERIAL` exécute les 19 tests indépendants du
+backend. PhoneSyncTest est conditionnel sans `sync_phase`/fixture : il peut apparaître
+comme un test ignoré dans cette suite générale. Il a bien été exécuté séparément
+avec les cinq phases strictes du script E2E ; aucun échec de phase n’est accepté.
 
-## Bilan exhaustif des 15 avertissements initiaux
+## Politique release vérifiée dans l’APK
 
-| Nombre | Règle et objets | Décision |
-|---|---|---|
-| 1 | AndroidGradlePluginVersion : wrapper Gradle 8.13 → 8.14.7 | Conservé : version fixée compatible avec AGP 8.13.2, pas de migration de build dans ce correctif |
-| 1 | GradleDependency : core-ktx 1.17.0 → 1.19.1 | Conservé : notification de version, aucune incompatibilité identifiée dans le rapport |
-| 1 | GradleDependency : activity-compose 1.12.4 → 1.13.0 | Conservé pour la même raison |
-| 2 | GradleDependency : lifecycle-runtime-compose / lifecycle-viewmodel-compose 2.9.4 → 2.11.0 | Conservés pour la même raison |
-| 1 | GradleDependency : Compose BOM 2025.12.01 → 2026.09.00 | Conservé : mise à niveau coordonnée à tester séparément |
-| 3 | GradleDependency : androidx.test junit 1.2.1, runner 1.6.2, core 1.6.1 | Conservés : les nouvelles versions 1.3.0 / 1.7.0 / 1.7.0 ne sont pas requises pour corriger ces erreurs |
-| 2 | NewerVersionAvailable : coroutines-android et coroutines-test 1.10.2 → 1.11.0 | Conservés ensemble, sans mise à niveau arbitraire |
-| 2 | PluralsCandidate : count FR/EN | Corrigés : plurals one/other et pluralStringResource, singulier correct |
-| 1 | DataExtractionRules | Corrigé : exclusions cloud et transfert appareil Android 12+, et règles anciennes Android 8–11 |
-| 1 | UnusedResources : dismiss | Corrigé : suppression dans les deux langues |
+AAPT2 a inspecté les XML binaires réellement empaquetés :
 
-Soit 4 avertissements traités dans le code et 11 notifications de nouvelles versions
-acceptées. Ces notifications ne sont pas des audits CVE ni une garantie générale
-d'absence de vulnérabilités. Aucune dépendance n'a été modifiée.
+- Debug : base cleartextTrafficPermitted=false, exception de domaine 127.0.0.1,
+  includeSubdomains=false ; comportement aussi testé via Android NetworkSecurityPolicy.
+- Release : base cleartextTrafficPermitted=false, aucune exception de domaine.
+  L’optimisation renomme le fichier XML : le chemin est résolu depuis les ressources.
+- Aucun TrustManager permissif ni HostnameVerifier personnalisé. TLS négatif testé
+  avec un serveur de test auto-signé JVM, sans toucher aux certificats du téléphone.
 
-Les règles de sauvegarde excluent explicitement les neuf domaines pris en charge,
-y compris base Room et stockage protégé par appareil ; allowBackup=false reste
-présent. L'export demandé par l'utilisateur via SAF est inchangé.
-[Syntaxe officielle des sauvegardes Android](https://developer.android.com/identity/data/autobackup).
-[Configuration et ressources Compose](https://developer.android.com/guide/topics/resources/runtime-changes).
+## Limites précises
+
+L’écran du téléphone reste verrouillé : les nouveaux champs/boutons Compose ne sont
+pas pilotés visuellement. Leur vrai ViewModel, la configuration, la connexion,
+l’outbox et les workers réseau ont été testés par instrumentation. Les parcours
+visuels capture/recherche/détail/export/suppression de 01A avaient été validés sur
+ce téléphone ; ils n’ont pas été rejoués visuellement pendant 01B. Les tests de
+non-régression du ViewModel et du sérialiseur restent verts.
+
+Pas de redémarrage physique du téléphone, mode avion imposé, disque réellement
+plein ni matrice API 26→36. Le force-stop avec réouverture et l’arrêt/reprise du
+backend ont été réellement exécutés. WorkManager reste soumis à Doze/contraintes
+fabricant ; son planning ne garantit pas une minute exacte. HTTPS/Tailscale sur un
+serveur personnel n’a pas été déployé/testé : procédure seulement documentée.
+Le warning Starlette/httpx et les annonces de versions restent visibles.
+
+État CI/publication à consulter dans [PROGRESS](PROGRESS.md) ; la CI ne remplace pas
+le banc physique. [Protocole et garanties](SYNCHRONIZATION.md).

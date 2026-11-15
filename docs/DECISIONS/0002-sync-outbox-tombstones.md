@@ -29,3 +29,9 @@ une action. L’état SYNCED exige une réponse validée (UUID, source, langue, 
 Jeton chiffré AES-GCM par Android Keystore avec origine en données authentifiées.
 TLS système, aucune redirection, corps de réponse borné, délais explicites. Exception
 HTTP uniquement en debug vers 127.0.0.1 pour ADB reverse. Pas de changement Tailscale.
+
+La revue de concurrence ajoute deux barrières testées : un échec n’est appliqué
+que si l’epoch de configuration est encore actif, et une relance manuelle renouvelle
+l’identité locale de l’opération. Le UUID de capture et la révision sur le fil
+restent stables. Les réponses d’anciens jetons ou d’anciennes tentatives ne peuvent
+rebloquer une file réparée ; aucun ancien acquittement ne supprime un travail neuf.

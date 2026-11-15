@@ -15,3 +15,12 @@ Vérifications matérielles en attente : contraste, TalkBack, police agrandie,
 petits écrans, clavier, rotation, navigation système, mode sombre et sélection
 document. Les zones interactives utilisent les composants Material ; ne pas revendiquer
 un audit d'accessibilité déjà réalisé. Éviter les animations lourdes ou culpabilisantes.
+
+Sprint 01B : Paramètres inclut Serveur personnel (origine HTTPS, jeton masqué, test,
+activation, accord séparé pour les anciennes notes, lancement manuel et oubli).
+Le texte explicite le sens téléphone → serveur et l’absence de téléchargement.
+Mémoire ajoute un seul indicateur discret par découverte. Les échecs de transfert
+restent dans les paramètres sans avalanche de notifications ; le dernier test de
+connexion est distinct d’un envoi confirmé. Le formulaire Compose n’a pas encore
+été piloté visuellement ; son ViewModel et le chemin réseau ont été validés sur
+Android 15 par instrumentation. Aucun audit TalkBack complet revendiqué.

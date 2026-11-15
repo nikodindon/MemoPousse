@@ -1,5 +1,8 @@
 # Rapport de première itération — 15 novembre 2026
 
+Ce rapport est historique (01A, avant la synchronisation). Le Sprint 01B et son état
+courant sont décrits dans [PROGRESS](PROGRESS.md) et [SYNCHRONIZATION](SYNCHRONIZATION.md).
+
 MemoPousse propose la capture Android Kotlin/Compose/Room hors ligne, avec liste,
 recherche, détail, suppression confirmée et export JSON SAF. Le backend indépendant
 FastAPI/SQLite exige un Bearer mono-utilisateur et conserve la source originale.

@@ -9,7 +9,8 @@ La capture et la révision sont les actions principales. Conserver la source ori
 - `android/app` : Kotlin, Compose Material 3, ViewModel/StateFlow, Room, API 26+.
 - `domain` : règles Kotlin sans dépendance Android ; `data` : Room/repository ; `ui` : état et vues.
 - `backend/app` : FastAPI, Pydantic, SQLite standard, authentification Bearer mono-utilisateur.
-- Android est canonique pour les futures révisions. Pas encore de synchronisation.
+- Android est canonique pour les futures révisions. Sync 01B : créations/suppressions
+vers un serveur personnel configuré, sans téléchargement ni fusion distante.
 - Pas de micro, LLM, quiz, rappel ou FSRS implémenté à l'itération 1.
 
 Ne pas remplacer Room par une copie de notes en mémoire. Ne pas simuler une IA
@@ -34,7 +35,8 @@ Ne pas présenter cela comme une isolation multi-utilisateur. Tailscale ne rempl
 pas l'authentification. HTTPS obligatoire pour toute future connexion distante.
 Ne pas ouvrir de port public, modifier pare-feu/Tailscale ni toucher d'autres projets.
 Aucune transmission cloud implicite. Aucun log de payload, jeton ou réponse privée.
-Pas de permission Internet/micro dans l'application actuelle. Export explicite via SAF.
+Permission Internet pour la sync explicitement activée ; aucune permission micro.
+HTTPS obligatoire hors exception debug 127.0.0.1 pour ADB reverse. Export explicite via SAF.
 
 ## Validation
 
@@ -98,4 +100,12 @@ préexistant ne valide pas les modifications courantes. Ne pas désactiver Lint 
 ajouter de baseline pour masquer une erreur. Les alertes de nouvelles versions
 ne justifient pas une mise à niveau arbitraire des dépendances.
 Mettre à jour `docs/PROGRESS.md`, API, décisions et CHANGELOG à chaque livraison.
-L'itération 1 s'arrête au rapport ; attendre le retour du propriétaire pour les sprints majeurs.
+Sprint 01B autorisé : outbox transactionnelle, WorkManager, Keystore et tombstones.
+Consulter docs/SYNCHRONIZATION.md et ADR 0002. Ne pas purger les tombstones ni
+réaffecter automatiquement les opérations à un nouveau serveur. Les anciennes notes
+restent locales sans consentement explicite. Room v2 exige MIGRATION_1_2 ; SQLite
+serveur utilise user_version=2. Ne jamais utiliser connectedDebugAndroidTest sur les
+notes du propriétaire (nettoyage du runner par désinstallation) : le script ADB
+emploie l’instrumentation directe et conserve les données. Pour l’E2E, backend/base/
+jeton isolés et ADB reverse, sans exposition publique ni modification Tailscale.
+S’arrêter au rapport 01B ; attendre une autorisation pour les prochains sprints IA.
