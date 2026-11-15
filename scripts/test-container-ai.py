@@ -41,6 +41,7 @@ def main():
             "MEMOPOUSSE_AI_QUEUE_LIMIT": "10",
             "MEMOPOUSSE_AI_JSON_MODE": "false",
             "MEMOPOUSSE_AI_PRIVATE_GATEWAY": "false",
+            "MEMOPOUSSE_AI_TAILSCALE_HTTP_ADDRESS": "",
         }
         env_file = root / "test.env"
         env_file.write_text(

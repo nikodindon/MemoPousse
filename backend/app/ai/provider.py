@@ -31,7 +31,13 @@ class Completion:
     output_tokens: int | None = None
 
 
-def permitted(address: str, kind: str, scheme: str, private_gateway: bool = False) -> bool:
+def permitted(
+    address: str,
+    kind: str,
+    scheme: str,
+    private_gateway: bool = False,
+    tailscale_http_address: str = "",
+) -> bool:
     ip = ipaddress.ip_address(address)
     if ip.version == 6 and ip.ipv4_mapped:
         ip = ip.ipv4_mapped
@@ -45,6 +51,12 @@ def permitted(address: str, kind: str, scheme: str, private_gateway: bool = Fals
     ):
         return False
     if scheme == "http":
+        if kind == "self_hosted" and tailscale_http_address:
+            return (
+                str(ip) == tailscale_http_address
+                and ip.version == 4
+                and ip in ipaddress.IPv4Network("100.64.0.0/10")
+            )
         return (kind == "self_hosted" or private_gateway) and (ip.is_loopback or ip.is_private)
     if kind == "cloud" and not private_gateway:
         return ip.is_global
@@ -67,7 +79,13 @@ def _request(settings: AISettings, source: str, language: str, repair: bool) -> 
     if time.monotonic() >= deadline:
         raise ProviderError("TIMEOUT")
     if not addresses or any(
-        not permitted(row[4][0], settings.kind, url.scheme, settings.private_gateway)
+        not permitted(
+            row[4][0],
+            settings.kind,
+            url.scheme,
+            settings.private_gateway,
+            settings.tailscale_http_address,
+        )
         for row in addresses
     ):
         raise ProviderError("DESTINATION")

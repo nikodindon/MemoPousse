@@ -1,6 +1,7 @@
 """Administrator-owned provider configuration. No URL is taken from capture data."""
 
 import hashlib
+import ipaddress
 import json
 import os
 from dataclasses import dataclass, field
@@ -30,11 +31,12 @@ class AISettings:
     queue_limit: int = 100
     json_mode: bool = False
     private_gateway: bool = False
+    tailscale_http_address: str = ""
 
     def __post_init__(self):
         if not (
             self.kind in {"disabled", "self_hosted", "cloud"}
-            and 1 <= self.timeout <= 120
+            and 1 <= self.timeout <= (1200 if self.kind == "self_hosted" else 120)
             and 0 <= self.temperature <= 2
             and 128 <= self.max_tokens <= 8192
             and 1 <= self.max_attempts <= 2
@@ -44,6 +46,17 @@ class AISettings:
             and all(33 <= ord(c) <= 126 for c in self.api_key)
         ):
             raise ValueError("Invalid AI configuration")
+        if self.tailscale_http_address:
+            try:
+                address = ipaddress.IPv4Address(self.tailscale_http_address)
+            except ValueError:
+                raise ValueError("Invalid Tailscale HTTP address") from None
+            if (
+                address not in ipaddress.IPv4Network("100.64.0.0/10")
+                or str(address) == "100.100.100.200"
+                or self.kind != "self_hosted"
+            ):
+                raise ValueError("Invalid Tailscale HTTP address")
 
     def endpoint(self) -> str:
         if len(self.url) > 2048 or any(c in self.url for c in "\\%\r\n\t"):
@@ -60,6 +73,7 @@ class AISettings:
             or (value.port is not None and not 1 <= value.port <= 65535)
             or any(c.isspace() for c in self.url)
             or not value.path.isascii()
+            or (self.tailscale_http_address and value.hostname != self.tailscale_http_address)
         ):
             raise ValueError("Invalid provider URL")
         return urlunsplit((value.scheme, value.netloc.lower(), value.path.rstrip("/"), "", ""))
@@ -87,6 +101,9 @@ class AISettings:
             self.json_mode,
             self.private_gateway,
         ]
+        # Keep existing consent fingerprints unchanged when the exception is absent.
+        if self.tailscale_http_address:
+            values.append(self.tailscale_http_address)
         return hashlib.sha256(json.dumps(values).encode()).hexdigest()
 
     @classmethod
@@ -111,4 +128,5 @@ class AISettings:
             queue_limit=int(os.environ.get("MEMOPOUSSE_AI_QUEUE_LIMIT", "100")),
             json_mode=flag("MEMOPOUSSE_AI_JSON_MODE"),
             private_gateway=flag("MEMOPOUSSE_AI_PRIVATE_GATEWAY"),
+            tailscale_http_address=os.environ.get("MEMOPOUSSE_AI_TAILSCALE_HTTP_ADDRESS", ""),
         )
