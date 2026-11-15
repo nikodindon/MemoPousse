@@ -11,6 +11,7 @@ x-ai-environment: &ai-environment
   MEMOPOUSSE_AI_MAX_ATTEMPTS: ${MEMOPOUSSE_AI_MAX_ATTEMPTS:-2}
   MEMOPOUSSE_AI_DAILY_ATTEMPTS: ${MEMOPOUSSE_AI_DAILY_ATTEMPTS:-100}
   MEMOPOUSSE_AI_QUEUE_LIMIT: ${MEMOPOUSSE_AI_QUEUE_LIMIT:-100}
+  MEMOPOUSSE_AI_TAILSCALE_HTTP_ADDRESS: ${MEMOPOUSSE_AI_TAILSCALE_HTTP_ADDRESS:-}
   MEMOPOUSSE_AI_PRIVATE_GATEWAY: ${MEMOPOUSSE_AI_PRIVATE_GATEWAY:-false}
   MEMOPOUSSE_AI_JSON_MODE: ${MEMOPOUSSE_AI_JSON_MODE:-false}
 
@@ -42,7 +43,7 @@ services:
     volumes:
       - memo-data:/data
     restart: unless-stopped
-    stop_grace_period: 150s
+    stop_grace_period: 1230s
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]

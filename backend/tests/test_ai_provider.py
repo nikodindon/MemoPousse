@@ -272,3 +272,72 @@ def test_private_cloud_gateway_requires_administrator_opt_in(provider):
     assert not permitted("fd00:ec2::254", "cloud", "https", True)
     assert not permitted("93.184.216.34", "cloud", "http", True)
     assert permitted("100.64.1.2", "cloud", "https", True)
+
+
+@pytest.mark.parametrize("address", ["100.64.0.0", "100.91.114.49", "100.127.255.255"])
+def test_tailscale_http_requires_exact_administrative_address(address):
+    assert not permitted(address, "self_hosted", "http")
+    assert permitted(address, "self_hosted", "http", tailscale_http_address=address)
+    assert not permitted(address, "self_hosted", "http", tailscale_http_address="100.64.1.2")
+    assert not permitted(address, "cloud", "http", tailscale_http_address=address)
+    assert not permitted(address, "cloud", "http", True, address)
+    assert not permitted(address, "cloud", "https")
+
+
+@pytest.mark.parametrize(
+    "address",
+    ["100.63.255.255", "100.128.0.0", "100.100.100.200", "169.254.169.254", "93.184.216.34"],
+)
+def test_tailscale_opt_in_cannot_authorize_metadata_or_outside_range(address):
+    assert not permitted(address, "self_hosted", "http", tailscale_http_address=address)
+    with pytest.raises(ValueError, match="Tailscale"):
+        AISettings(kind="self_hosted", tailscale_http_address=address)
+
+
+def test_tailscale_configuration_is_exact_and_in_consent_fingerprint(monkeypatch):
+    base = AISettings(
+        enabled=True, kind="self_hosted", model="synthetic", url="http://100.91.114.49:8080/v1"
+    )
+    explicit = replace(base, tailscale_http_address="100.91.114.49")
+    assert explicit.available
+    assert explicit.fingerprint != base.fingerprint
+    assert not replace(explicit, url="http://100.91.114.50:8080/v1").available
+    assert not replace(explicit, url="http://another-host/v1").available
+    with pytest.raises(ValueError, match="Tailscale"):
+        replace(explicit, kind="cloud")
+    monkeypatch.setenv("MEMOPOUSSE_AI_KIND", "self_hosted")
+    monkeypatch.setenv("MEMOPOUSSE_AI_TAILSCALE_HTTP_ADDRESS", "100.91.114.49")
+    assert AISettings.from_environment().tailscale_http_address == "100.91.114.49"
+
+
+def test_tailscale_opt_in_still_checks_all_dns_answers(provider, monkeypatch):
+    server, settings = provider
+    settings = replace(
+        settings, url="http://100.91.114.49/v1", tailscale_http_address="100.91.114.49"
+    )
+    monkeypatch.setattr(
+        socket,
+        "getaddrinfo",
+        lambda *_a, **_kw: [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 80))
+            for ip in ["100.91.114.49", "100.91.114.50"]
+        ],
+    )
+    with pytest.raises(ProviderError, match="DESTINATION"):
+        _request(settings, "synthetic", "fr", False)
+    assert server.calls == 0
+
+
+def test_slow_self_hosted_timeout_is_bounded_without_changing_cloud_limit():
+    assert AISettings(kind="self_hosted", timeout=1200).timeout == 1200
+    with pytest.raises(ValueError, match="configuration"):
+        AISettings(kind="self_hosted", timeout=1201)
+    with pytest.raises(ValueError, match="configuration"):
+        AISettings(kind="cloud", timeout=121)
+    with pytest.raises(ValueError, match="configuration"):
+        AISettings(kind="self_hosted", timeout=float("inf"))
+
+
+@pytest.mark.parametrize("other", ["127.0.0.1", "192.168.1.2", "::1", "100.91.114.50"])
+def test_tailscale_numeric_destination_never_rebinds_to_another_allowed_address(other):
+    assert not permitted(other, "self_hosted", "http", tailscale_http_address="100.91.114.49")

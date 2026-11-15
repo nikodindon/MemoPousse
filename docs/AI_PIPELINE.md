@@ -54,7 +54,7 @@ facturation exactement une fois ; seule la publication locale est atomique.
 
 ## Contrat et contrôle humain
 
-Prompt `memopousse-extract-1`, schéma `1`, adaptateur `openai-chat-1`. Trois listes
+Prompt `memopousse-extract-3`, schéma `1`, adaptateur `openai-chat-1`. Trois listes
 indépendantes : `knowledge` (statement/theme), `explore_topics` (topic/context),
 `personal_reflections` (reflection). Chaque objet possède une citation exacte,
 un indice de confiance borné et, après validation, UUID, langue et provenance :
@@ -173,9 +173,34 @@ corrections humaines. `scripts/test-container-ai.py` valide API + worker dans un
 Docker interne sans port public. `scripts/test-sync-adb.py --ai SERIAL` exerce le vrai
 transport Android/backend/worker/faux fournisseur, panne/reprise et nettoyage limité.
 
-Le test avec **vrai modèle n’a pas été exécuté**, aucun endpoint autorisé n’ayant été
-fourni. Les six tests `backend/tests/test_ai_live.py` sont optionnels et exigent
+La qualification réelle Qwen autohébergée du 15 novembre 2026 est décrite dans
+[QWEN_LIVE_QUALIFICATION](QWEN_LIVE_QUALIFICATION.md) : 18 appels, corrections de langue
+et de doublon bilingue, quatre cas isolés et un parcours combiné réussis avec le prompt 3.
+Ce n’est pas une passe homogène des six cas sur ce prompt final ; deux cas isolés
+ont leur dernier résultat avec le prompt 2. Le contrôle humain reste nécessaire.
+Les six tests `backend/tests/test_ai_live.py` et le parcours séparé
+`test_ai_live_pipeline.py` sont optionnels et exigent
 `MEMOPOUSSE_TEST_LLM_AUTHORIZED=true`, URL/modèle/type dédiés et accord cloud explicite
 si nécessaire (voir leur en-tête). Ils n’utilisent jamais de clé générique découverte.
 Les tests synthétiques prouvent le protocole, pas la qualité d’un vrai LLM.
 Audio, quiz, FSRS, recherche web et exploration autonome restent hors périmètre.
+
+## Compatibilité Tailscale et modèles lents — Sprint 02B
+
+`MEMOPOUSSE_AI_TAILSCALE_HTTP_ADDRESS` est vide par défaut. Pour un fournisseur
+self_hosted HTTP sur CGNAT, renseigner **son IPv4 exacte** dans 100.64.0.0/10 ; elle
+et l’hôte littéral de l’URL doivent être identiques. Toutes les réponses de résolution
+sont vérifiées puis la destination est épinglée. Aucun HTTP public, élargissement
+cloud ou exception pour les métadonnées 100.100.100.200. Vérifier administrativement
+le tunnel Tailscale chiffré : CGNAT seul ne le prouve pas. Android reste HTTPS.
+L’option participe à l’empreinte de consentement, sans changer les anciennes
+empreintes lorsque vide. Ne jamais la déduire d’une capture.
+
+`MEMOPOUSSE_AI_TIMEOUT` : 30 s par défaut, borne 1200 s pour self_hosted uniquement ;
+cloud reste à 120 s. Tests live : TIMEOUT/MAX_TOKENS paramétrables via le préfixe
+MEMOPOUSSE_TEST_LLM_, maximum 8192 tokens toujours conservé. Le worker réserve pour
+timeout+15 s, Compose attend jusqu’à 1230 s à l’arrêt. Configurations de test isolées,
+aucune activation sur un serveur personnel. Le journal live facultatif (0600) suit
+un budget partagé de 18 appels ; conserver le même fichier lors des reprises.
+Les sorties enregistrées sont uniquement celles des fixtures synthétiques validées.
+Aucune sortie brute ou donnée privée n’est journalisée en production.

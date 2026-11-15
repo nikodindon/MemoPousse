@@ -53,3 +53,11 @@ Les pages/WAL/sauvegardes ne garantissent pas l’effacement forensique.
 sans erreur ; consultation/correction et banc physique validés sur Android 15 avec
 fournisseur synthétique. Aucun vrai modèle autorisé disponible : qualité live non évaluée.
 Voir ANDROID_VALIDATION et PROGRESS pour couverture et état de publication.
+
+## Qualification 02B
+
+La qualification réelle Qwen autorisée est désormais décrite dans
+[QWEN_LIVE_QUALIFICATION](../QWEN_LIVE_QUALIFICATION.md). Prompt final extract-3,
+source/schéma/adapter inchangés ; aucune réécriture des runs antérieurs. Exception
+HTTP Python limitée à une IPv4 Tailscale CGNAT configurée et consentie ; timeout
+self_hosted 1200 s maximum, lease timeout+15 s. Aucun nouveau service ou migration.
