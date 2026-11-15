@@ -12,7 +12,7 @@ Keystore, HTTPS et tombstones serveur. Android reste la source principale : **au
 téléchargement automatique ni fusion des modifications backend**. Les anciennes
 notes ne sont envoyées qu’après accord explicite. Aucun fournisseur IA ni micro.
 
-Validation locale : 24 tests JVM, 19 Room/sécurité sur Android 15, 27 pytest et cinq
+Validation locale : 25 tests JVM, 19 Room/sécurité sur Android 15, 34 pytest et cinq
 phases E2E réelles (panne, arrêt du processus, reprise automatique, idempotence,
 suppression sans résurrection). Lint/build debug et release réussis. Le formulaire
 Compose serveur n’a pas été piloté visuellement, téléphone verrouillé ; son vrai

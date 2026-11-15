@@ -92,6 +92,14 @@ class HttpSyncApiTest {
             assertEquals(SyncFailure.INCOMPATIBLE, api.send(auth, note, "CREATE"))
         }
     }
+    @Test fun revisionsUseStrictSigned64BitIntegers() {
+        response = validCapture().put("revision", Long.MAX_VALUE).put("text", "Remote edit").toString()
+        assertEquals(SyncFailure.CONFLICT, api.send(auth, note, "CREATE"))
+        response = """{"id":"${note.id}","revision":${Long.MAX_VALUE},"deleted":true,"protocol_version":1}"""
+        assertNull(api.send(auth, note, "DELETE"))
+        response = """{"id":"${note.id}","revision":1.5,"deleted":true,"protocol_version":1}"""
+        assertEquals(SyncFailure.INCOMPATIBLE, api.send(auth, note, "DELETE"))
+    }
     @Test fun maximumEscapedSourceStillFitsBoundedReply() {
         val source = "\u0001".repeat(19_999) + "X"
         val large = note.copy(originalText = source)

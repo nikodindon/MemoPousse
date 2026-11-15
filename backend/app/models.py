@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
+SQLITE_MAX_REVISION = 2**63 - 1
+
 NoteText = Annotated[str, StringConstraints(min_length=1, max_length=20000)]
 Language = Annotated[str, StringConstraints(pattern=r"^[a-z]{2,3}(-[A-Z]{2})?$")]
 
@@ -25,7 +27,7 @@ class CaptureCreate(BaseModel):
 class CapturePatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: NoteText
-    revision: int = Field(ge=1)
+    revision: int = Field(ge=1, le=SQLITE_MAX_REVISION)
 
     @field_validator("text")
     @classmethod
@@ -47,7 +49,7 @@ class Capture(BaseModel):
 class TombstoneCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: UUID
-    revision: int = Field(ge=1, strict=True)
+    revision: int = Field(ge=1, le=SQLITE_MAX_REVISION, strict=True)
     protocol_version: int = Field(default=1, ge=1, le=1, strict=True)
 
 
