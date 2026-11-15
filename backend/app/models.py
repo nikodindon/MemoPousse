@@ -42,3 +42,17 @@ class Capture(BaseModel):
     updated_at: datetime
     revision: int
     processing_status: str = "saved"
+
+
+class TombstoneCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: UUID
+    revision: int = Field(ge=1, strict=True)
+    protocol_version: int = Field(default=1, ge=1, le=1, strict=True)
+
+
+class Tombstone(BaseModel):
+    id: UUID
+    revision: int
+    deleted: bool = True
+    protocol_version: int = 1
