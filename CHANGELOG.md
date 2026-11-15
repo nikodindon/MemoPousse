@@ -1,5 +1,13 @@
 # Changements
 
+## Sprint 02B — qualification Qwen, 15 novembre 2026
+
+- Autorisation HTTP Python pour une IPv4 Tailscale/CGNAT explicitement configurée, vide par défaut ; cloud/métadonnées toujours protégés.
+- Délai local configurable jusqu’à 1200 s, défaut 30 s et borne cloud 120 s conservés ; leases et arrêt worker cohérents.
+- Prompt memopousse-extract-3 : langue source, exemples courts et fusion des répétitions traduites ; versions historiques conservées.
+- Qualification réelle Qwen : 18 appels synthétiques, quatre cas isolés et un pipeline combiné réussis sur le prompt final ; limites du petit corpus documentées.
+- 150 tests backend et sept tests live opt-in ; journal de budget privé et mesures par scénario. Aucun changement Android, API ou schéma.
+
 ## 0.3.0 — Sprint 02, 15 novembre 2026
 
 - Extraction facultative en trois catégories, provenance et JSON strict, prompt versionné.

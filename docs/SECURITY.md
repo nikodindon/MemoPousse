@@ -85,3 +85,19 @@ Résultats Android sans cache durable, effacés de l’écran en arrière-plan/�
 source disponible hors ligne. Suppression SQL de contenu non synonyme d’effacement
 forensique des pages/WAL/backups. Sauvegarder/restaurer conformément à
 [AI_PIPELINE](AI_PIPELINE.md), protéger aussi l’historique de corrections.
+
+## Exception Python HTTP sur Tailscale — Sprint 02B
+
+L’autorisation administrative MEMOPOUSSE_AI_TAILSCALE_HTTP_ADDRESS, vide par défaut,
+porte sur une IPv4 CGNAT exacte et le même hôte littéral dans l’URL self_hosted.
+Elle n’autorise ni toute la plage, ni les fournisseurs cloud, ni 100.100.100.200.
+Toutes les adresses résolues doivent correspondre ; pas de seconde résolution avant
+connexion, pas de redirection. Les autres protections réseau et la politique Android
+HTTPS sont inchangées. Le tunnel chiffré doit être constaté par l’opérateur : une IP
+100.64.0.0/10 n’est pas une preuve de Tailscale, et HTTP public n’équivaut pas à HTTPS.
+
+L’empreinte de consentement inclut cette exception lorsqu’elle est configurée ;
+aucun accord implicite supplémentaire. Le timeout maximal self_hosted devient 1200 s
+(défaut 30, cloud 120), avec lease correspondante et arrêt gracieux worker adapté.
+La qualification Qwen a utilisé uniquement des fixtures autorisées, sans modification
+des services personnels ; [résultats et limites](QWEN_LIVE_QUALIFICATION.md).

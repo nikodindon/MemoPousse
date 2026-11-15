@@ -5,7 +5,8 @@
 | 00 | Fondations, GitHub privé, builds, CI | Validé : dépôt publié, chaîne Gradle, backend et container verts |
 | 01A | Capture Room, historique, recherche, export hors ligne | Validé sur Android 15, commit 3583b9a |
 | 01B | Créations/suppressions vers serveur, outbox et résilience | Livré via PR #16/#17 ; 25 JVM, 19 Room/sécurité, 34 backend et E2E réseau physique réussis ; CI push/PR du head final verte |
-| 02 | Extraction/classification structurée, adaptateurs LLM | Implémenté : worker durable, consentements, consultation/correction Android ; 130 backend et 46 JVM, tests synthétiques physiques. Vrai modèle non testé |
+| 02 | Extraction/classification structurée, adaptateurs LLM | Implémenté : worker durable, consentements, consultation/correction Android ; 150 backend et 46 JVM, tests synthétiques physiques. Qualification Qwen détaillée en 02B |
+| 02B | Qualification Qwen local/Tailscale | Compatibilité et pilote démontrés ; 18 appels, correctifs langue/doublon ; prompt final 4 cas isolés + 1 combiné, passe homogène restant à faire |
 | 03 | Audio local, transcription configurable et reprises | Reporté, non commencé |
 | 04 | Cartes/quiz, évaluation corrigible, historique | À faire |
 | 05 | Planification locale fiable, FSRS évalué | À faire |
@@ -19,3 +20,5 @@ réel de validation avant de considérer le sprint terminé ; ne pas confondre C
 tests instrumentés sur le téléphone. Aucun déploiement personnel ni modification
 Tailscale. Les sprints audio/quiz/FSRS restent soumis à une nouvelle autorisation.
 La lecture des résultats IA du Sprint 02 ne change pas l’autorité des captures.
+
+[Résultats Qwen et limites de couverture](QWEN_LIVE_QUALIFICATION.md). Aucune activation automatique de l’IA sur les notes privées.

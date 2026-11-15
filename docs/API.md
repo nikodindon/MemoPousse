@@ -143,3 +143,10 @@ Le contrôle optimiste évite les corrections concurrentes silencieuses. Une cor
 réinitialise la vérification et ne modifie jamais la source.
 
 [Machine à états, limites et confidentialité](AI_PIPELINE.md).
+
+## Qualification Qwen — 02B
+
+Aucun endpoint, schéma ou contrat Android modifié. Les nouvelles options réseau et
+de délai sont administratives côté Python ; elles ne proviennent jamais du contenu
+d’une capture ni d’un client API. Le prompt des nouveaux runs devient extract-3 ;
+les anciens runs gardent leur version et leurs corrections. [Qualification réelle](QWEN_LIVE_QUALIFICATION.md).

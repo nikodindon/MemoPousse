@@ -1,3 +1,42 @@
+# Sprint 02B — qualification Qwen locale, 15 novembre 2026
+
+Base main/0bd12ae, Sprint 02 fusionné par PR #20 et
+[CI de main réussie](https://github.com/nikodindon/MemoPousse/actions/runs/43759115358).
+Branche de livraison : test/qwen-tailscale-qualification ; commits 8399c9a
+(réseau/délai) et 78cb237 (prompt/tests), complétés par ce rapport documentaire.
+Les checks de la PR associée et de son commit de fusion sont suivis avant clôture ;
+les preuves ci-dessous distinguent exécution locale et CI.
+
+Qualification sur le seul Qwen explicitement autorisé par le propriétaire, 18 appels
+synthétiques séquentiels, aucun cloud ni changement du serveur/Tailscale. ID découvert
+via /v1/models, service llama-server/GGUF constaté ; rapport complet :
+[QWEN_LIVE_QUALIFICATION.md](QWEN_LIVE_QUALIFICATION.md).
+
+Défauts constatés : refus CGNAT, timeout 30 s, traduction d’une préférence en anglais,
+doublon français/japonais. Correctifs : autorisation HTTP d’une IPv4 exacte, délai
+self_hosted borné à 1200 s (cloud inchangé), prompt versionné jusqu’à extract-3.
+Pas de parsing permissif, nouveau schéma ou changement Android.
+
+Résultats : six scénarios isolés exécutés avec prompts 1/2 (5/6 chacun après adaptation
+du délai) ; prompt final 3 : quatre cas isolés réussis, puis un parcours combiné
+fait/Meiji/incertitude réussi avec vrai worker, SQLite de test et API. Source/provenance,
+idempotence et correction humaine vérifiées, un seul appel pour ce parcours. Deux
+cas isolés n’ont pas été répétés sur le prompt final pour tenir les 18 appels :
+**pas de passe homogène 6/6 sur le prompt 3**. Pilote supervisé recommandé, sans
+promesse de vérité ou de fiabilité générale sur de vraies notes.
+
+150 tests backend déterministes et Ruff réussis ; sept live ignorés par défaut pour
+ne pas dépendre du PC personnel en CI. Docker API/worker/faux fournisseur isolé réussi.
+Android inchangé : non-régression assurée par la CI existante, pas de nouvelle
+validation smartphone revendiquée. Temporaire SQLite/processus du pipeline nettoyés,
+aucune donnée de production, clé personnelle ou note privée utilisée.
+
+Prochaine étape : passe homogène et corpus synthétique inédit avec un nouveau budget
+explicitement autorisé ; ne pas lancer Whisper, audio, quiz, FSRS ou déploiement personnel.
+Les sections suivantes sont les preuves historiques des sprints précédents.
+
+---
+
 # État du projet — Sprint 02, 15 novembre 2026
 
 Base main c6efd2c (PR #18), branche feat/ai-knowledge-extraction.

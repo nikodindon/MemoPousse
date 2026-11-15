@@ -124,3 +124,13 @@ traitement implicite des anciennes captures. Tests déterministes sans service p
 le test live est strictement opt-in. Room reste v2, backend SQLite v3. Aucune fausse
 réponse IA en production ; les fixtures restent dans les tests. Ne pas commencer audio,
 quiz ou FSRS sans nouvelle instruction.
+
+## Qualification 02B
+
+Voir docs/QWEN_LIVE_QUALIFICATION.md pour les 18 appels synthétiques autorisés et
+leurs limites (pas de passe homogène des six cas sur le prompt final). Budget épuisé,
+ne pas rejouer automatiquement les tests live. Ne pas déduire une autorisation pour
+les notes privées ou un cloud. MEMOPOUSSE_AI_TAILSCALE_HTTP_ADDRESS porte uniquement
+sur une IPv4 exacte self_hosted de l’URL, vide par défaut ; vérifier le tunnel sans
+modifier Tailscale. Timeout maximal local 1200 s, cloud 120 s ; prompt extract-3.
+Android et schémas inchangés. Les sprints suivants restent hors périmètre.
