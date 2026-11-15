@@ -278,3 +278,6 @@ tombstones confirmés dans le backend isolé. URL/jeton retirés par la confirma
 Oublier, thème applicatif restauré. Le backend et notre tunnel ADB ont été arrêtés.
 SHA-256 relu dans l’APK installé : identique au build corrigé indiqué plus haut.
 Les captures d’écran/dumps temporaires et le jeton de test ne sont pas versionnés.
+
+Publication de cette clôture UX : [PR #18](https://github.com/nikodindon/MemoPousse/pull/18),
+commit applicatif 19243b3 ; voir ses checks Android/backend/container et son état de fusion.

@@ -135,5 +135,7 @@ initial des captures retrouvé, outbox vide, serveur/jeton oubliés et thème re
 Backend et tunnel temporaires arrêtés ; aucune note personnelle touchée.
 APK matériel/build final identiques : SHA-256
 `312c2dac4e843e65bef006dd9702a57e6511e2ed8ea898305bc99d011266b5ba`.
-La publication se fait via la PR de cette branche, avec fusion conditionnée aux
-checks Android/backend/container verts. Le rapport final donne son résultat observé.
+Publication de clôture : [PR #18](https://github.com/nikodindon/MemoPousse/pull/18),
+commit applicatif 19243b3, cible main. La fusion est conditionnée aux checks
+Android/backend/container verts ; consulter la PR pour leur état et le commit
+de fusion. Aucun artefact, capture d’écran ou jeton n’est committé.
