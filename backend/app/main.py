@@ -9,7 +9,14 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import Settings
-from app.models import Capture, CaptureCreate, CapturePatch, Tombstone, TombstoneCreate
+from app.models import (
+    SQLITE_MAX_REVISION,
+    Capture,
+    CaptureCreate,
+    CapturePatch,
+    Tombstone,
+    TombstoneCreate,
+)
 from app.storage import Store
 
 bearer = HTTPBearer(auto_error=False)
@@ -144,7 +151,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
 
     @application.delete("/api/v1/ingestions/{capture_id}", status_code=204, dependencies=protected)
-    def delete_capture(capture_id: UUID, db: database, revision: Annotated[int, Query(ge=1)]):
+    def delete_capture(
+        capture_id: UUID,
+        db: database,
+        revision: Annotated[int, Query(ge=1, le=SQLITE_MAX_REVISION)],
+    ):
         with db.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
             result = connection.execute(

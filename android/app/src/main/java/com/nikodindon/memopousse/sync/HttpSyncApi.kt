@@ -28,20 +28,27 @@ class HttpSyncApi(private val debug: Boolean, private val timeoutMs: Int = 10_00
             "/api/v1/ingestions"
         }
         return request(credentials, path, body.toString()) { json ->
+            val remoteRevision = revision(json.opt("revision"))
             if (kind == "DELETE") {
                 json.opt("id") == capture.id && json.opt("deleted") == true && json.opt("protocol_version") == 1 &&
-                    json.opt("revision") is Int && json.getInt("revision") >= 1
+                    (remoteRevision ?: 0L) >= 1L
             } else {
                 if (json.opt("id") == capture.id && json.opt("original_text") == capture.originalText &&
-                    json.opt("language") == capture.language && json.opt("revision") is Int && json.getInt("revision") >= 1 &&
-                    json.opt("text") is String && (json.opt("revision") != 1 || json.opt("text") != capture.originalText)) {
+                    json.opt("language") == capture.language && (remoteRevision ?: 0L) >= 1L &&
+                    json.opt("text") is String && (remoteRevision != 1L || json.opt("text") != capture.originalText)) {
                     throw RemoteConflict()
                 }
                 json.opt("id") == capture.id && json.opt("original_text") == capture.originalText &&
-                    json.opt("text") == capture.originalText && json.opt("language") == capture.language && json.opt("revision") == 1 &&
+                    json.opt("text") == capture.originalText && json.opt("language") == capture.language && remoteRevision == 1L &&
                     validDate(json.opt("created_at")) && validDate(json.opt("updated_at"))
             }
         }
+    }
+
+    private fun revision(value: Any?): Long? = when (value) {
+        is Int -> value.toLong()
+        is Long -> value
+        else -> null // No floating point, string or integer overflow coercion.
     }
 
     private fun validDate(value: Any?): Boolean = value is String && try {

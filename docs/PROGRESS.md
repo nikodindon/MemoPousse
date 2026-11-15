@@ -36,10 +36,10 @@ aucune protection n’a été désactivée. Le téléphone est autorisé mais ve
 ## Validation réellement exécutée
 
 - Build Gradle complet debug + release réussi, dernière exécution 33 s.
-- 24 tests JVM réussis ; Lint debug/release sans erreur (13 annonces de versions).
+- 25 tests JVM réussis ; Lint debug/release sans erreur (13 annonces de versions).
 - 19 tests Room/Keystore/sécurité réussis sur RMX3834 / Android 15,
   serial 0N14A15I24100733 ; aucun effacement de données applicatives.
-- 27 tests backend réussis ; Ruff check/format et pip check réussis.
+- 33 tests backend réussis ; Ruff check/format et pip check réussis.
 - Banc `python scripts/test-sync-adb.py SERIAL` : cinq phases strictes réussies,
   backend FastAPI réel isolé, vrai Application/repository/WorkManager/HTTP et
   ServerViewModel ; création, POST répété sans doublon, panne, arrêt du processus,
@@ -48,7 +48,7 @@ aucune protection n’a été désactivée. Le téléphone est autorisé mais ve
   paramètres/secret/tunnel/backend temporaires nettoyés. Absence du jeton dans les
   logs vérifiée par PID, sans affichage ni conservation des logs.
 - APK debug final 0.2.0/versionCode 2, 12 136 841 octets, SHA-256 :
-  `d7ca7a814a73fa7d0f2b0b0803ac414294c8143b17bb8c1b12e677a53cc76a3f`.
+  `801fb1cbdc1ba71541392d87e849c738e36b23d8f837520fd31dac799b6bd41d`.
   Dernière installation de contrôle et vérification matérielle décrites dans le rapport.
 
 [Commandes, preuves et limites](ANDROID_VALIDATION.md).

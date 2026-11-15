@@ -153,3 +153,20 @@ def test_ready_requires_real_sync_schema(client, settings):
     with Store(settings.database_path).connect() as db:
         db.execute("DROP TABLE sync_tombstones")
     assert client.get("/ready").status_code == 503
+
+
+@pytest.mark.parametrize("revision", [2**63, 10**100])
+@pytest.mark.parametrize("operation", ["tombstone", "patch", "delete"])
+def test_revisions_outside_sqlite_range_are_rejected(client, revision, operation):
+    capture_id = str(uuid4())
+    if operation == "tombstone":
+        response = client.post(
+            "/api/v1/sync/tombstones", json={"id": capture_id, "revision": revision}
+        )
+    elif operation == "patch":
+        response = client.patch(
+            "/api/v1/ingestions/" + capture_id, json={"text": "Synthetic", "revision": revision}
+        )
+    else:
+        response = client.delete("/api/v1/ingestions/" + capture_id, params={"revision": revision})
+    assert response.status_code == 422

@@ -85,3 +85,9 @@ Les listes et exports backend n’incluent pas les tombstones. Ils ne doivent pa
 purgés lors d’une restauration. Aucune route IA ni protocole multi-appareils.
 
 [Garanties, courses et résolution](SYNCHRONIZATION.md).
+
+Les révisions de PATCH, DELETE et tombstones sont bornées à l’entier SQLite signé
+64 bits : 1..9223372036854775807. Un dépassement renvoie 422 avant tout accès SQL,
+sans erreur 500. Le client accepte les révisions entières 64 bits dans les accusés
+et conserve la classification CONFLICT pour une version distante modifiée ; ni
+chaîne ni flottant n’est converti en révision valide.

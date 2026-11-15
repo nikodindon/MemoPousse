@@ -19,7 +19,7 @@ contrôler sa politique réseau, sans publication ni installation de release.
 
 APK debug : android/app/build/outputs/apk/debug/app-debug.apk, 12 136 841 octets.
 SHA-256 du build final :
-`d7ca7a814a73fa7d0f2b0b0803ac414294c8143b17bb8c1b12e677a53cc76a3f`.
+`801fb1cbdc1ba71541392d87e849c738e36b23d8f837520fd31dac799b6bd41d`.
 Les sources du banc E2E sont celles du code final ; le script recompilait/installe
 l’APK à chaque exécution. Une recompilation après commit peut changer la signature
 ou les métadonnées de l’APK sans modifier les sources fonctionnelles.
@@ -33,14 +33,14 @@ ayant provoqué un faux positif orthographique a été reformulée.
 
 | Groupe | Résultat observé |
 |---|---|
-| JVM | 24 réussis : CaptureRules 3, CaptureViewModel 3, HttpSyncApi 12, SyncPolicy 4, CaptureExport 2 |
+| JVM | 25 réussis : CaptureRules 3, CaptureViewModel 3, HttpSyncApi 13, SyncPolicy 4, CaptureExport 2 |
 | Room/Keystore sur Android 15 | 19 réussis : 1 test historique + 18 de persistance/sync/sécurité |
-| Backend | 27 pytest réussis, anciens tests conservés ; Ruff check/format et pip check réussis |
+| Backend | 33 pytest réussis, anciens tests conservés ; Ruff check/format et pip check réussis |
 | E2E physique réel | 5 phases strictes réussies : online, offline, restart, resume, cleanup |
 
 JVM : sérialisation fidèle (Unicode/espaces et source fortement échappée), réponses
 200/201/401/403/409/410/5xx, 429, timeout, JSON invalide/trop volumineux, dates/révision
-invalides, redirection inter-origines non suivie, certificat TLS auto-signé refusé,
+invalides, révisions entières 64 bits et dépassement SQLite rejeté côté API, redirection inter-origines non suivie, certificat TLS auto-signé refusé,
 URL release/debug, injection d’en-tête refusée, backoff borné. L’export utilise une
 liste explicite de champs, sans destination, état de sync, configuration ou jeton ;
 les suppressions masquées ne sont jamais exportées.
@@ -146,5 +146,11 @@ le banc physique. [Protocole et garanties](SYNCHRONIZATION.md).
 [run push](https://github.com/nikodindon/MemoPousse/actions/runs/43730318076),
 [run PR](https://github.com/nikodindon/MemoPousse/actions/runs/43730401844).
 Le SHA-256 matériel du dernier APK installé a été relu et correspond au build
-`d7ca7a814a73fa7d0f2b0b0803ac414294c8143b17bb8c1b12e677a53cc76a3f`.
+`801fb1cbdc1ba71541392d87e849c738e36b23d8f837520fd31dac799b6bd41d`.
 Les fichiers fixture/état sont absents et aucun tunnel ADB reverse ne reste.
+
+Correctif de frontière : un entier de révision hors domaine SQLite renvoyait 500.
+Six cas supplémentaires (PATCH/DELETE/tombstone, deux dépassements) renvoient
+désormais 422 ; les 33 tests backend passent. Le client valide les entiers signés
+64 bits sans accepter chaîne/flottant : 25 tests JVM. Les cinq phases physiques
+ont été rejouées avec ce correctif et réussissent ; aucun changement de migration.
