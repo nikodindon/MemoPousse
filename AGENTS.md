@@ -82,7 +82,9 @@ ne pas le remplacer ni le démonter. Les bundles originaux restent préservés.
 Le remote origin pointe vers le dépôt GitHub privé existant ; sa visibilité privée
 a été confirmée par le connecteur. La publication initiale a été effectuée par le
 propriétaire depuis son terminal. Ne pas tenter de recréer le repository.
-Le connecteur authentifie nikodindon ; le shell reste sans sockets TCP autorisées.
+Le compte GitHub authentifié est nikodindon. Le sandbox peut bloquer réseau, caches
+Gradle et socket Docker ; utiliser le mécanisme require_escalated disponible,
+évalué automatiquement au cas par cas. Les accès GitHub et Docker ont été validés.
 Ne pas déconnecter/réauthentifier gh sur la seule foi d'un échec réseau.
 Voir la mise à jour diagnostic de PROGRESS. Dans une autre machine/session,
 réévaluer les chemins et permissions avant toute opération.

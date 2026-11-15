@@ -46,8 +46,8 @@ Java 17, Gradle 8.13, AGP 8.13.2, Kotlin 2.2.21, Compose BOM 2025.12.01, Room 2.
 KSP 2.2.21-2.0.5, minSdk 26, compile/targetSdk 36. Versions explicites et stables,
 choisies à partir de la compatibilité officielle et des caches disponibles. Les dépendances
 ont depuis été téléchargées par le propriétaire : le schéma KSP et les rapports
-JUnit/Lint initiaux sont disponibles. La chaîne Gradle complète après correction
-reste à valider dans une session autorisant son exécution. Voir ANDROID_VALIDATION.
+JUnit/Lint initiaux sont disponibles. La chaîne Gradle complète après correction a réussi le 15 novembre 2026,
+ainsi que le test Room instrumenté sur Android 15. Voir ANDROID_VALIDATION.
 
 Sources de compatibilité consultées :
 [AGP 8.13](https://developer.android.com/build/releases/agp-8-13-0-release-notes),

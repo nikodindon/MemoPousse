@@ -13,15 +13,12 @@ indépendante. L'application enregistre les découvertes sur le téléphone, san
 réseau ni IA. Les notes originales restent intactes. Recherche, détail, suppression
 confirmée et export JSON sont prévus dans l'interface.
 
-**État actuel :** [le dépôt GitHub](https://github.com/nikodindon/MemoPousse) existe
-et sa visibilité privée est confirmée. Les trois erreurs Compose du rapport Lint
-ont été corrigées dans les sources ; pluriels et règles de sauvegarde sont ajustés.
-Lint CLI hors ligne ne signale aucune issue. Les 13 tests backend et les 6 tests
-Kotlin/JUnit (dont ViewModel) passent dans cette
-session avec les méthodes alternatives décrites dans le rapport. La chaîne Gradle
-complète après correction et les tests Room sur appareil restent à valider : les
-restrictions de cette session bloquent Gradle/ADB. Un APK antérieur existe mais ne
-contient pas ces corrections. Voir [la validation Android](docs/ANDROID_VALIDATION.md).
+**État actuel :** le [dépôt GitHub](https://github.com/nikodindon/MemoPousse) existe
+et reste privé. La chaîne Gradle complète du correctif e393ba6 réussit : 6 tests
+JVM, Lint sans erreur et nouvel APK compilé. Installation, lancement et test Room
+réussissent sur Android 15. Les 13 tests backend et Ruff passent aussi. Les parcours
+UI attendent le déverrouillage du téléphone ; voir [la validation Android](docs/ANDROID_VALIDATION.md)
+et [l’état de reprise](docs/PROGRESS.md) pour publication, CI et limites exactes.
 
 ## Backend
 
@@ -68,9 +65,8 @@ cd android
 ```
 
 APK attendu : `android/app/build/outputs/apk/debug/app-debug.apk`.
-Un APK préexistant de 11 262 442 octets a été constaté ; il précède les corrections
-actuelles et ne prouve pas leur compilation. Relancer la commande ci-dessus dans
-un terminal autorisant Gradle avant installation.
+Le nouvel APK validé fait 11 756 002 octets ; son SHA-256 et celui du package
+installé concordent (voir le rapport Android). Il inclut les corrections e393ba6.
 ID debug : `com.nikodindon.memopousse.debug`.
 Le français est la langue par défaut ; les ressources anglaises suivent la langue du système.
 
@@ -93,8 +89,9 @@ ruff format --check backend
 ```
 
 La CI prépare tests Python, lint, tests JVM, compilation APK et vérification Docker.
-L'état de la CI n'a pas été observé pour les corrections actuelles ; le push depuis
-cette session reste soumis aux restrictions réseau. Dependabot est configuré.
+Les résultats de publication et de CI sont consignés dans [PROGRESS](docs/PROGRESS.md).
+Les restrictions du sandbox se traitent par le mécanisme d’approbation disponible ;
+les accès GitHub et Gradle ont été vérifiés avec escalade automatique. Dependabot est configuré.
 
 [Architecture](docs/ARCHITECTURE.md) · [Décisions](docs/DECISIONS/0001-local-first.md) ·
 [Feuille de route](docs/ROADMAP.md) · [Continuité Codex](AGENTS.md).

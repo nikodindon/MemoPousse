@@ -1,26 +1,92 @@
-# Correction Android et validation — 15 novembre 2026
+# Validation Android et autonomie — 15 novembre 2026
 
-## Résultat actuel
+## Résultats observés
 
-Corrections écrites, 6 tests Kotlin/JUnit et 13 tests backend réussis. La validation
-Gradle complète après modification n'a pas pu être exécutée dans cette session.
-Un APK antérieur existe ; il ne doit pas être confondu avec le résultat des corrections.
-GitHub existe en privé, confirmé par le connecteur ; aucun repository recréé.
+Le build complet des sources du commit correctif **e393ba6** a réussi dans cette
+session, avec approbation automatique pour les caches et services Gradle. Aucun
+changement de source Android, dépendance, schéma Room ou règle Lint n’a été nécessaire.
 
-## Trois erreurs Compose
+```bash
+cd android
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
 
-Les trois erreurs LocalContextGetResourceValueCall du rapport initial étaient bien
-les appels context.getString pour export, sauvegarde et erreur dans MemoPousseApp.kt.
-Les textes sont maintenant lus avec stringResource dans le contexte composable.
-Les messages export utilisent rememberUpdatedState : une coroutine d'export encore
-en cours lit la traduction courante après l'I/O. Les effets de sauvegarde/erreur
-sont indexés par l'événement et le message traduit afin de se mettre à jour lors
-d'un changement de langue. LocalContext reste utilisé pour ContentResolver.
+Résultat : **BUILD SUCCESSFUL in 1m 54s**, 55 tâches dont 28 exécutées.
+Les tâches de ressources, KSP, compilation Kotlin, tests JVM et assemblage ont été
+exécutées ; ce n’est pas la réutilisation de l’ancien APK.
 
-Un problème de cycle de vie a aussi été identifié par lecture du code : consommer
-savedId avant showSnackbar changeait immédiatement la clé du LaunchedEffect et
-pouvait annuler l'affichage. L'événement est maintenant consommé après l'affichage.
-Pas de baseline, suppression de règle ou modification des sévérités Lint.
+- 6 tests JVM réussis : 3 CaptureRulesTest, 3 CaptureViewModelTest ; zéro échec,
+  erreur ou test ignoré. Rapports datés du 15 novembre 2026 à 11:27:06–07 UTC.
+- Lint Gradle réussi : zéro erreur, 11 avertissements de nouvelles versions
+  (8 GradleDependency, 2 NewerVersionAvailable, 1 AndroidGradlePluginVersion).
+  Aucune baseline, désactivation de règle ou mise à niveau arbitraire.
+- 1 test Room instrumenté réussi sur RMX3834 / Android 15 : source originale avec
+  espaces, saut de ligne et emoji conservée après fermeture/réouverture de la base,
+  puis suppression vérifiée. Base synthétique test-UUID.db supprimée par le test.
+- Le script ADB corrigé a aussi réussi avec instrumentation directe : OK (1 test).
+- 13 tests backend réussis en 3,02 s avec le script pytest standard dans un venv
+  temporaire Python 3.12.3 ; Ruff check/format et pip check réussis. Un avertissement
+  de dépréciation Starlette/httpx subsiste ; aucune dépendance changée.
+
+## Traçabilité de l’APK
+
+- Sources Android : e393ba6, ancêtre de HEAD ; diff Android vide pendant le build.
+- Fichier : android/app/build/outputs/apk/debug/app-debug.apk.
+- Date : 15 novembre 2026 à 11:27:11 UTC ; taille : 11 756 002 octets.
+- SHA-256 : `0ebecbbc9bc86c1dc654cefe8d23dda8c659d2762d52f2b7d1920288ab6aa1f6`.
+- APK installé sur le téléphone : SHA-256 identique, vérifié en relisant uniquement
+  le package APK, sans lire les données privées.
+- Identifiant : com.nikodindon.memopousse.debug. Aucun droit Internet ou micro.
+
+## Smartphone et protection des données
+
+Appareil explicitement sélectionné : 0N14A15I24100733, autorisé, Android 15.
+L’installation via adb install -r réussit ; MainActivity démarre avec Status: ok.
+La variante debug n’était pas installée avant cette validation.
+
+Le premier lancement de scripts/test-adb.sh a validé connectedDebugAndroidTest,
+mais le runner Gradle a ensuite retiré le package cible. Le script est corrigé :
+installation conservant les données des deux APK, puis am instrument -w -r, avec
+contrôle du résultat OK et des erreurs d’instrumentation. Aucune désinstallation,
+commande pm clear ou modification des réglages globaux n’est exécutée par le script.
+Le test Room utilise uniquement sa base nommée par UUID.
+
+Les parcours UI capture, arrêt réel/reprise, recherche, navigation, export SAF et
+suppression avec annulation/confirmation attendent le déverrouillage du téléphone.
+Le lancement d’activité réussi ne constitue pas à lui seul une validation de ces
+parcours. Une demande de déverrouillage a été adressée au propriétaire ; aucune
+protection de l’écran de verrouillage n’est contournée.
+
+Commandes de reprise depuis la racine :
+
+```bash
+adb devices -l
+./scripts/test-adb.sh 0N14A15I24100733
+```
+
+Le script vérifie compilation, installation, démarrage et Room ; il ne réalise pas
+les parcours UI. Les compléter avec une découverte synthétique unique puis supprimer
+uniquement cette découverte et son export de test. Ne jamais vider les données.
+
+## Accès et publication
+
+GitHub : compte nikodindon, dépôt privé existant, permission push confirmée.
+GitHub et Docker échouent dans le sandbox direct puis fonctionnent après escalade
+require_escalated approuvée automatiquement. Gradle fonctionne de la même manière.
+ADB peut aussi nécessiter cette escalade selon l’opération. Il ne s’agit pas d’une
+permission globale : chaque opération reste évaluée par le mécanisme d’approbation.
+
+L’ancien blocage DNS n’est plus un obstacle absolu. Le résultat du push et la CI
+sont consignés dans PROGRESS après leur vérification effective. Aucun force-push,
+changement de visibilité ni nouvelle création de dépôt. Aucun sprint LLM/Whisper.
+
+## Correctifs inclus dans e393ba6
+
+Ressources Compose via stringResource, messages export via rememberUpdatedState,
+consommation de savedId après showSnackbar, pluriels FR/EN et exclusions explicites
+des sauvegardes/transferts. Schéma Room versionné sans changement de table.
+Les validations alternatives historiques (JUnit direct, Lint CLI, aapt2) sont
+remplacées ici par les tâches Gradle complètes et le test réel sur appareil.
 
 ## Bilan exhaustif des 15 avertissements initiaux
 
@@ -46,118 +112,3 @@ y compris base Room et stockage protégé par appareil ; allowBackup=false reste
 présent. L'export demandé par l'utilisateur via SAF est inchangé.
 [Syntaxe officielle des sauvegardes Android](https://developer.android.com/identity/data/autobackup).
 [Configuration et ressources Compose](https://developer.android.com/guide/topics/resources/runtime-changes).
-
-## Tests exécutés dans cette session
-
-- 6 tests Kotlin/JUnit : 3 CaptureRulesTest et 3 CaptureViewModelTest, tous réussis.
-  Sources recompilées avec K2JVMCompiler 2.2.21 puis JUnitCore, en utilisant les
-  JARs du modèle Gradle unit_test_lint_model déjà généré. Résultat : OK (6 tests).
-  Cette exécution directe ne remplace pas la chaîne Gradle ni un test Compose.
-- 13 tests backend réussis en 5,19 s avec la politique uvloop disponible, sans
-  modification du backend. Le script standard lancé avec timeout se bloque ici
-  sur asyncio inter-thread ; le lancement alternatif documenté ci-dessous passe.
-- Ruff check backend et format --check backend : réussis, 6 fichiers déjà formatés.
-- XML Android parsé, déclarations plurales vérifiées ; aapt2 compile --dir
-  android/app/src/main/res réussit sur toutes les ressources modifiées.
-- Schéma Room version 1 réellement généré lors du build précédent, contrôlé et
-  ajouté au suivi Git ; aucune migration ou modification de table.
-- Tests instrumentés Room et parcours UI sur téléphone : non exécutés, ADB bloqué.
-- APK préexistant : signature vérifiée avec apksigner verify, résultat réussi.
-
-Commande backend de remplacement réellement exécutée :
-
-```bash
-.venv/bin/python -c 'import uvloop,pytest; uvloop.install(); raise SystemExit(pytest.main(["-q", "-p", "no:cacheprovider", "backend/tests"]))'
-```
-
-Le venv local de cette session réutilise les bibliothèques déjà installées en lecture
-seule ; aucun paquet global ni autre projet n'a été modifié.
-
-## Lint après correction
-
-Une analyse Lint CLI 31.13.2 complète des sources de la variante debug a été
-exécutée directement avec les JARs de l'outillage en cache et les **18 JARs de règles
-Lint des bibliothèques** explicitement chargés (dont Compose). Résultat final :
-**No issues found**, code de sortie 0 ; rapport XML sans issue.
-
-Le modèle Gradle déjà généré a été copié dans artifacts/android-validation/lint-model.
-Son manifeste fusionné, antérieur aux changements, a été actualisé dans cette copie
-avec les deux attributs de sauvegarde réellement ajoutés à la source. Les sources,
-ressources et dépendances sont celles du projet ; aucun filtre de règle, baseline
-ou sévérité modifiée. Les caches Lint sont placés dans un répertoire local inscriptible
-via la propriété Java user.home ; la dernière exécution n'a aucune erreur de cache.
-Les rapports initiaux et les fichiers de build Gradle antérieurs n'ont pas été réécrits.
-
-Limites : exécution **hors ligne**, donc les annonces de versions de dépendances
-ne sont pas recherchées ; les 11 alertes acceptées sont celles du rapport initial.
-Cette analyse ne remplace pas :app:lintDebug avec un modèle régénéré par Gradle,
-ni le build complet. Rapports locaux : artifacts/android-validation/lint-final.txt,
-lint-final.xml et lint-final-run.txt. Les premiers essais avec le cache global en
-lecture seule ou l'ancien manifeste fusionné ne sont pas utilisés comme résultat final.
-
-## Gradle et APK
-
-Commande demandée, lancée depuis android :
-
-```bash
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-```
-
-Échec avant les tâches : FileNotFoundException sur le verrou du wrapper dans
-/home/niko/.gradle/.../gradle-8.13-bin.zip.lck (Read-only file system).
-Nouvel essai avec GRADLE_USER_HOME=/tmp/memopousse-gradle, distribution déjà présente :
-Could not create service of type FileLockContentionHandler puis
-Could not determine a usable wildcard IP for this machine.
-Aucune protection n'a été contournée ; aucun cache global modifié.
-
-**Aucun nouvel APK compilé avec ces corrections.** L'APK antérieur est :
-
-- Chemin : android/app/build/outputs/apk/debug/app-debug.apk.
-- Taille : 11 262 442 octets.
-- Modification : 15 novembre 2026 à 11:47:37 CET, avant les changements.
-- SHA-256 : bbd88056f42b99cdc1470f67489aaf29cd48125f5f656168a48fb1889174dd8e.
-
-Des rapports Gradle antérieurs prouvent aussi 6 tests réussis lors du lancement du
-propriétaire (timestamp UTC 10:47:34–35). Ils ont été distingués des 6 tests
-recompilés et réexécutés directement par cette session.
-
-## ADB et étapes à exécuter dans le terminal normal
-
-adb devices -l échoue au démarrage du serveur : could not install *smartsocket*
-listener: Operation not permitted. La présence d'un appareil reste indéterminée ;
-aucune installation, collecte de logs ni manipulation de données de téléphone.
-Aucun bug d'exécution UI observé puisque l'application n'a pas été lancée ici.
-
-```bash
-cd /home/niko/projects/memopousse/artifacts/MemoPousse-checkout/android
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-cd ..
-adb devices -l
-./scripts/test-adb.sh SERIAL_AUTORISE
-```
-
-Le script compile/installe, lance MainActivity et exécute le test Room instrumenté.
-Après succès : capture, liste, arrêt uniquement du processus MemoPousse et relance,
-recherche, détail, export JSON, suppression avec annulation puis confirmation,
-utilisation sans réseau, rotation et changement de langue. Le script ne réalise
-pas automatiquement tous ces parcours manuels. Il ne supprime que sa base de test
-uniquement nommée et jamais les notes réelles de l'application.
-
-## GitHub et fin d'itération
-
-Le dépôt privé nikodindon/MemoPousse et les permissions push sont confirmés via
-le connecteur. Le shell ne résout toujours pas github.com : git fetch origin
-échoue. Un commit local conserve les corrections et la documentation. Le push effectif
-`git push origin main` a échoué avec :
-`fatal: unable to access 'https://github.com/nikodindon/MemoPousse.git/': Could not resolve host: github.com`.
-Le fetch a échoué pour la même raison ; aucun push forcé ni recréation de dépôt.
-Depuis le terminal normal :
-
-```bash
-cd /home/niko/projects/memopousse/artifacts/MemoPousse-checkout
-git push origin main
-```
-
-La CI des corrections ne sera considérée verte qu'après observation effective.
-Aucun sprint LLM, Whisper ou FSRS commencé. Critère non atteint à ce stade :
-chaîne complète Gradle/APK corrigé et validation matérielle.

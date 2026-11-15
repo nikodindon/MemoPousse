@@ -1,12 +1,21 @@
 # Changements
 
+## Validation de l’autonomie — 15 novembre 2026
+
+- Build Gradle complet du correctif e393ba6 réussi : 6 tests JVM, Lint sans erreur et nouvel APK.
+- Installation et test Room réussis sur Android 15 ; SHA-256 compilé/installé identique.
+- Script ADB corrigé : instrumentation directe sans désinstallation ni effacement des notes.
+- 13 tests backend, Ruff et pip check réussis avec les commandes standard.
+- Accès GitHub/Gradle/Docker rétablis via approbation automatique ; parcours UI en attente de déverrouillage.
+- Voir PROGRESS et ANDROID_VALIDATION pour le résultat de publication et les limites actuelles.
+
 ## Correctif Android — 15 novembre 2026
 
 - Corrige les ressources Compose des snackbars et la consommation de l'événement de sauvegarde.
 - Corrige les pluriels FR/EN et explicite les exclusions de sauvegarde/transfert Android.
 - Versionne le schéma Room réellement généré ; conserve toutes les versions de dépendances.
 - 6 tests JVM et 13 tests backend réussis ; Lint CLI hors ligne propre.
-- Nouveau build Gradle/APK et tests physiques encore bloqués dans cette session.
+- À cette étape historique, build Gradle/APK et tests physiques étaient bloqués ; voir la validation ci-dessus.
 - Dépôt GitHub privé désormais créé et confirmé ; la publication n'est plus à initialiser.
 
 ## 0.1.0 — livraison initiale, avant publication GitHub

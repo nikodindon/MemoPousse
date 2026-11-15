@@ -19,3 +19,8 @@ exigeront des migrations. Pas de promesse de FSRS avant évaluation amont.
 Android utilise une navigation par état Compose pour quatre vues simples, sans
 Navigation supplémentaire. Ajouter un graphe de navigation quand les liens profonds
 ou séances persistantes le justifieront. Le DI reste explicite et testable.
+
+Validation du 15 novembre 2026 : décision inchangée. Build Gradle et test Room
+sur Android 15 réussis. Les tests sur téléphone utilisent une base temporaire
+uniquement nommée ; le script ADB lance directement l’instrumentation et conserve
+le package cible et ses données, sans nettoyage Gradle par désinstallation.

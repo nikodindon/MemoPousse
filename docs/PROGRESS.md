@@ -1,92 +1,53 @@
-# État du projet — correction Android du 15 novembre 2026
+# État du projet — validation du 15 novembre 2026
 
-## Dépôt actif et publication
+## Dépôt et autonomie
 
-- Dépôt local normal : /home/niko/projects/memopousse/artifacts/MemoPousse-checkout.
-- Branche main ; origin = https://github.com/nikodindon/MemoPousse.git.
-- **Le dépôt GitHub existe et est privé**, confirmé via le connecteur pendant
-  cette session. La création et le push initiaux ont été effectués par le propriétaire.
-  Ne jamais recréer le repository.
-- Historique préservé : d93ed03 (backend), 773e0e2 (Android/CI), 30f5bba (documentation),
-  be5f69e (réparation Git). Le commit courant ajoute les corrections Android.
-- Le shell reste restreint : fetch/push peuvent échouer malgré l'accès du terminal
-  habituel. `git push origin main` a effectivement échoué avec
-  `Could not resolve host: github.com` ; le correctif est conservé localement,
-  non synchronisé depuis cette session. La CI de ce commit n'a pas été observée.
+Checkout : /home/niko/projects/memopousse/artifacts/MemoPousse-checkout ; main ;
+origin = https://github.com/nikodindon/MemoPousse.git. Dépôt privé existant et droits
+push du compte nikodindon vérifiés. Ne jamais recréer le dépôt ni forcer un push.
+Historique conservé, dont le correctif Android e393ba6.
 
-## Fonctionnalités
+Les anciens blocages de session ont été réévalués : réseau GitHub, socket Docker,
+caches et services Gradle sont accessibles via require_escalated avec approbation
+automatique. Le sandbox direct reste restreint ; chaque escalade est évaluée.
+Aucune déconnexion GitHub, modification de pare-feu ou contournement des protections.
 
-Capture texte Android locale Room, liste/recherche/détail, suppression confirmée,
-export JSON ; backend FastAPI/SQLite avec authentification, création idempotente,
-correction avec révision, lecture, suppression et export. Aucun LLM ni réseau requis
-pour enregistrer une découverte. Pas encore de synchronisation, audio, quiz ou FSRS.
+## Validation exécutée
 
-## Corrections de cette session
+- Chaîne Gradle testDebugUnitTest + lintDebug + assembleDebug : BUILD SUCCESSFUL,
+  1 min 54 s ; 6 tests JVM réussis, zéro erreur Lint, 11 notifications de versions.
+- APK recompilé des sources e393ba6 : 11 756 002 octets ; SHA-256
+  `0ebecbbc9bc86c1dc654cefe8d23dda8c659d2762d52f2b7d1920288ab6aa1f6`.
+  Le SHA-256 du package installé est identique.
+- Téléphone 0N14A15I24100733 / RMX3834 / Android 15 : installation réussie,
+  MainActivity Status: ok, test Room instrumenté réussi (1 test).
+- Script ADB corrigé et revérifié : instrumentation directe réussie, aucune
+  désinstallation ni suppression des données applicatives. Le runner Gradle
+  connecté retirait le package cible en fin de test ; ne plus l’utiliser pour
+  tester sur le téléphone du propriétaire avec des notes existantes.
+- 13 tests backend réussis via pytest standard en 3,02 s ; Ruff check/format et
+  pip check réussis dans un venv temporaire. Dépréciation Starlette/httpx signalée.
+- Parcours UI encore en attente : le téléphone est verrouillé. Demande de
+  déverrouillage envoyée ; aucune tentative de contournement.
 
-- Trois erreurs Compose LocalContextGetResourceValueCall : stringResource dans le
-  composable, textes export actualisés par rememberUpdatedState et clés d'effets traduites.
-- Consommation de savedId après showSnackbar pour éviter l'annulation de l'effet.
-- Pluriels FR/EN avec pluralStringResource ; ressource dismiss inutilisée supprimée.
-- Règles explicites d'exclusion des sauvegardes et transferts Android, versions
-  anciennes et Android 12+, en complément de allowBackup=false.
-- Schéma Room réellement généré ajouté au suivi Git, sans changement de table.
-- 15 avertissements initiaux analysés : 4 traités, 11 annonces de nouvelles versions
-  acceptées sans modification arbitraire des dépendances. Aucun Lint désactivé/baseline.
+Rapport, commandes et limites : [ANDROID_VALIDATION.md](ANDROID_VALIDATION.md).
 
-## Validation réellement exécutée
+## Publication et CI
 
-- **6 tests Kotlin/JUnit passent**, dont **3 tests ViewModel**, après recompilation
-  directe des sources avec Kotlin 2.2.21 et dépendances du modèle Gradle existant.
-- **13 tests backend passent** (5,19 s) avec uvloop ; Ruff check et format réussis.
-  Aucun code backend modifié. Le script pytest standard se bloque sur asyncio dans
-  ce contexte ; le lancement alternatif documenté dans ANDROID_VALIDATION passe.
-- XML et pluriels vérifiés ; toutes les ressources Android compilées avec aapt2.
-- Tests Room instrumentés et parcours UI non exécutés, car ADB ne démarre pas.
-- **Lint CLI hors ligne : No issues found**, sortie 0, avec les règles Compose
-  chargées explicitement et le manifeste actualisé ; aucune erreur de cache lors
-  du dernier essai. Cela ne remplace pas la tâche Gradle lintDebug complète.
-  Détails et limites dans docs/ANDROID_VALIDATION.md.
-- **La chaîne Gradle complète reste bloquée** : verrou wrapper global en lecture
-  seule ; cache temporaire essayé, mais service réseau interne Gradle interdit.
-- APK antérieur présent, signature valide, 11 262 442 octets ; daté du 15 novembre
-  à 11:47:37 CET et antérieur aux modifications. **Pas un APK corrigé recompilé.**
-- Les anciens XML Gradle attestent déjà 6 succès lors du lancement du propriétaire ;
-  ils ne sont pas présentés comme un nouveau build de cette session.
+Push et vérification GitHub Actions à effectuer après consignation des résultats.
+Ne pas présenter la CI comme verte avant observation du résultat pour le SHA publié.
 
-Rapport détaillé, erreurs exactes, inventaire Lint et commandes :
-[ANDROID_VALIDATION.md](ANDROID_VALIDATION.md).
+## Fonctionnalités et suite
 
-## Prochaine étape : terminal normal puis appareil
+Capture texte locale Room, liste, recherche, détail, suppression confirmée et export
+JSON via SAF. Backend FastAPI/SQLite indépendant, mono-utilisateur avec Bearer,
+création idempotente, correction/révision, lecture, suppression et export.
+Aucune synchronisation, permission réseau/micro Android, IA, quiz ou FSRS ajouté.
 
-```bash
-cd /home/niko/projects/memopousse/artifacts/MemoPousse-checkout/android
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-cd ..
-adb devices -l
-./scripts/test-adb.sh SERIAL_AUTORISE
-```
+Compléter les parcours UI avec des données synthétiques, puis nettoyer uniquement
+ces données et l’export de test. Le verrouillage du téléphone exige l’intervention
+du propriétaire ; les contrôles techniques déjà exécutés n’ont exigé aucune
+intervention humaine pour leurs approbations.
 
-Room est un test instrumenté : le script l'exécute avec un appareil autorisé.
-ADB échoue ici avec could not install *smartsocket* listener: Operation not permitted ;
-on ne peut donc pas conclure à l'absence de téléphone. Aucun appareil n'a été touché.
-Après compilation, valider capture, relance/persistance, recherche, détail, export,
-suppression confirmée, hors ligne, changement de langue et accessibilité.
-
-En cas de push bloqué ici, depuis le terminal normal dans ce dépôt : git push origin main.
-Ne pas forcer le push ; ne pas déclarer la CI verte avant lecture du résultat.
-
-## Contexte historique conservé
-
-Le .git de la racine initiale /home/niko/projects/memopousse est un montage tmpfs
-vide en lecture seule. Le dépôt actif a été restauré dans artifacts/MemoPousse-checkout,
-avec son .git inscriptible. Le bundle original artifacts/MemoPousse-iteration1.bundle
-et le bundle de réparation Git ont été préservés dans la racine initiale.
-Les anciennes restrictions n'impliquent pas une déconnexion du compte : le terminal
-habituel a publié le dépôt et le connecteur le confirme aujourd'hui.
-
-## Décisions en attente
-
-Compléter le build Gradle et les tests physiques avant l'outbox/synchronisation HTTPS.
-FSRS reste à évaluer sur maintenance/licence/tests amont. Conserver l'original des
-captures et ne pas dupliquer la responsabilité des futures révisions côté backend.
-Aucun grand sprint fonctionnel supplémentaire engagé.
+L’itération s’arrête au rapport ; attendre le propriétaire pour les sprints majeurs.
+Les bundles et le .git protégé de l’ancienne racine restent intacts.

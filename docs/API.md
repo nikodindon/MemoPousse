@@ -38,3 +38,9 @@ Pydantic détaillent les champs. Ne jamais journaliser ces payloads privés.
 
 Pas de garantie de pagination stable pendant des créations concurrentes. Pas de
 sync incrémentale, tombstones, multi-utilisateur ni upload dans ce contrat.
+
+## Validation du 15 novembre 2026
+
+Contrat API inchangé lors de la validation Android : 13 tests backend réussis avec
+le lancement pytest standard, Ruff check/format et pip check réussis. Aucun appel
+réseau Android ni intégration LLM/Whisper ajouté.
