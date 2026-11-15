@@ -134,8 +134,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             connection.execute("BEGIN IMMEDIATE")
             result = connection.execute(
                 "UPDATE captures SET text=?, updated_at=?, revision=revision+1 "
-                "WHERE id=? AND revision=?",
-                (payload.text, datetime.now(UTC).isoformat(), str(capture_id), payload.revision),
+                "WHERE id=? AND revision=? AND revision<?",
+                (
+                    payload.text,
+                    datetime.now(UTC).isoformat(),
+                    str(capture_id),
+                    payload.revision,
+                    SQLITE_MAX_REVISION,
+                ),
             )
             if result.rowcount != 1:
                 exists = connection.execute(

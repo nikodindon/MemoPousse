@@ -35,7 +35,7 @@ ayant provoqué un faux positif orthographique a été reformulée.
 |---|---|
 | JVM | 25 réussis : CaptureRules 3, CaptureViewModel 3, HttpSyncApi 13, SyncPolicy 4, CaptureExport 2 |
 | Room/Keystore sur Android 15 | 19 réussis : 1 test historique + 18 de persistance/sync/sécurité |
-| Backend | 33 pytest réussis, anciens tests conservés ; Ruff check/format et pip check réussis |
+| Backend | 34 pytest réussis, anciens tests conservés ; Ruff check/format et pip check réussis |
 | E2E physique réel | 5 phases strictes réussies : online, offline, restart, resume, cleanup |
 
 JVM : sérialisation fidèle (Unicode/espaces et source fortement échappée), réponses
@@ -151,6 +151,6 @@ Les fichiers fixture/état sont absents et aucun tunnel ADB reverse ne reste.
 
 Correctif de frontière : un entier de révision hors domaine SQLite renvoyait 500.
 Six cas supplémentaires (PATCH/DELETE/tombstone, deux dépassements) renvoient
-désormais 422 ; les 33 tests backend passent. Le client valide les entiers signés
+désormais 422 ; les 34 tests backend passent. Le client valide les entiers signés
 64 bits sans accepter chaîne/flottant : 25 tests JVM. Les cinq phases physiques
 ont été rejouées avec ce correctif et réussissent ; aucun changement de migration.

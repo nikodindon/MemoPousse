@@ -91,3 +91,6 @@ Les révisions de PATCH, DELETE et tombstones sont bornées à l’entier SQLite
 sans erreur 500. Le client accepte les révisions entières 64 bits dans les accusés
 et conserve la classification CONFLICT pour une version distante modifiée ; ni
 chaîne ni flottant n’est converti en révision valide.
+
+Une capture à la révision maximale reste lisible/supprimable ; une correction
+renvoie 409 sans mutation, afin de ne pas déborder le compteur SQLite.

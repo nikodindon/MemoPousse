@@ -10,7 +10,7 @@
 - SQLite backend v2 : tombstones durables, suppression idempotente, conflits de révision et refus des créations tardives.
 - Révisions bornées au domaine SQLite : les dépassements sont rejetés en 422 ; accusés entiers 64 bits validés côté Android.
 - Export à champs explicites sans configuration ni jeton ; aucune permission micro ou fonction IA ajoutée.
-- 25 tests JVM, 19 instrumentés Room/sécurité, 33 backend et cinq phases E2E réseau sur Android 15 réussis ; debug/release compilés et Lint sans erreur.
+- 25 tests JVM, 19 instrumentés Room/sécurité, 34 backend et cinq phases E2E réseau sur Android 15 réussis ; debug/release compilés et Lint sans erreur.
 - Guide Tailscale HTTPS fourni sans déploiement ; nouveaux champs Compose non vérifiés visuellement (téléphone verrouillé).
 
 

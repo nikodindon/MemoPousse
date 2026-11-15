@@ -39,7 +39,7 @@ aucune protection n’a été désactivée. Le téléphone est autorisé mais ve
 - 25 tests JVM réussis ; Lint debug/release sans erreur (13 annonces de versions).
 - 19 tests Room/Keystore/sécurité réussis sur RMX3834 / Android 15,
   serial 0N14A15I24100733 ; aucun effacement de données applicatives.
-- 33 tests backend réussis ; Ruff check/format et pip check réussis.
+- 34 tests backend réussis ; Ruff check/format et pip check réussis.
 - Banc `python scripts/test-sync-adb.py SERIAL` : cinq phases strictes réussies,
   backend FastAPI réel isolé, vrai Application/repository/WorkManager/HTTP et
   ServerViewModel ; création, POST répété sans doublon, panne, arrêt du processus,

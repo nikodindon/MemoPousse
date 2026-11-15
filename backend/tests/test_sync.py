@@ -170,3 +170,18 @@ def test_revisions_outside_sqlite_range_are_rejected(client, revision, operation
     else:
         response = client.delete("/api/v1/ingestions/" + capture_id, params={"revision": revision})
     assert response.status_code == 422
+
+
+def test_revision_exhaustion_never_overflows_or_changes_source(client, settings):
+    note = payload()
+    client.post("/api/v1/ingestions", json=note)
+    with Store(settings.database_path).connect() as db:
+        db.execute("UPDATE captures SET revision=? WHERE id=?", (2**63 - 1, note["id"]))
+    path = "/api/v1/ingestions/" + note["id"]
+    assert (
+        client.patch(path, json={"text": "No overflow", "revision": 2**63 - 1}).status_code == 409
+    )
+    assert client.get(path).json()["original_text"] == note["original_text"]
+    assert client.get(path).json()["revision"] == 2**63 - 1
+    assert delete(client, note, 2**63 - 1).status_code == 201
+    assert client.post("/api/v1/ingestions", json=note).status_code == 410
