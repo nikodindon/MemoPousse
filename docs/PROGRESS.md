@@ -2,8 +2,15 @@
 
 Base main c6efd2c (PR #18), branche feat/ai-knowledge-extraction.
 Backend 722cf14, Android 57972fc, validation/cycle de vie/bancs ADB-Docker daa9d4f ;
-documentation dans le commit suivant de cette branche. Publication/CI en cours :
-ne pas confondre ces tests locaux avec un statut GitHub encore non observé.
+documentation e270b6e. Livraison publiée dans la
+[PR #20](https://github.com/nikodindon/MemoPousse/pull/20), sans force-push.
+Le statut de fusion et les checks du dernier head sont consultables sur cette PR ;
+la fusion exige les trois jobs CI verts. Les preuves locales ci-dessous sont distinctes
+des résultats GitHub. Runs du premier head publié e270b6e :
+[push](https://github.com/nikodindon/MemoPousse/actions/runs/43758222485) et
+[PR](https://github.com/nikodindon/MemoPousse/actions/runs/43758258002).
+Backend et container y sont observés réussis ; le contrôle Android est suivi jusqu’à
+son terme avant fusion. Les mises à jour documentaires relancent aussi la CI.
 
 Implémenté : migration SQLite v3 non destructive, file/leases/budgets persistants,
 worker séparé et adaptateur OpenAI-compatible, consentement cloud distinct,
