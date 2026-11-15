@@ -5,7 +5,7 @@
 | 00 | Fondations, GitHub privé, builds, CI | Validé : dépôt publié, chaîne Gradle, backend et container verts |
 | 01A | Capture Room, historique, recherche, export hors ligne | Validé sur Android 15, commit 3583b9a |
 | 01B | Créations/suppressions vers serveur, outbox et résilience | Livré via PR #16/#17 ; 25 JVM, 19 Room/sécurité, 34 backend et E2E réseau physique réussis ; CI push/PR du head final verte |
-| 02 | Extraction/classification structurée, adaptateurs LLM | Reporté, non commencé |
+| 02 | Extraction/classification structurée, adaptateurs LLM | Implémenté : worker durable, consentements, consultation/correction Android ; 130 backend et 46 JVM, tests synthétiques physiques. Vrai modèle non testé |
 | 03 | Audio local, transcription configurable et reprises | Reporté, non commencé |
 | 04 | Cartes/quiz, évaluation corrigible, historique | À faire |
 | 05 | Planification locale fiable, FSRS évalué | À faire |
@@ -17,4 +17,5 @@
 des corrections backend. [Synchronisation](SYNCHRONIZATION.md). Vérifier le rapport
 réel de validation avant de considérer le sprint terminé ; ne pas confondre CI et
 tests instrumentés sur le téléphone. Aucun déploiement personnel ni modification
-Tailscale. Les sprints IA restent soumis à une nouvelle autorisation.
+Tailscale. Les sprints audio/quiz/FSRS restent soumis à une nouvelle autorisation.
+La lecture des résultats IA du Sprint 02 ne change pas l’autorité des captures.

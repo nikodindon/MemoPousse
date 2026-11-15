@@ -10,7 +10,7 @@
 - API Bearer avec comparaison constante, secret >=32 caractères sans défaut.
 - SQLite paramétré, UUID validés, texte borné, schémas stricts, révisions optimistes.
 - Authentification de toutes les routes de données et de disponibilité.
-- Pas de télémétrie ni appel cloud ; Uvicorn est lancé sans access-log.
+- Pas de télémétrie ni appel cloud implicite ; Uvicorn est lancé sans access-log.
 - Docker non-root, capacités supprimées, filesystem en lecture seule hors volume.
 - Compose lie le port uniquement au loopback ; aucune modification d'infrastructure.
 
@@ -59,3 +59,29 @@ Les dépendances sont fixées mais non auditées automatiquement dans cette sess
 Dependabot et pip check sont configurés ; ils ne remplacent pas un audit CVE.
 Les migrations Room 1→2 et SQLite user_version 1→2 sont versionnées et testées ;
 aucune migration destructive ni purge de tombstones.
+
+## Traitement IA facultatif — Sprint 02
+
+Configuration administrative et accord utilisateur distincts, IA désactivée par défaut.
+Un fournisseur cloud (même derrière une passerelle privée) exige un consentement distant.
+Anciennes captures exclues de l’automatisation ; analyse manuelle précise uniquement.
+L’empreinte du fournisseur invalide l’accord après changement. Les notes n’ont aucun
+contrôle sur les destinations ou secrets. Aucun outil réseau donné au modèle.
+
+Le client refuse redirections, credentials dans l’URL, métadonnées cloud/link-local
+et destinations interdites ; résolution contrôlée et adresse épinglée, TLS système.
+Cloud HTTPS public par défaut ; passerelle privée uniquement par opt-in administratif,
+sans retirer le consentement cloud. Self-hosted privé explicitement configuré permis.
+Les URL privées restent sensibles ; ne pas publier de diagnostic personnel.
+
+Aucun prompt, texte, réponse brute ou clé journalisé. Erreurs publiques à codes fixes.
+Les secrets restent hors Git (fichier protégé recommandé), sans découverte automatique
+des clés/services personnels. Quotas, timeout absolu, taille et retries bornés limitent
+les coûts sans garantir leur montant exact. Publication vérifiée après réseau ;
+correction humaine jamais écrasée par régénération. L’extraction n’est pas une
+vérification factuelle. Les citations et la confiance ne prouvent pas la vérité.
+
+Résultats Android sans cache durable, effacés de l’écran en arrière-plan/à la sortie ;
+source disponible hors ligne. Suppression SQL de contenu non synonyme d’effacement
+forensique des pages/WAL/backups. Sauvegarder/restaurer conformément à
+[AI_PIPELINE](AI_PIPELINE.md), protéger aussi l’historique de corrections.

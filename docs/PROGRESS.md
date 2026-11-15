@@ -1,3 +1,36 @@
+# État du projet — Sprint 02, 15 novembre 2026
+
+Base main c6efd2c (PR #18), branche feat/ai-knowledge-extraction.
+Backend 722cf14, Android 57972fc, validation/cycle de vie/bancs ADB-Docker daa9d4f ;
+documentation dans le commit suivant de cette branche. Publication/CI en cours :
+ne pas confondre ces tests locaux avec un statut GitHub encore non observé.
+
+Implémenté : migration SQLite v3 non destructive, file/leases/budgets persistants,
+worker séparé et adaptateur OpenAI-compatible, consentement cloud distinct,
+provenance/validation stricte et contrôle humain. Room reste v2 ; consultation IA
+sans cache durable ni import des éditions backend. Capture et synchronisation
+fonctionnent sans IA. Voir AI_PIPELINE.md et ADR 0003 pour contrats/limites.
+
+Validation locale : 130 backend, 6 live optionnels ignorés, Ruff ; 46 JVM, Lint et
+builds debug/release ; 20 tests instrumentés de régression réussis (runner 22,
+2 opt-in ignorés), cinq phases E2E IA Android/API/worker/faux LLM réussies.
+Parcours inspecté visuellement sur téléphone déverrouillé : capture/sync/analyse,
+correction, source intacte, paramètres/consentements/défilement. APK installé identique
+au build (SHA dans ANDROID_VALIDATION.md). Docker API/worker/faux LLM isolé réussi.
+Données synthétiques nettoyées, liste initiale conservée, aucun service personnel touché.
+
+Aucun endpoint de vrai modèle autorisé fourni : test live non exécuté, qualité réelle
+à évaluer. Pas de fact-checking externe, audio, quiz, FSRS ou exploration web.
+Les protections sandbox restent actives ; escalades réseau/ADB/Gradle/Docker/Git
+via le mécanisme d’approbation, sans contournement. Les difficultés temporaires de
+quota d’approbation et de lancement Gradle ne constituent pas des validations réussies.
+
+Les sections suivantes sont l’historique de livraison du Sprint 01B ; leurs numéros
+de versions/tests reflètent ce jalon et ne décrivent pas le schéma courant.
+
+---
+
+
 # État du projet — Sprint 01B, 15 novembre 2026
 
 ## Reprise

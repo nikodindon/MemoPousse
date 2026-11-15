@@ -49,5 +49,7 @@ anciens résultats obsolètes ; elle n’écrase jamais une correction humaine. 
 de capture/tombstone : cascade des résultats et fence interdisant publication tardive.
 Les pages/WAL/sauvegardes ne garantissent pas l’effacement forensique.
 
-120 tests backend déterministes passent au premier jalon, Ruff sans erreur.
-La consultation Android et le banc physique restent à valider avant livraison.
+130 tests backend déterministes et 46 JVM réussis, Ruff/Lint et builds debug/release
+sans erreur ; consultation/correction et banc physique validés sur Android 15 avec
+fournisseur synthétique. Aucun vrai modèle autorisé disponible : qualité live non évaluée.
+Voir ANDROID_VALIDATION et PROGRESS pour couverture et état de publication.

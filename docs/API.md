@@ -1,10 +1,9 @@
 # API v1
 
-Clôture UX 01B : aucun endpoint ni contrat réseau modifié ; seuls les retours
-du formulaire Android et son accessibilité sont améliorés.
+Sprint 02 : API de captures/synchronisation conservée ; extraction IA facultative ajoutée.
 
 Serveur local de développement : http://127.0.0.1:8098. HTTPS est obligatoire pour
-une future connexion Android distante. Aucun endpoint IA/audio/révision n'est exposé.
+une future connexion Android distante. Aucun endpoint audio, quiz ou FSRS n’est exposé.
 Swagger /docs et OpenAPI /openapi.json décrivent les contrats réels (sans données).
 
 Toutes les routes sauf /health demandent Authorization: Bearer TOKEN.
@@ -97,3 +96,50 @@ chaîne ni flottant n’est converti en révision valide.
 
 Une capture à la révision maximale reste lisible/supprimable ; une correction
 renvoie 409 sans mutation, afin de ne pas déborder le compteur SQLite.
+
+## Extraction IA — protocole 1
+
+`/ready` annonce `sync_protocol:1` et `ai_protocol:1` après vérification SQLite v3.
+`captured_at` facultatif à la création est une date ISO 8601 avec fuseau, destinée
+uniquement à l’éligibilité de l’automatisation IA. Il ne modifie ni la source ni le
+contrat d’idempotence. Android ne l’envoie qu’après négociation ai_protocol=1.
+
+Toutes les routes suivantes exigent le Bearer du serveur personnel. L’URL fournisseur
+n’est jamais choisie par le client. Les erreurs sont des codes fixes dans `detail`.
+
+| Méthode | Route | Contrat |
+|---|---|---|
+| GET | /api/v1/ai/config | Destination/type/modèle, empreinte, capacités et accords ; aucun secret |
+| PUT | /api/v1/ai/consent | provider_fingerprint, enabled, remote_consent=false, automatic_new=false |
+| GET | /api/v1/ingestions/{uuid}/analysis | État, source/révision, résultats et provenance |
+| POST | /api/v1/ingestions/{uuid}/analysis | 202 ; source_revision, provider_fingerprint, consent=true |
+| POST | /api/v1/ingestions/{uuid}/analysis/retry | 202 ; même corps, après échec et cooldown |
+| GET | /api/v1/ai/results | kind obligatoire : knowledge, explore_topic ou personal_reflection ; limit 1..25, offset >=0 |
+| PATCH | /api/v1/ai/results/{uuid} | revision, action correct/reject/verify ; content obligatoire seulement pour correct |
+| POST | /api/v1/ai/results/{uuid}/review | Alias du PATCH pour les clients sans support PATCH |
+| DELETE | /api/v1/ai/results/{uuid}?revision=N | 204, suppression explicite avec révision attendue |
+| GET | /api/v1/ai/metrics | Compteurs/états/durées/tokens sans contenu privé |
+
+Une analyse répétée retrouve le même travail par capture/révision, même après succès,
+sans nouvel appel au modèle ni écrasement d’une correction. `confirm_provider_change`
+(default false) autorise explicitement la réaffectation d’un travail en échec au
+nouveau fournisseur, après nouvel accord ; le budget total n’est pas réinitialisé.
+Un succès n’est pas régénérable sur la même révision dans ce sprint.
+
+401 sans authentification ; 404 source/résultat absent ou supprimé ; 409 révision,
+état ou fournisseur incompatible ; 422 schéma invalide ; 429 file/budget/cooldown
+(`Retry-After:60`) ; 503 configuration/consentement indisponible. Un worker absent
+ne transforme pas une capture en erreur : le travail reste QUEUED.
+Les erreurs modèle temporaires sont persistées dans le travail, pas des succès HTTP
+fictifs. Un 202 signifie admission, jamais analyse terminée.
+
+Les résultats portent UUID, capture/révision, empreinte SHA-256 du texte analysé dans l’état de capture,
+kind/content/theme/context, citation et positions en points Unicode, confiance,
+langue, statut/revision de résultat, vérification, modèle/adaptateur/prompt/schéma/date.
+Les listes excluent les résultats obsolètes/rejetés/supprimés selon leur contrat ;
+la consultation d’une capture explique son état. « user_verified » concerne seulement
+les connaissances et exige une action explicite ; aucune vérification factuelle externe.
+Le contrôle optimiste évite les corrections concurrentes silencieuses. Une correction
+réinitialise la vérification et ne modifie jamais la source.
+
+[Machine à états, limites et confidentialité](AI_PIPELINE.md).

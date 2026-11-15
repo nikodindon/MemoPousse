@@ -114,3 +114,13 @@ le protocole sync 1. Aucun Whisper, quiz, FSRS, recherche web ou agent explorate
 Ne jamais découvrir/utiliser des instances ou clés LLM personnelles pour les tests.
 Un endpoint live doit être explicitement fourni et autorisé ; sinon le déclarer non testé.
 S’arrêter au rapport 02 ; attendre une autorisation pour les prochains sprints.
+
+## Sprint 02 livré
+
+Consulter docs/AI_PIPELINE.md et ADR 0003 avant de modifier le worker ou les contrats IA.
+IA désactivée par défaut : configuration admin ≠ consentement utilisateur. Une passerelle
+locale routant vers un cloud exige le type cloud et le consentement distant. Aucun
+traitement implicite des anciennes captures. Tests déterministes sans service personnel ;
+le test live est strictement opt-in. Room reste v2, backend SQLite v3. Aucune fausse
+réponse IA en production ; les fixtures restent dans les tests. Ne pas commencer audio,
+quiz ou FSRS sans nouvelle instruction.
