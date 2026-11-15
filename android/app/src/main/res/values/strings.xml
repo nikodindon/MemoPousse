@@ -73,4 +73,7 @@
     <string name="forget_server">Oublier le serveur</string>
     <string name="forget_server_help">Désactiver la synchronisation et retirer le jeton enregistré. Les découvertes et les opérations en attente restent sur ce téléphone.</string>
     <string name="sync_settings_error">Lecture ou enregistrement des paramètres impossible. Les découvertes restent conservées sur ce téléphone.</string>
+    <string name="server_not_configured">Serveur non configuré. Aucun envoi automatique.</string>
+    <string name="server_test_unreachable">Serveur inaccessible. Vérifiez l’adresse et sa disponibilité. Vos découvertes restent sur ce téléphone.</string>
+    <string name="last_sync_error">Dernière erreur de synchronisation : %1$s</string>
 </resources>

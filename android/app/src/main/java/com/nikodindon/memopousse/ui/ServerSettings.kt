@@ -1,10 +1,22 @@
 package com.nikodindon.memopousse.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -65,7 +77,7 @@ class ServerViewModel(private val app: MemoPousseApplication) : ViewModel() {
 
     fun test(url: String, token: String) = launchAction {
         val result = withContext(Dispatchers.IO) { HttpSyncApi(BuildConfig.DEBUG).ready(credentials(url, token)) }
-        message.value = result?.name ?: "CONNECTED"
+        message.value = if (result == SyncFailure.RETRY) "TEST_RETRY" else result?.name ?: "CONNECTED"
     }
 
     fun forget(onForgotten: () -> Unit) = launchAction {
@@ -104,41 +116,61 @@ fun ServerSettings(app: MemoPousseApplication) {
     val pending by model.outbox.collectAsStateWithLifecycle()
     val busy by model.busy.collectAsStateWithLifecycle()
     val message by model.message.collectAsStateWithLifecycle()
+    val focus = LocalFocusManager.current
+    val resultPosition = remember { BringIntoViewRequester() }
+    LaunchedEffect(message) { if (message.isNotEmpty()) resultPosition.bringIntoView() }
     var url by remember { mutableStateOf("") }
     var token by remember { mutableStateOf("") }
     var enabled by remember { mutableStateOf(false) }
     var includeExisting by remember { mutableStateOf(false) }
     var confirmForget by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { onDispose { model.message.value = "" } }
     LaunchedEffect(config?.url, config?.enabled) { url = config?.url.orEmpty(); enabled = config?.enabled == true }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.server_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.sync_scope))
-        OutlinedTextField(value = url, onValueChange = { url = it }, enabled = !busy,
+        OutlinedTextField(value = url, onValueChange = { url = it; model.message.value = "" }, enabled = !busy,
             modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.server_url)) },
-            singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
-        OutlinedTextField(value = token, onValueChange = { token = it }, enabled = !busy,
+            singleLine = true, isError = message == "URL",
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+            keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }))
+        OutlinedTextField(value = token, onValueChange = { token = it; model.message.value = "" }, enabled = !busy,
             modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.server_token)) },
-            singleLine = true, visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+            singleLine = true, isError = message == "AUTH", visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }))
         if (config?.encryptedToken?.isNotEmpty() == true) Text(stringResource(R.string.token_stored))
-        Row { Switch(checked = enabled, enabled = !busy, onCheckedChange = { enabled = it }); Text(stringResource(R.string.sync_enabled)) }
-        Row { Checkbox(checked = includeExisting, enabled = !busy, onCheckedChange = { includeExisting = it });
-            Text(stringResource(R.string.send_existing), modifier = Modifier.weight(1f)) }
-        Button(enabled = !busy, onClick = { model.apply(url, token, enabled, includeExisting) { token = ""; includeExisting = false } }) {
+        Row(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(value = enabled, enabled = !busy, role = Role.Switch,
+                onValueChange = { enabled = it; model.message.value = "" }),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Switch(checked = enabled, enabled = !busy, onCheckedChange = null)
+            Text(stringResource(R.string.sync_enabled), modifier = Modifier.weight(1f))
+        }
+        Row(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(value = includeExisting, enabled = !busy, role = Role.Checkbox,
+                onValueChange = { includeExisting = it }),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Checkbox(checked = includeExisting, enabled = !busy, onCheckedChange = null)
+            Text(stringResource(R.string.send_existing), modifier = Modifier.weight(1f))
+        }
+        Button(enabled = !busy, onClick = { focus.clearFocus(); model.apply(url, token, enabled, includeExisting) { token = ""; includeExisting = false } }) {
             Text(stringResource(R.string.save_server))
         }
-        OutlinedButton(enabled = !busy, onClick = { model.test(url, token) }) { Text(stringResource(R.string.test_server)) }
-        OutlinedButton(enabled = !busy && config?.enabled == true, onClick = model::sync) { Text(stringResource(R.string.sync_now)) }
+        OutlinedButton(enabled = !busy, onClick = { focus.clearFocus(); model.test(url, token) }) { Text(stringResource(R.string.test_server)) }
+        if (message.isNotEmpty()) Text(stringResource(syncMessage(message)),
+            modifier = Modifier.bringIntoViewRequester(resultPosition).semantics { liveRegion = LiveRegionMode.Polite })
+        OutlinedButton(enabled = !busy && config?.enabled == true, onClick = { focus.clearFocus(); model.sync() }) { Text(stringResource(R.string.sync_now)) }
         if (config?.url?.isNotEmpty() == true) TextButton(enabled = !busy, onClick = { confirmForget = true }) {
             Text(stringResource(R.string.forget_server))
         }
         if (busy) CircularProgressIndicator()
         Text(stringResource(R.string.pending_count, pending.size))
-        Text(if ((config?.lastSuccess ?: 0) > 0) stringResource(R.string.last_sync,
+        Text(if (config?.url.isNullOrEmpty()) stringResource(R.string.server_not_configured)
+            else if ((config?.lastSuccess ?: 0) > 0) stringResource(R.string.last_sync,
             DateFormat.getDateTimeInstance().format(Date(config!!.lastSuccess))) else stringResource(R.string.never_synced))
-        if (message.isNotEmpty()) Text(stringResource(syncMessage(message)))
         val lastError = config?.lastError.orEmpty()
-        if (lastError.isNotEmpty() && lastError != message) Text(stringResource(syncMessage(lastError)))
+        if (lastError.isNotEmpty() && lastError != message) Text(stringResource(R.string.last_sync_error, stringResource(syncMessage(lastError))))
         if (pending.any { it.serverUrl != config?.url }) Text(stringResource(R.string.other_destination))
     }
     if (confirmForget) AlertDialog(onDismissRequest = { confirmForget = false },
@@ -152,6 +184,7 @@ fun ServerSettings(app: MemoPousseApplication) {
 }
 
 private fun syncMessage(code: String): Int = when (code) {
+    "TEST_RETRY" -> R.string.server_test_unreachable
     "CONNECTED" -> R.string.server_connected
     "SAVED" -> R.string.server_saved
     "QUEUED" -> R.string.sync_queued

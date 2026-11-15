@@ -15,8 +15,9 @@ notes ne sont envoyées qu’après accord explicite. Aucun fournisseur IA ni mi
 Validation locale : 25 tests JVM, 19 Room/sécurité sur Android 15, 34 pytest et cinq
 phases E2E réelles (panne, arrêt du processus, reprise automatique, idempotence,
 suppression sans résurrection). Lint/build debug et release réussis. Le formulaire
-Compose serveur n’a pas été piloté visuellement, téléphone verrouillé ; son vrai
-ViewModel et le réseau ont été exercés par instrumentation.
+serveur est aussi validé visuellement sur ce téléphone : états de connexion,
+attente/reprise, thèmes clair/sombre, clavier et contrôles accessibles. Un test
+instrumenté UX complète les 19 tests Room/sécurité.
 [Validation et limites](docs/ANDROID_VALIDATION.md) · [publication/CI](docs/PROGRESS.md).
 
 ## Backend

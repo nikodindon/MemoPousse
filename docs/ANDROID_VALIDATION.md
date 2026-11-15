@@ -120,10 +120,10 @@ AAPT2 a inspecté les XML binaires réellement empaquetés :
 - Aucun TrustManager permissif ni HostnameVerifier personnalisé. TLS négatif testé
   avec un serveur de test auto-signé JVM, sans toucher aux certificats du téléphone.
 
-## Limites précises
+## Limites du contrôle initial 01B (avant clôture UX)
 
-L’écran du téléphone reste verrouillé : les nouveaux champs/boutons Compose ne sont
-pas pilotés visuellement. Leur vrai ViewModel, la configuration, la connexion,
+Lors du contrôle initial, l’écran du téléphone restait verrouillé : les nouveaux champs/boutons Compose n’étaient
+pas pilotés visuellement. Cette limite est levée par la clôture UX ci-dessous. Leur vrai ViewModel, la configuration, la connexion,
 l’outbox et les workers réseau ont été testés par instrumentation. Les parcours
 visuels capture/recherche/détail/export/suppression de 01A avaient été validés sur
 ce téléphone ; ils n’ont pas été rejoués visuellement pendant 01B. Les tests de
@@ -162,3 +162,119 @@ en 8151d0a, après six checks verts sur 2b21198 :
 Un test supplémentaire vérifie qu’à la révision maximale, PATCH renvoie 409 sans
 mutation, tandis que lecture et tombstone restent possibles (34 tests backend).
 La release du parseur final a aussi été recompilée : BUILD SUCCESSFUL en 17 s.
+
+
+## Clôture UX 01B — téléphone réel, 15 novembre 2026
+
+Contrôle effectué sur le RMX3834 Android 15, serial `0N14A15I24100733`, écran
+720 × 1600. Le téléphone était connecté, autorisé et déverrouillé au démarrage.
+Aucun contournement du verrouillage. APK courant puis APK corrigé installés avec
+`adb -s SERIAL install -r` ; aucune désinstallation ni remise à zéro.
+
+### Méthode et observations visuelles
+
+Navigation réelle par les onglets, saisie dans les champs et interactions ADB à
+l’écran, captures temporaires inspectées ; le contrôle ne se limite pas au ViewModel.
+Backend FastAPI actuel, SQLite temporaire et jeton synthétique distincts de tout
+serveur personnel ; écoute uniquement sur loopback et un seul ADB reverse dédié.
+Aucun serveur personnel n’était configuré. La base applicative contenait zéro
+capture au début ; deux découvertes synthétiques ont été créées avant activation
+pour vérifier l’absence d’envoi rétrospectif sans consentement.
+
+| État / élément | Observation sur le téléphone |
+|---|---|
+| Non configuré | Champs vides, synchronisation désactivée, bouton de reprise désactivé, compteur nul et absence d’envoi automatique explicitée. |
+| Adresse incorrecte | HTTP distant rejeté ; message en français, champ d’adresse signalé, aucun appel vers cette adresse. |
+| Connexion réussie | `/ready` réel authentifié ; « Dernier test : connecté », serveur compatible ; ce libellé ne prétend pas qu’une note a été envoyée. |
+| Authentification refusée | Jeton synthétique incorrect : erreur lisible et champ signalé, jamais de jeton ni réponse HTTP brute affichés. |
+| Serveur indisponible | Seul le backend de test est arrêté : message accessible après le bouton Tester, les captures restent locales. |
+| En attente | Capture créée pendant la panne : indicateur « En attente de synchronisation » dans Mémoire ; compteur persistant. |
+| Reprise | Backend rétabli : réception vérifiée dans sa SQLite, date du dernier envoi et retour du compteur à zéro. |
+| Synchronisé / local | Mémoire distingue la capture reçue des deux captures antérieures à l’activation, restées « Sur le téléphone uniquement ». |
+| Action nécessaire | Un jeton synthétique erroné enregistré bloque une nouvelle capture : indicateur dans Mémoire, compteur et dernière erreur dans les paramètres ; reprise après correction du jeton. |
+| Reprise manuelle | Bouton actif après configuration ; « Synchronisation programmée » visible, sans promesse de délai précis. |
+| Oublier le serveur | Dialogue explicite et lisible ; annulation puis confirmation contrôlées, serveur/jeton retirés et notes conservées. |
+| Jeton protégé | Saisie masquée, clavier de mot de passe ; champ vidé après sauvegarde et texte expliquant la réutilisation du jeton enregistré. |
+| Consentement | Case décochée par défaut, jamais cochée lors d’une sauvegarde de configuration de ce contrôle. |
+| Clavier / défilement | URI avec Suivant vers le jeton, Terminé ferme le clavier ; champs, boutons et bas du formulaire accessibles par défilement. |
+| Thèmes | Formulaire, libellés, boutons, indicateurs et retours lisibles en clair et sombre ; aucun changement du thème global. |
+
+### Corrections constatées et apportées
+
+- Interrupteur et case : tout le libellé devient cliquable, alignement centré,
+  cibles d’au moins 48 dp, rôles accessibles Switch/Checkbox et une seule action
+  de bascule par ligne. Le consentement reste indépendant et explicite.
+- Résultat placé après Tester, défilement automatique vers le message et région
+  d’annonce polie ; indication visuelle des champs URL/jeton en erreur. Modifier
+  les champs ou quitter l’écran retire l’ancien résultat du test.
+- Clavier : actions Suivant/Terminé, fermeture au lancement d’une action ; marges
+  système consommées une seule fois et barre d’onglets masquée pendant la saisie,
+  supprimant la zone inutilisée observée au-dessus du clavier.
+- État non configuré explicite ; dernière erreur de synchronisation identifiée
+  séparément. Un simple test de connexion échoué ne promet plus une reprise
+  automatique lorsque rien n’est enregistré/activé.
+
+### Reproduction des contrôles automatisés concernés
+
+Depuis `android`, Gradle : `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+:app:assembleDebugAndroidTest :app:lintRelease :app:assembleRelease`.
+Instrumentation directe uniquement, sans `connectedDebugAndroidTest` :
+
+```bash
+adb -s SERIAL install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s SERIAL shell am instrument -w -r \
+  -e class com.nikodindon.memopousse.ui.ServerSettingsAccessibilityTest \
+  com.nikodindon.memopousse.debug.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Le nouveau test navigue dans la véritable MainActivity, vérifie les libellés
+cliquables et l’état des cases, la cible de 48 dp, le consentement initial décoché,
+l’erreur d’URL effectivement visible et sa région d’annonce polie. Il ne sauvegarde
+aucune configuration et n’inscrit aucune note. Le banc lit les descendants Compose
+et défile progressivement pour éviter de sauter un contrôle entre deux pages.
+
+`ThemePreviewTest` est un outil instrumenté **opt-in** de contrôle visuel, ignoré
+sans argument `ux_theme`. Sur API 31+, arguments `light`, `dark`, puis `restore` :
+seul le thème de MemoPousse est changé avec
+[UiModeManager.setApplicationNightMode](https://developer.android.com/reference/android/app/UiModeManager#setApplicationNightMode(int)).
+La phase `restore` retire la surcharge locale sur Android 15
+([implémentation AOSP](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android15-release/services/core/java/com/android/server/UiModeManagerService.java)).
+Ne jamais utiliser une commande de changement de thème global pour ce banc.
+
+APK debug corrigé : SHA-256
+`312c2dac4e843e65bef006dd9702a57e6511e2ed8ea898305bc99d011266b5ba`.
+
+### Portée
+
+La limite du formulaire non inspecté visuellement est levée sur ce téléphone.
+Il s’agit d’un contrôle d’accessibilité élémentaire (libellés, cibles, état des cases,
+retours lisibles/annonçables), pas d’un audit TalkBack complet. Pas de changement
+forcé de police globale, de matrice appareils/API, de reboot physique ni de
+validation d’un serveur personnel HTTPS/Tailscale. Les cas réseau TLS/conflit et
+réponses malformées gardent la couverture automatisée décrite plus haut ; ils ne
+sont pas assimilés à des parcours visuels intégralement rejoués ici.
+Aucun travail LiteLLM, Whisper ou Sprint 02.
+
+
+Résultats de clôture : **25 tests JVM réussis**, **20 tests instrumentés réussis**
+(les 19 Room/Keystore/sécurité et le nouveau test UX). Le runner affiche
+`OK (22 tests)` : les deux scénarios opt-in PhoneSyncTest et ThemePreviewTest sont
+ignorés sans leurs fixtures/arguments. Les trois phases de prévisualisation du
+thème ont été exécutées séparément avec succès ; les cinq phases réseau du sprint
+initial ne sont pas revendiquées comme rejouées par cette suite générale.
+Lint debug/release et compilation debug/release : réussis, aucune erreur bloquante.
+Les 13 annonces de versions et les avertissements de dépréciation API 36 du getter
+de test d’accessibilité compatible API 26 restent visibles.
+
+Le lancement `scripts/test-adb.sh SERIAL` a été interrompu (code 143) après les
+installations, avant son résultat instrumenté ; il n’est pas compté comme réussi.
+La commande `am instrument -w -r` complète a ensuite été exécutée directement :
+`OK (22 tests)`, aucun échec, avec les deux exclusions explicites ci-dessus.
+Le test UX seul a également donné `OK (1 test)`.
+
+Nettoyage vérifié dans les deux SQLite : les cinq notes synthétiques retirées,
+aucune capture ni outbox restante sur le téléphone (état initial identique), trois
+tombstones confirmés dans le backend isolé. URL/jeton retirés par la confirmation
+Oublier, thème applicatif restauré. Le backend et notre tunnel ADB ont été arrêtés.
+SHA-256 relu dans l’APK installé : identique au build corrigé indiqué plus haut.
+Les captures d’écran/dumps temporaires et le jeton de test ne sont pas versionnés.

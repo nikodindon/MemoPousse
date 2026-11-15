@@ -35,3 +35,9 @@ que si l’epoch de configuration est encore actif, et une relance manuelle reno
 l’identité locale de l’opération. Le UUID de capture et la révision sur le fil
 restent stables. Les réponses d’anciens jetons ou d’anciennes tentatives ne peuvent
 rebloquer une file réparée ; aucun ancien acquittement ne supprime un travail neuf.
+
+
+Clôture UX 01B : aucun changement du protocole ni des migrations. Le retour du
+test `/ready` reste distinct d’un acquittement d’envoi ; un test seul ne promet
+aucune reprise automatique. Le consentement aux anciennes notes reste décoché
+par défaut, avec cible accessible incluant le libellé. Voir ANDROID_VALIDATION.

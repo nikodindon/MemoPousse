@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -92,6 +93,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
     BackHandler(enabled = selectedId != null || screen != "home") {
         if (!saving) { selectedId = null; screen = "home" }
     }
+    val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val colors = if (isSystemInDarkTheme()) darkColorScheme(
         primary = Color(0xFFA5D6A7), background = Color(0xFF121A15), surface = Color(0xFF18221B),
     ) else lightColorScheme(
@@ -112,7 +114,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             },
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
-                if (screen != "capture" && selectedId == null) {
+                if (screen != "capture" && selectedId == null && !keyboardVisible) {
                     NavigationBar {
                         listOf("home" to R.string.home, "memory" to R.string.memory, "settings" to R.string.settings)
                             .forEach { (route, label) ->
@@ -125,7 +127,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                 }
             },
         ) { padding ->
-            val contentModifier = Modifier.fillMaxSize().padding(padding).imePadding()
+            val contentModifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             when {
                 selected != null -> {
                     LazyColumn(modifier = contentModifier, contentPadding = PaddingValues(24.dp),

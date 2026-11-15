@@ -1,5 +1,16 @@
 # Changements
 
+## Clôture UX 01B — 15 novembre 2026
+
+- Paramètres serveur inspectés visuellement sur Android 15 réel : non configuré,
+  connexion, refus d’authentification, panne, attente/reprise, thèmes clair/sombre et clavier.
+- Libellés de bascule cliquables, cibles de 48 dp, résultats amenés dans la zone
+  visible et annoncés poliment ; distinction test de connexion / erreur de synchronisation.
+- Actions clavier Suivant/Terminé et marges IME/navigation corrigées ; consentement
+  aux anciennes notes toujours décoché par défaut, aucun changement du protocole.
+- Test instrumenté de non-régression UX et outil opt-in de prévisualisation du thème
+  limité à l’application. Voir ANDROID_VALIDATION pour preuves et limites.
+
 ## 0.2.0 — Sprint 01B, 15 novembre 2026
 
 - Publié et fusionné via PR #16 et #17 après CI push/PR verte ; merges 659ea7d et 8151d0a.
@@ -11,7 +22,7 @@
 - Révisions bornées au domaine SQLite : les dépassements sont rejetés en 422 ; accusés entiers 64 bits validés côté Android.
 - Export à champs explicites sans configuration ni jeton ; aucune permission micro ou fonction IA ajoutée.
 - 25 tests JVM, 19 instrumentés Room/sécurité, 34 backend et cinq phases E2E réseau sur Android 15 réussis ; debug/release compilés et Lint sans erreur.
-- Guide Tailscale HTTPS fourni sans déploiement ; nouveaux champs Compose non vérifiés visuellement (téléphone verrouillé).
+- Guide Tailscale HTTPS fourni sans déploiement ; nouveaux champs Compose initialement non vérifiés (limite levée par la clôture UX ci-dessus).
 
 
 ## Validation de l’autonomie — 15 novembre 2026
