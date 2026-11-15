@@ -43,9 +43,12 @@ class SyncPersistenceTest {
         val deleted = mutableSetOf<String>()
         val destinations = mutableListOf<String>()
         var afterSend: (() -> Unit)? = null
-        override fun ready(credentials: Credentials) = readiness
+        var beforeReady: (() -> Unit)? = null
+        var beforeSend: (() -> Unit)? = null
+        override fun ready(credentials: Credentials): SyncFailure? { beforeReady?.invoke(); return readiness }
         override fun send(credentials: Credentials, capture: RawCapture, kind: String): SyncFailure? {
             sends++; destinations += credentials.url
+            beforeSend?.invoke()
             if (failure != null) return failure
             if (kind == "DELETE") { remote.remove(capture.id); deleted += capture.id }
             else if (capture.id !in deleted) remote += capture.id
@@ -143,6 +146,34 @@ class SyncPersistenceTest {
         assertEquals(2, api.sends); assertEquals("CONFLICT", db.captures().find(id)!!.syncState)
         assertEquals(1, db.captures().find(id)!!.remoteRevision)
         assertEquals(1, db.captures().operations().size)
+    }
+    @Test fun lateAuthFailureCannotBlockRepairedConfiguration() = runBlocking {
+        configure(); val id = repository.save("Configuration race", "fr")
+        val api = FakeApi().apply { readiness = SyncFailure.AUTH }
+        api.beforeReady = {
+            runBlocking { repository.configure(SyncConfig(url = url, encryptedToken = "repaired-ciphertext", enabled = true), false) }
+        }
+        assertFalse(engine(api).run())
+        assertEquals("PENDING", db.captures().find(id)!!.syncState)
+        assertEquals("", db.captures().config()!!.lastError)
+        assertEquals(0L, db.captures().operation(id)!!.nextAttemptAt)
+        api.beforeReady = null; api.readiness = null
+        assertFalse(engine(api).run())
+        assertEquals("SYNCED", db.captures().find(id)!!.syncState)
+    }
+    @Test fun explicitRetryInvalidatesOldFailureWithoutChangingCaptureUuid() = runBlocking {
+        configure(); val id = repository.save("Manual retry race", "fr")
+        val operationId = db.captures().operation(id)!!.operationId
+        val api = FakeApi().apply { failure = SyncFailure.AUTH }
+        api.beforeSend = { runBlocking { repository.retryNow() } }
+        assertTrue(engine(api).run())
+        assertEquals("PENDING", db.captures().find(id)!!.syncState)
+        assertNotEquals(operationId, db.captures().operation(id)!!.operationId)
+        assertEquals(id, db.captures().operation(id)!!.captureId)
+        api.beforeSend = null; api.failure = null
+        assertFalse(engine(api).run())
+        assertEquals(setOf(id), api.remote)
+        assertEquals("SYNCED", db.captures().find(id)!!.syncState)
     }
     @Test fun unsentDeleteReplacesCreateAndIsImmediatelyHidden() = runBlocking {
         configure(); val id = repository.save("Unsent", "fr")

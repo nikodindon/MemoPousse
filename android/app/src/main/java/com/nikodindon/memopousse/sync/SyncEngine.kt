@@ -74,20 +74,26 @@ class SyncEngine(
         }
     }
 
-    private suspend fun hasPending(config: SyncConfig): Boolean = dao.operations().any {
-        it.serverUrl == config.url && dao.find(it.captureId)?.syncState !in blocked
+    private suspend fun hasPending(config: SyncConfig): Boolean {
+        val active = dao.config()
+        if (active?.epoch != config.epoch || !active.enabled) return false
+        return dao.operations().any {
+            it.serverUrl == config.url && dao.find(it.captureId)?.syncState !in blocked
+        }
     }
 
     private suspend fun fail(op: OutboxOperation, error: SyncFailure, config: SyncConfig) {
         repository.database.withTransaction {
             val current = dao.operation(op.captureId) ?: return@withTransaction
             if (current.operationId != op.operationId) return@withTransaction
+            val latest = dao.config()
+            // A late failure with old credentials must not block a repaired config.
+            if (latest?.epoch != config.epoch || !latest.enabled) return@withTransaction
             val capture = dao.find(op.captureId) ?: return@withTransaction
             dao.enqueue(current.copy(attempts = maxOf(current.attempts, op.attempts + 1),
                 lastError = error.name, nextAttemptAt = clock() + SyncPolicy.backoff(op.attempts)))
             dao.update(capture.copy(syncState = error.state))
-            val latest = dao.config()
-            if (latest?.epoch == config.epoch) dao.configure(latest.copy(lastError = error.name))
+            dao.configure(latest.copy(lastError = error.name))
         }
     }
 }

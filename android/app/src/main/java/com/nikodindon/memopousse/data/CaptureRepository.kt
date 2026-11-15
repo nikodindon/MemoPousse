@@ -82,7 +82,7 @@ class CaptureRepository(val database: CaptureDatabase, private val schedule: () 
                 // Explicit user retry may recheck a conflict, but never changes its
                 // UUID, original source or expected revision and cannot overwrite it.
                 dao.update(capture.copy(syncState = "PENDING"))
-                dao.enqueue(op.copy(nextAttemptAt = 0, lastError = ""))
+                dao.enqueue(op.copy(operationId = UUID.randomUUID().toString(), nextAttemptAt = 0, lastError = ""))
             }
         }
         wake()
