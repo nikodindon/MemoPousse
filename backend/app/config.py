@@ -22,7 +22,11 @@ class Settings:
     def from_environment(cls):
         return cls(
             ai=AISettings.from_environment(),
-            api_token=os.environ.get("MEMOPOUSSE_API_TOKEN", ""),
+            api_token=(
+                Path(os.environ["MEMOPOUSSE_API_TOKEN_FILE"]).read_text().strip()
+                if os.environ.get("MEMOPOUSSE_API_TOKEN_FILE")
+                else os.environ.get("MEMOPOUSSE_API_TOKEN", "")
+            ),
             database_path=Path(
                 os.environ.get("MEMOPOUSSE_DATABASE_PATH", "data/memopousse.sqlite3")
             ),

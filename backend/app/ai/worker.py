@@ -1,11 +1,10 @@
 """Synchronous worker core, injectable without network for deterministic tests."""
 
-import json
 import sqlite3
 
 from pydantic import ValidationError
 
-from app.ai.models import Extraction
+from app.ai.models import parse_extraction
 from app.ai.provider import OpenAIAdapter, ProviderError
 from app.ai.storage import AIStore
 
@@ -26,21 +25,7 @@ class Worker:
                 repair=job["error_code"] in {"INVALID_OUTPUT", "TRUNCATED", "EMPTY"},
             )
 
-            def unique(pairs):
-                value = {}
-                for key, item in pairs:
-                    if key in value:
-                        raise ValueError("Duplicate JSON key")
-                    value[key] = item
-                return value
-
-            def constant(_):
-                raise ValueError("Invalid JSON constant")
-
-            extraction = Extraction.model_validate(
-                json.loads(completion.content, object_pairs_hook=unique, parse_constant=constant)
-            )
-            extraction.grounded_items(job["text"])
+            extraction = parse_extraction(completion.content, job["text"])
             self.queue.finish(job, completion, extraction)
         except ProviderError as error:
             self.queue.fail(job, error.code)

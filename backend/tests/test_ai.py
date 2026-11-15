@@ -433,7 +433,7 @@ def test_human_corrections_survive_repeated_analysis_and_revision_conflicts(envi
     note = capture(client)
     analyse(client, queue, note)
     Worker(queue, FakeProvider()).run_once()
-    item = status(client, note)["results"][0]
+    item = next(r for r in status(client, note)["results"] if r["kind"] == "knowledge")
     path = "/api/v1/ai/results/" + item["id"]
     corrected = client.patch(
         path, json={"revision": 1, "action": "correct", "content": "Correction humaine 🌱"}
@@ -624,3 +624,120 @@ def test_migration_v2_is_non_destructive_and_repeatable(tmp_path):
             )
             assert db.execute("SELECT count(*) FROM ai_jobs").fetchone()[0] == 0
             assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+
+
+def test_verification_cannot_turn_a_reflection_or_rejection_into_a_fact(environment):
+    client, queue, _ = environment
+    enable(client, queue)
+    note = capture(client)
+    analyse(client, queue, note)
+    Worker(queue, FakeProvider()).run_once()
+    items = status(client, note)["results"]
+    reflection = next(item for item in items if item["kind"] == "personal_reflection")
+    knowledge = next(item for item in items if item["kind"] == "knowledge")
+    assert (
+        client.post(
+            f"/api/v1/ai/results/{reflection['id']}/review",
+            json={"revision": 1, "action": "verify"},
+        ).status_code
+        == 422
+    )
+    path = f"/api/v1/ai/results/{knowledge['id']}/review"
+    assert client.post(path, json={"revision": 1, "action": "reject"}).status_code == 200
+    assert client.post(path, json={"revision": 2, "action": "verify"}).status_code == 409
+
+
+def test_human_correction_is_retained_but_hidden_after_source_edit(environment):
+    client, queue, _ = environment
+    enable(client, queue)
+    note = capture(client)
+    analyse(client, queue, note)
+    Worker(queue, FakeProvider()).run_once()
+    item = status(client, note)["results"][0]
+    path = f"/api/v1/ai/results/{item['id']}"
+    assert (
+        client.patch(
+            path, json={"revision": 1, "action": "correct", "content": "Revue humaine 🌱"}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.patch(
+            f"/api/v1/ingestions/{note['id']}",
+            json={"revision": 1, "text": SOURCE + " Mise à jour."},
+        ).status_code
+        == 200
+    )
+    assert status(client, note)["state"] == "STALE"
+    assert status(client, note)["results"] == []
+    assert (
+        client.patch(
+            path, json={"revision": 2, "action": "correct", "content": "Ancien écran"}
+        ).status_code
+        == 409
+    )
+    with queue.store.connect() as db:
+        assert (
+            db.execute("SELECT content FROM ai_results WHERE id=?", (item["id"],)).fetchone()[0]
+            == "Revue humaine 🌱"
+        )
+        assert (
+            db.execute(
+                "SELECT count(*) FROM ai_reviews WHERE result_id=?", (item["id"],)
+            ).fetchone()[0]
+            == 1
+        )
+
+
+def test_single_global_slot_across_distinct_jobs_and_workers(environment):
+    client, queue, _ = environment
+    enable(client, queue)
+    one, two = capture(client), capture(client)
+    analyse(client, queue, one)
+    analyse(client, queue, two)
+    independent = AIStore(Store(queue.store.path), queue.settings, queue.clock)
+    first = queue.claim()
+    assert independent.claim() is None
+    assert queue.finish(first, Completion(""), Extraction.model_validate(extraction()))
+    second = independent.claim()
+    assert second["capture_id"] != first["capture_id"]
+    assert independent.finish(second, Completion(""), Extraction.model_validate(extraction()))
+
+
+def test_timestamp_validation_and_no_auto_enrollment_without_separate_consent(environment):
+    client, queue, now = environment
+    enable(client, queue)  # Automatic remains OFF.
+    note = capture(client, captured_at=datetime.fromtimestamp(now[0] + 1, UTC).isoformat())
+    assert status(client, note)["state"] == "UNANALYSED"
+    response = client.post(
+        "/api/v1/ingestions",
+        json={
+            "id": str(uuid4()),
+            "original_text": "synthetic",
+            "captured_at": "2026-01-01T12:00:00",
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_provider_fingerprint_is_stable_across_environment_number_parsing(environment):
+    _, queue, _ = environment
+    settings = replace(queue.settings, timeout=10, temperature=0)
+    parsed = replace(settings, timeout=10.0, temperature=0.0)
+    assert settings.fingerprint == parsed.fingerprint
+
+
+def test_private_gateway_permission_does_not_grant_cloud_processing_consent(environment):
+    client, queue, _ = environment
+    queue.settings = replace(queue.settings, kind="cloud", private_gateway=True)
+    response = client.put(
+        "/api/v1/ai/consent",
+        json={
+            "provider_fingerprint": queue.settings.fingerprint,
+            "enabled": True,
+        },
+    )
+    assert response.status_code == 422
+    assert client.get("/api/v1/ai/config").json()["private_gateway"] is True
+    assert not client.get("/api/v1/ai/config").json()["enabled"]
+    assert enable(client, queue, remote_consent=True)["enabled"]

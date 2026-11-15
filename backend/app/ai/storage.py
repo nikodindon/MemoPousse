@@ -41,6 +41,7 @@ class AIStore:
                 "available": self.settings.available,
                 "enabled": self.active(db),
                 "kind": self.settings.kind,
+                "private_gateway": self.settings.private_gateway,
                 "provider_url": self.settings.endpoint() if self.settings.available else "",
                 "model": self.settings.model,
                 "provider_fingerprint": self.settings.fingerprint,
@@ -429,6 +430,13 @@ class AIStore:
                 (capture_id, capture["revision"]),
             ).fetchone()[0]
             state = job["state"] if job else ("STALE" if older else "UNANALYSED")
+            provider_changed = bool(
+                job
+                and job["provider_fingerprint"] != self.settings.fingerprint
+                and job["state"] != "SUCCEEDED"
+            )
+            if provider_changed:
+                state = "ACTION_REQUIRED"
             results = [
                 dict(row)
                 for row in db.execute(
@@ -445,7 +453,9 @@ class AIStore:
                 "source_changed": bool(older),
                 "job_id": job["id"] if job else None,
                 "attempts": job["attempts"] if job else 0,
-                "error_code": job["error_code"] if job else "",
+                "error_code": "PROVIDER_CHANGED"
+                if provider_changed
+                else (job["error_code"] if job else ""),
                 "results": results,
             }
 
@@ -478,6 +488,10 @@ class AIStore:
                 or row["revision"] >= SQLITE_MAX_REVISION
             ):
                 raise Problem(409, "RESULT_OR_SOURCE_CHANGED")
+            if review.action == "verify" and row["kind"] != "knowledge":
+                raise Problem(422, "VERIFY_KNOWLEDGE_ONLY")
+            if review.action == "verify" and row["status"] == "rejected":
+                raise Problem(409, "RESULT_REJECTED")
             content = review.content if review.action == "correct" else row["content"]
             status = {"correct": "corrected", "reject": "rejected", "verify": row["status"]}[
                 review.action

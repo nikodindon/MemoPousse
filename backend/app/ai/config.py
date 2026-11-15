@@ -29,6 +29,7 @@ class AISettings:
     daily_attempt_limit: int = 100
     queue_limit: int = 100
     json_mode: bool = False
+    private_gateway: bool = False
 
     def __post_init__(self):
         if not (
@@ -55,7 +56,7 @@ class AISettings:
             or value.query
             or value.fragment
             or value.scheme not in {"https", "http"}
-            or (value.scheme == "http" and self.kind != "self_hosted")
+            or (value.scheme == "http" and self.kind != "self_hosted" and not self.private_gateway)
             or (value.port is not None and not 1 <= value.port <= 65535)
             or any(c.isspace() for c in self.url)
             or not value.path.isascii()
@@ -79,11 +80,12 @@ class AISettings:
             self.model,
             self.kind,
             hashlib.sha256(self.api_key.encode()).hexdigest(),
-            self.timeout,
-            self.temperature,
+            float(self.timeout),
+            float(self.temperature),
             self.max_tokens,
             self.max_attempts,
             self.json_mode,
+            self.private_gateway,
         ]
         return hashlib.sha256(json.dumps(values).encode()).hexdigest()
 
@@ -108,4 +110,5 @@ class AISettings:
             daily_attempt_limit=int(os.environ.get("MEMOPOUSSE_AI_DAILY_ATTEMPTS", "100")),
             queue_limit=int(os.environ.get("MEMOPOUSSE_AI_QUEUE_LIMIT", "100")),
             json_mode=flag("MEMOPOUSSE_AI_JSON_MODE"),
+            private_gateway=flag("MEMOPOUSSE_AI_PRIVATE_GATEWAY"),
         )

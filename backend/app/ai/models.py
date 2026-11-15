@@ -1,5 +1,6 @@
 """Strict model boundary. Provider-generated IDs, revisions or verification are forbidden."""
 
+import json
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -115,3 +116,24 @@ class ResultReview(Strict):
         if self.content is not None and not self.content.strip():
             raise ValueError("Blank correction")
         return self
+
+
+def strict_json(content):
+    def unique(pairs):
+        value = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError("Duplicate JSON key")
+            value[key] = item
+        return value
+
+    def constant(_):
+        raise ValueError("Invalid JSON constant")
+
+    return json.loads(content, object_pairs_hook=unique, parse_constant=constant)
+
+
+def parse_extraction(content: str, source: str) -> Extraction:
+    result = Extraction.model_validate(strict_json(content))
+    result.grounded_items(source)
+    return result

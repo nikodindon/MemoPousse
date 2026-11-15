@@ -49,6 +49,7 @@ def router(authenticate):
     ):
         return {"items": db.results(kind, limit, offset), "limit": limit, "offset": offset}
 
+    @routes.post("/ai/results/{result_id}/review")
     @routes.patch("/ai/results/{result_id}")
     def review(result_id: UUID, payload: ResultReview, db: database):
         return db.review(str(result_id), payload)

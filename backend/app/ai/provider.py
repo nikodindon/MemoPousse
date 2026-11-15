@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 from app.ai.config import AISettings
+from app.ai.models import strict_json
 from app.ai.prompt import messages
 
 MAX_RESPONSE = 262144
@@ -30,7 +31,7 @@ class Completion:
     output_tokens: int | None = None
 
 
-def permitted(address: str, kind: str, scheme: str) -> bool:
+def permitted(address: str, kind: str, scheme: str, private_gateway: bool = False) -> bool:
     ip = ipaddress.ip_address(address)
     if ip.version == 6 and ip.ipv4_mapped:
         ip = ip.ipv4_mapped
@@ -40,13 +41,13 @@ def permitted(address: str, kind: str, scheme: str) -> bool:
         or ip.is_unspecified
         or (ip.is_reserved and not ip.is_loopback)
         or (ip.version == 4 and ip in ipaddress.ip_network("0.0.0.0/8"))
-        or str(ip) in {"168.63.129.16", "100.100.100.200"}
+        or str(ip) in {"168.63.129.16", "100.100.100.200", "fd00:ec2::254", "fd20:ce::254"}
     ):
         return False
-    if kind == "cloud":
-        return scheme == "https" and ip.is_global
     if scheme == "http":
-        return ip.is_loopback or ip.is_private
+        return (kind == "self_hosted" or private_gateway) and (ip.is_loopback or ip.is_private)
+    if kind == "cloud" and not private_gateway:
+        return ip.is_global
     return True  # Explicit self-hosted HTTPS, including private/Tailscale destinations.
 
 
@@ -66,7 +67,8 @@ def _request(settings: AISettings, source: str, language: str, repair: bool) -> 
     if time.monotonic() >= deadline:
         raise ProviderError("TIMEOUT")
     if not addresses or any(
-        not permitted(row[4][0], settings.kind, url.scheme) for row in addresses
+        not permitted(row[4][0], settings.kind, url.scheme, settings.private_gateway)
+        for row in addresses
     ):
         raise ProviderError("DESTINATION")
 
@@ -129,7 +131,7 @@ def _request(settings: AISettings, source: str, language: str, repair: bool) -> 
             raise ProviderError("INVALID_OUTPUT")
         if response.length is not None and response.length > 0:
             raise ProviderError("TRUNCATED")
-        data = json.loads(chunks)
+        data = strict_json(chunks)
         choice = data["choices"][0]
         message = choice["message"]
         if message.get("refusal"):

@@ -174,6 +174,8 @@ def test_checked_dns_address_is_pinned(provider, monkeypatch):
         "0.0.0.1",
         "224.0.0.1",
         "::ffff:169.254.169.254",
+        "fd00:ec2::254",
+        "fd20:ce::254",
     ],
 )
 def test_forbidden_destinations_are_rejected_before_request(provider, monkeypatch, address):
@@ -249,3 +251,24 @@ def test_invalid_tls_certificate_is_never_accepted(provider, tmp_path):
     with pytest.raises(ProviderError, match="TLS"):
         _request(replace(settings, url=settings.url.replace("http:", "https:")), "x", "fr", False)
     assert server.calls == 0
+
+
+def test_provider_envelope_with_duplicate_keys_is_rejected(provider):
+    server, settings = provider
+    server.body = b'{"choices":[],"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}'
+    with pytest.raises(ProviderError, match="INVALID_OUTPUT"):
+        _request(settings, "synthetic", "fr", False)
+
+
+def test_private_cloud_gateway_requires_administrator_opt_in(provider):
+    server, settings = provider
+    cloud = replace(settings, kind="cloud")
+    assert cloud.available is False  # Local HTTP is not silently accepted for cloud mode.
+    explicit = replace(cloud, private_gateway=True)
+    assert explicit.available is True
+    assert _request(explicit, "synthetic", "fr", False).content == "{}"
+    assert server.calls == 1
+    assert not permitted("169.254.169.254", "cloud", "http", True)
+    assert not permitted("fd00:ec2::254", "cloud", "https", True)
+    assert not permitted("93.184.216.34", "cloud", "http", True)
+    assert permitted("100.64.1.2", "cloud", "https", True)

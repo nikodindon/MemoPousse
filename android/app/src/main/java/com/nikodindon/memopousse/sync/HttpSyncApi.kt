@@ -1,10 +1,6 @@
 package com.nikodindon.memopousse.sync
 
 import com.nikodindon.memopousse.data.RawCapture
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
-import javax.net.ssl.SSLException
 import org.json.JSONObject
 
 interface SyncApi {
@@ -13,9 +9,15 @@ interface SyncApi {
 }
 
 class HttpSyncApi(private val debug: Boolean, private val timeoutMs: Int = 10_000) : SyncApi {
-    private val maxResponseBytes = 262_144 // Two JSON-escaped 20k-character text fields plus metadata.
-    override fun ready(credentials: Credentials): SyncFailure? = request(credentials, "/ready", null) { json ->
-        json.opt("status") == "ready" && json.opt("sync_protocol") == 1
+    private val transport = HttpServerTransport(debug, timeoutMs)
+    @Volatile private var captureTimeSupported = false
+    override fun ready(credentials: Credentials): SyncFailure? {
+        captureTimeSupported = false
+        return request(credentials, "/ready", null) { json ->
+            val compatible = json.opt("status") == "ready" && json.opt("sync_protocol") == 1
+            captureTimeSupported = compatible && json.opt("ai_protocol") == 1
+            compatible
+        }
     }
 
     override fun send(credentials: Credentials, capture: RawCapture, kind: String): SyncFailure? {
@@ -25,6 +27,8 @@ class HttpSyncApi(private val debug: Boolean, private val timeoutMs: Int = 10_00
             "/api/v1/sync/tombstones"
         } else {
             body.put("original_text", capture.originalText).put("language", capture.language)
+            // Additive capability: old sync-protocol-1 servers reject unknown fields.
+            if (captureTimeSupported) body.put("captured_at", java.time.Instant.ofEpochMilli(capture.createdAt).toString())
             "/api/v1/ingestions"
         }
         return request(credentials, path, body.toString()) { json ->
@@ -58,51 +62,21 @@ class HttpSyncApi(private val debug: Boolean, private val timeoutMs: Int = 10_00
     private class RemoteConflict : Exception()
 
     private fun request(credentials: Credentials, path: String, body: String?, validate: (JSONObject) -> Boolean): SyncFailure? {
-        val origin = try { SyncPolicy.normalizeUrl(credentials.url, debug) } catch (_: Exception) { return SyncFailure.URL }
-        if (origin != credentials.url || !SyncPolicy.validToken(credentials.token)) return SyncFailure.AUTH
-        var connection: HttpURLConnection? = null
         return try {
-            connection = URL(origin + path).openConnection() as HttpURLConnection
-            connection.instanceFollowRedirects = false
-            connection.useCaches = false
-            connection.connectTimeout = timeoutMs
-            connection.readTimeout = timeoutMs
-            connection.setRequestProperty("Authorization", "Bearer ${credentials.token}")
-            connection.setRequestProperty("Accept", "application/json")
-            if (body != null) {
-                connection.requestMethod = "POST"
-                connection.doOutput = true
-                val bytes = body.toByteArray(Charsets.UTF_8)
-                connection.setFixedLengthStreamingMode(bytes.size)
-                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                connection.outputStream.use { it.write(bytes) }
-            }
-            when (val code = connection.responseCode) {
+            val reply = transport.exchange(credentials, path, if (body == null) "GET" else "POST", body)
+            when (reply.code) {
                 401, 403 -> SyncFailure.AUTH
                 409, 410 -> SyncFailure.CONFLICT
                 408, 425, 429 -> SyncFailure.RETRY
                 in 500..599 -> SyncFailure.RETRY
                 200, 201 -> {
-                    if (body == null && code != 200) return SyncFailure.INCOMPATIBLE
-                    val bytes = connection.inputStream.use { input ->
-                        val output = java.io.ByteArrayOutputStream()
-                        val buffer = ByteArray(4096)
-                        while (output.size() <= maxResponseBytes) {
-                            val count = input.read(buffer, 0, minOf(buffer.size, maxResponseBytes + 1 - output.size()))
-                            if (count < 0) break
-                            output.write(buffer, 0, count)
-                        }
-                        output.toByteArray()
-                    }
-                    if (bytes.size > maxResponseBytes) return SyncFailure.INCOMPATIBLE
-                    if (validate(JSONObject(bytes.toString(Charsets.UTF_8)))) null else SyncFailure.INCOMPATIBLE
+                    if (body == null && reply.code != 200) SyncFailure.INCOMPATIBLE
+                    else if (reply.json != null && validate(reply.json)) null else SyncFailure.INCOMPATIBLE
                 }
-                else -> SyncFailure.INCOMPATIBLE // Includes all redirects; never forward Bearer.
+                else -> SyncFailure.INCOMPATIBLE
             }
         } catch (_: RemoteConflict) { SyncFailure.CONFLICT }
-        catch (_: SSLException) { SyncFailure.TLS }
-        catch (_: IOException) { SyncFailure.RETRY }
+        catch (failure: ServerRequestFailure) { failure.failure }
         catch (_: Exception) { SyncFailure.INCOMPATIBLE }
-        finally { connection?.disconnect() }
     }
 }
