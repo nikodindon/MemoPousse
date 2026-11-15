@@ -34,7 +34,8 @@ import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MemoPousseApp(model: CaptureViewModel) {
+fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPousseApplication) {
+    val server by app.captures.config.collectAsStateWithLifecycle(initialValue = null)
     val notes by model.notes.collectAsStateWithLifecycle()
     val draft by model.draft.collectAsStateWithLifecycle()
     val saving by model.saving.collectAsStateWithLifecycle()
@@ -174,6 +175,7 @@ fun MemoPousseApp(model: CaptureViewModel) {
                         item { Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.headlineSmall) }
                         item { Text(stringResource(R.string.privacy_help)) }
                         item { OutlinedButton(enabled = !loading && !loadFailed, onClick = { export.launch("memopousse-export.json") }) { Text(stringResource(R.string.export)) } }
+                        item { ServerSettings(app) }
                         item { Text(stringResource(R.string.roadmap_title), style = MaterialTheme.typography.titleLarge) }
                         item { Text(stringResource(R.string.roadmap_help)) }
                     }
@@ -214,6 +216,14 @@ fun MemoPousseApp(model: CaptureViewModel) {
                                     Text(note.originalText, maxLines = 4, overflow = TextOverflow.Ellipsis,
                                         style = MaterialTheme.typography.bodyLarge)
                                     Text(dateLabel(note), style = MaterialTheme.typography.labelSmall)
+                                    if (screen == "memory") Text(stringResource(when {
+                                        note.syncState == "LOCAL_ONLY" -> R.string.sync_local
+                                        note.syncState == "SYNCED" && note.serverUrl != server?.url -> R.string.sync_done_other
+                                        note.syncState == "SYNCED" -> R.string.sync_done
+                                        note.serverUrl != server?.url -> R.string.sync_other
+                                        note.syncState in listOf("AUTH_REQUIRED", "CONFLICT", "ERROR") -> R.string.sync_action
+                                        else -> R.string.sync_pending
+                                    }), style = MaterialTheme.typography.labelSmall)
                                 }
                             }
                         }

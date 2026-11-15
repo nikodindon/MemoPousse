@@ -1,3 +1,4 @@
+import sqlite3
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from secrets import compare_digest
@@ -52,8 +53,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @application.get("/ready", dependencies=protected)
     def ready(db: database):
-        with db.connect() as connection:
-            connection.execute("SELECT 1").fetchone()
+        try:
+            with db.connect() as connection:
+                connection.execute("SELECT id FROM captures LIMIT 1").fetchone()
+                connection.execute("SELECT id FROM sync_tombstones LIMIT 1").fetchone()
+                if connection.execute("PRAGMA user_version").fetchone()[0] != 2:
+                    raise HTTPException(503, "Database unavailable")
+        except sqlite3.Error:
+            raise HTTPException(503, "Database unavailable") from None
         return {"status": "ready", "sync_protocol": 1}
 
     @application.post("/api/v1/ingestions", response_model=Capture, dependencies=protected)

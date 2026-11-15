@@ -27,4 +27,4 @@ if [[ "$instrumentation_output" =~ FAILURES!!!|INSTRUMENTATION_FAILED|INSTRUMENT
   exit 1
 fi
 echo 'Manual checks: capture, force-stop/reopen, search, detail, export, delete confirmation.'
-echo 'The app has no network permission: local capture is independent of connectivity.'
+echo 'Capture is local-first; sync is opt-in. Check offline/retry with an isolated backend.'

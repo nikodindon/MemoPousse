@@ -22,7 +22,7 @@ class CapturePersistenceTest {
         val first = open()
         val id: String
         try {
-            id = CaptureRepository(first.captures()).save(original, "fr")
+            id = CaptureRepository(first).save(original, "fr")
         } finally { first.close() }
         val second = open()
         try {

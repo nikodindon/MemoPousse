@@ -147,3 +147,9 @@ def test_migration_preserves_v1_and_is_reproducible(tmp_path):
             assert row["text"] == "edited" and row["revision"] == 2
             assert db.execute("PRAGMA user_version").fetchone()[0] == 2
             assert db.execute("SELECT COUNT(*) FROM sync_tombstones").fetchone()[0] == 0
+
+
+def test_ready_requires_real_sync_schema(client, settings):
+    with Store(settings.database_path).connect() as db:
+        db.execute("DROP TABLE sync_tombstones")
+    assert client.get("/ready").status_code == 503
