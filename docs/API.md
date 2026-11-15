@@ -1,5 +1,8 @@
 # API v1
 
+Clôture UX 01B : aucun endpoint ni contrat réseau modifié ; seuls les retours
+du formulaire Android et son accessibilité sont améliorés.
+
 Serveur local de développement : http://127.0.0.1:8098. HTTPS est obligatoire pour
 une future connexion Android distante. Aucun endpoint IA/audio/révision n'est exposé.
 Swagger /docs et OpenAPI /openapi.json décrivent les contrats réels (sans données).

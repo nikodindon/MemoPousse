@@ -16,7 +16,8 @@ réécrire l’historique ou toucher au .git protégé de l’ancienne racine.
 
 GitHub, Gradle et ADB fonctionnent avec require_escalated si le sandbox refuse
 réseau, caches ou services système. Les approbations utilisées sont automatiques ;
-aucune protection n’a été désactivée. Le téléphone est autorisé mais verrouillé.
+aucune protection n’a été désactivée. Le téléphone était autorisé mais verrouillé au contrôle initial ; la clôture UX
+ci-dessous a été réalisée après déverrouillage, sans contournement.
 
 ## Implémentation
 
@@ -80,9 +81,9 @@ arrêté et répertoire temporaire supprimé. Aucune note personnelle effacée.
 
 ## Limites et suite
 
-Le nouveau formulaire Compose n’a pas été piloté visuellement car le téléphone
-reste verrouillé. Son vrai ViewModel (validation, chiffrement, test et oubli) et le
-chemin réseau ont été exercés par instrumentation, sans contourner le verrouillage.
+Le formulaire Compose est désormais inspecté visuellement sur le téléphone réel ;
+la limite initiale liée au verrouillage est levée. Voir la clôture UX ci-dessous
+et les observations détaillées dans ANDROID_VALIDATION.
 Pas de reboot physique, disque plein réel, matrice API 26→36 ou serveur Tailscale
 personnel testé. Le guide HTTPS est prêt ; aucune infrastructure personnelle modifiée.
 WorkManager reste soumis aux délais Android/OEM ; aucune minute de reprise garantie.
@@ -90,6 +91,51 @@ Les conflits attendent une décision de l’opérateur, sans téléchargement/fu
 Les tombstones et les lignes masquées doivent être conservés jusqu’à résolution.
 
 Aucun sprint LiteLLM/Whisper/audio/quiz/FSRS/rappels commencé. Prochaine étape :
-validation visuelle facultative des paramètres sur téléphone déverrouillé, puis
-configuration d’un serveur HTTPS privé sous contrôle du propriétaire. Ne pas lancer
+clôture UX des paramètres réalisée, puis configuration d’un serveur HTTPS privé sous contrôle du propriétaire. Ne pas lancer
 un nouveau sprint majeur sans autorisation.
+
+
+## Clôture UX 01B — 15 novembre 2026
+
+Branche dédiée : `fix/server-settings-ux-validation`, issue de main/149812c.
+Contrôle réellement visuel sur RMX3834 Android 15 déverrouillé, navigation et saisie
+ADB dans la véritable interface ; installations avec `-r`, aucune donnée effacée.
+
+États observés : non configuré, URL interdite, connexion `/ready` réussie, jeton
+refusé, serveur de test arrêté, capture en attente, reprise et capture synchronisée.
+Le jeton erroné enregistré produit aussi « Synchronisation : action nécessaire »
+dans Mémoire ; les dernières erreurs sont identifiées dans les paramètres.
+Les thèmes clair/sombre, le clavier, Suivant/Terminé, le défilement et les libellés
+ont été inspectés sur l’écran réel. Aucune modification globale de thème/police.
+
+Corrections : lignes de bascule entièrement cliquables et alignées (48 dp minimum),
+résultat amené dans la zone visible et région d’annonce polie, champs en erreur,
+état non configuré explicite, ancien résultat retiré lors d’une édition/sortie,
+message de test inaccessible distinct d’une reprise automatique, marges IME et
+barre d’onglets corrigées pendant la saisie. Aucun changement d’API, de protocole,
+de migration ou de dépendance.
+
+Un test instrumenté réel couvre les régressions d’accessibilité et d’affichage de
+l’erreur. `ThemePreviewTest` est un outil opt-in de contrôle du seul thème applicatif,
+avec restauration explicite ; aucun nouveau réglage produit ou service permanent.
+Les commandes et résultats détaillés figurent dans [ANDROID_VALIDATION](ANDROID_VALIDATION.md).
+
+Backend/base/jeton de test isolés via loopback + ADB reverse. Les deux captures
+synthétiques créées avant activation restent locales : aucune inscription des
+anciennes notes n’a été consentie. Aucune note personnelle envoyée ou modifiée.
+Aucun démarrage du Sprint 02, LiteLLM ou Whisper.
+
+
+Validation de clôture : 25 JVM, 20 tests instrumentés (19 Room/sécurité + 1 UX),
+Lint debug/release et APK debug/release réussis. Le runner général affiche 22 avec
+2 opt-in ignorés ; les 3 phases de thème ont été lancées séparément. Un lancement
+du script ADB interrompu en 143 n’est pas compté ; la suite directe complète est
+réussie. Les cinq notes synthétiques sont retirées, 3 tombstones confirmés ; état
+initial des captures retrouvé, outbox vide, serveur/jeton oubliés et thème restauré.
+Backend et tunnel temporaires arrêtés ; aucune note personnelle touchée.
+APK matériel/build final identiques : SHA-256
+`312c2dac4e843e65bef006dd9702a57e6511e2ed8ea898305bc99d011266b5ba`.
+Publication de clôture : [PR #18](https://github.com/nikodindon/MemoPousse/pull/18),
+commit applicatif 19243b3, cible main. La fusion est conditionnée aux checks
+Android/backend/container verts ; consulter la PR pour leur état et le commit
+de fusion. Aucun artefact, capture d’écran ou jeton n’est committé.

@@ -73,4 +73,7 @@
     <string name="forget_server">Forget server</string>
     <string name="forget_server_help">Disable synchronization and remove the stored token. Discoveries and pending operations remain on this phone.</string>
     <string name="sync_settings_error">Could not read or save server settings. Discoveries remain on this phone.</string>
+    <string name="server_not_configured">Server not configured. No automatic uploads.</string>
+    <string name="server_test_unreachable">Server unreachable. Check the address and availability. Discoveries remain on this phone.</string>
+    <string name="last_sync_error">Last synchronization error: %1$s</string>
 </resources>
