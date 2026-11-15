@@ -1,0 +1,87 @@
+# MemoPousse — instructions de reprise
+
+Lire d'abord `docs/PROGRESS.md`, puis `docs/ARCHITECTURE.md` et les décisions.
+Mission : compagnon de curiosité Android, local-first, privé, autohébergeable.
+La capture et la révision sont les actions principales. Conserver la source originale.
+
+## Architecture et modules
+
+- `android/app` : Kotlin, Compose Material 3, ViewModel/StateFlow, Room, API 26+.
+- `domain` : règles Kotlin sans dépendance Android ; `data` : Room/repository ; `ui` : état et vues.
+- `backend/app` : FastAPI, Pydantic, SQLite standard, authentification Bearer mono-utilisateur.
+- Android est canonique pour les futures révisions. Pas encore de synchronisation.
+- Pas de micro, LLM, quiz, rappel ou FSRS implémenté à l'itération 1.
+
+Ne pas remplacer Room par une copie de notes en mémoire. Ne pas simuler une IA
+en production. Garder les erreurs visibles et le brouillon après échec de sauvegarde.
+Pas d'abstractions anticipées ni de modules vides.
+
+## Conventions et dépendances
+
+Kotlin : style officiel, coroutines structurées, pas d'accès disque sur le thread UI.
+Python : Python 3.12+, types aux frontières, Ruff, SQL paramétré, connexions fermées.
+Les dépendances sont fixées dans les Gradle scripts et `backend/pyproject.toml`.
+Avant changement, consulter les notes officielles de compatibilité et tester.
+Exporter les schémas Room générés et les committer dès qu'une compilation KSP
+est possible. Ne pas utiliser de migration destructive. Versionner les migrations.
+
+## Sécurité
+
+Aucun secret, note privée, jeton, audio ou log personnel dans Git.
+`.env`, bases, clés de signature et exports sont ignorés. Tests synthétiques uniquement.
+Le backend exige un secret explicite ; un déploiement = un utilisateur.
+Ne pas présenter cela comme une isolation multi-utilisateur. Tailscale ne remplace
+pas l'authentification. HTTPS obligatoire pour toute future connexion distante.
+Ne pas ouvrir de port public, modifier pare-feu/Tailscale ni toucher d'autres projets.
+Aucune transmission cloud implicite. Aucun log de payload, jeton ou réponse privée.
+Pas de permission Internet/micro dans l'application actuelle. Export explicite via SAF.
+
+## Validation
+
+Depuis la racine, dans un venv :
+
+```bash
+python -m pip install './backend[dev]'
+./scripts/test-backend.sh
+ruff check backend
+ruff format --check backend
+cd android
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
+
+Si l'environnement refuse le réveil asyncio inter-thread mais possède uvloop :
+
+```bash
+python3 -c 'import uvloop,pytest; uvloop.install(); raise SystemExit(pytest.main(["-q", "-p", "no:cacheprovider", "backend/tests"]))'
+```
+
+Ce lancement alternatif est uniquement un outil de test ; ne pas modifier la logique
+applicative pour masquer une restriction. Décrire exactement la couverture exécutée.
+Docker : `docker compose config --quiet`, puis `docker compose up --build -d --wait`
+avec jeton local ; ne pas toucher aux autres conteneurs.
+
+## ADB
+
+À chaque phase Android : `adb devices -l`. Utiliser explicitement `-s SERIAL`,
+ignorer les appareils unauthorized. `scripts/test-adb.sh SERIAL` compile, installe
+et lance l'activité déclarée dans le manifest, puis les tests instrumentés.
+Logs uniquement du PID MemoPousse. Ne pas modifier les réglages globaux du téléphone,
+vider ses données, le réinitialiser ou désinstaller une autre application.
+Sans appareil, continuer les tests disponibles et annoncer la validation matérielle en attente.
+
+## Git et livraison
+
+Cible privée : `nikodindon/MemoPousse`, branche `main`. Vérifier l'existence et les
+permissions avant création ; ne jamais écraser un dépôt existant ou forcer un push.
+Commits cohérents, pas d'artefacts générés sauf wrapper/schémas Room.
+Le `.git` de l'environnement initial est un montage en lecture seule. Ne pas le
+remplacer. Un bundle de secours et des métadonnées temporaires sont décrits dans
+PROGRESS. Reprendre dans un checkout normalement inscriptible pour publication.
+
+## Acceptation et documentation
+
+Capture conservée après fermeture réelle du processus, hors ligne ; échec disque
+sans perte de saisie ; export fidèle ; authentification testée ; reprises sans doublons.
+Ne pas déclarer un APK compilé ni une CI verte sans preuve observée.
+Mettre à jour `docs/PROGRESS.md`, API, décisions et CHANGELOG à chaque livraison.
+L'itération 1 s'arrête au rapport ; attendre le retour du propriétaire pour les sprints majeurs.
