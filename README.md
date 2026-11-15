@@ -18,8 +18,10 @@ et reste privé. La chaîne Gradle complète du correctif e393ba6 réussit : 6 t
 JVM, Lint sans erreur et nouvel APK compilé. La CI est verte sur 5c91282
 ([run observé](https://github.com/nikodindon/MemoPousse/actions/runs/43709700219)).
 Installation, lancement et test Room
-réussissent sur Android 15. Les 13 tests backend et Ruff passent aussi. Les parcours
-UI attendent le déverrouillage du téléphone ; voir [la validation Android](docs/ANDROID_VALIDATION.md)
+réussissent sur Android 15. Les 13 tests backend et Ruff passent aussi. Capture UI,
+persistance après arrêt du processus, recherche, navigation, export JSON fidèle et
+suppression avec annulation/confirmation sont validés sur le téléphone ; voir
+[la validation Android](docs/ANDROID_VALIDATION.md)
 et [l’état de reprise](docs/PROGRESS.md) pour publication, CI et limites exactes.
 
 ## Backend

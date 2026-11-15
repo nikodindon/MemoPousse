@@ -24,3 +24,7 @@ Validation du 15 novembre 2026 : décision inchangée. Build Gradle et test Room
 sur Android 15 réussis. Les tests sur téléphone utilisent une base temporaire
 uniquement nommée ; le script ADB lance directement l’instrumentation et conserve
 le package cible et ses données, sans nettoyage Gradle par désinstallation.
+
+Les parcours UI après déverrouillage confirment la capture locale, la persistance
+après arrêt du processus et l’export fidèle. Aucun ajustement architectural requis ;
+les essais sur téléphone restent limités aux données synthétiques explicitement créées.

@@ -27,14 +27,21 @@ Aucune déconnexion GitHub, modification de pare-feu ou contournement des protec
   tester sur le téléphone du propriétaire avec des notes existantes.
 - 13 tests backend réussis via pytest standard en 3,02 s ; Ruff check/format et
   pip check réussis dans un venv temporaire. Dépréciation Starlette/httpx signalée.
-- Parcours UI encore en attente : le téléphone est verrouillé. Demande de
-  déverrouillage envoyée ; aucune tentative de contournement.
+- Parcours UI réels réussis après déverrouillage par le propriétaire : capture
+  synthétique avec espaces préservés, arrêt du processus (PID absent) et relance
+  (nouveau PID), recherche insensible à la casse, accueil/mémoire/détail/retour/
+  paramètres, export SAF JSON fidèle, annulation puis confirmation de suppression.
+- Script ADB réexécuté avec la note synthétique présente : Room réussit à nouveau
+  et la note préexistante est conservée. Suppression persistante après relance ;
+  processus vivant sans FATAL EXCEPTION dans le buffer crash de ce PID.
+- Nettoyage vérifié : application vide comme au départ et export synthétique retiré.
+  Aucun réglage global modifié, aucune donnée personnelle effacée.
 
 Rapport, commandes et limites : [ANDROID_VALIDATION.md](ANDROID_VALIDATION.md).
 
 ## Publication et CI
 
-Push sans force réussi : e393ba6, 147d2b5 et 5c91282 sont publiés sur main.
+Push sans force réussi : e393ba6, 147d2b5, 5c91282 et 8740141 sont publiés sur main.
 Écritures réelles index/commit et push approuvés automatiquement, sans intervention
 humaine. Les sources Android sont toujours celles de e393ba6 ; 147d2b5 corrige le
 script ADB et 5c91282 configure les paquets SDK de la CI.
@@ -49,7 +56,10 @@ et publication de l’artefact memopousse-debug réussies. La CI n’exécute pa
 tests sur le smartphone : Room a été testé localement sur l’appareil physique.
 Les avertissements de dépréciation Node/actions et de migration ubuntu-latest sont
 visibles ; aucune version d’action ni dépendance applicative changée arbitrairement.
-Le commit documentaire suivant consigne ce run ; il ne modifie aucun code Android.
+Le commit documentaire 8740141 est aussi vert :
+[run 43710095016](https://github.com/nikodindon/MemoPousse/actions/runs/43710095016).
+La livraison des résultats UI ne modifie aucun code Android ; contrôler son run
+propre après publication sans confondre les SHA des exécutions.
 
 ## Fonctionnalités et suite
 
@@ -58,10 +68,11 @@ JSON via SAF. Backend FastAPI/SQLite indépendant, mono-utilisateur avec Bearer,
 création idempotente, correction/révision, lecture, suppression et export.
 Aucune synchronisation, permission réseau/micro Android, IA, quiz ou FSRS ajouté.
 
-Compléter les parcours UI avec des données synthétiques, puis nettoyer uniquement
-ces données et l’export de test. Le verrouillage du téléphone exige l’intervention
-du propriétaire ; les contrôles techniques déjà exécutés n’ont exigé aucune
-intervention humaine pour leurs approbations.
+Les parcours UI demandés sont validés et leurs données nettoyées. Le cycle
+compilation → tests JVM/Room/UI → commit → push fonctionne avec les approbations
+automatiques. Seul le déverrouillage physique du téléphone a demandé l’intervention
+du propriétaire. Cela ne constitue pas une certification de tous les appareils,
+ni une injection de panne disque réelle ; voir les limites du rapport Android.
 
 L’itération s’arrête au rapport ; attendre le propriétaire pour les sprints majeurs.
 Les bundles et le .git protégé de l’ancienne racine restent intacts.

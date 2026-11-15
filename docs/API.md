@@ -44,3 +44,7 @@ sync incrémentale, tombstones, multi-utilisateur ni upload dans ce contrat.
 Contrat API inchangé lors de la validation Android : 13 tests backend réussis avec
 le lancement pytest standard, Ruff check/format et pip check réussis. Aucun appel
 réseau Android ni intégration LLM/Whisper ajouté.
+
+Export Android via SAF vérifié sur téléphone : schema_version=1, source et texte
+strictement identiques à la saisie synthétique (espaces compris), UUID, langue,
+révision et dates vérifiés. Aucun changement du contrat backend ni appel distant.

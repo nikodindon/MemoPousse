@@ -51,22 +51,45 @@ contrôle du résultat OK et des erreurs d’instrumentation. Aucune désinstall
 commande pm clear ou modification des réglages globaux n’est exécutée par le script.
 Le test Room utilise uniquement sa base nommée par UUID.
 
-Les parcours UI capture, arrêt réel/reprise, recherche, navigation, export SAF et
-suppression avec annulation/confirmation attendent le déverrouillage du téléphone.
-Le lancement d’activité réussi ne constitue pas à lui seul une validation de ces
-parcours. Une demande de déverrouillage a été adressée au propriétaire ; aucune
-protection de l’écran de verrouillage n’est contournée.
+Après déverrouillage par le propriétaire, les parcours suivants ont été exécutés
+par ADB et inspection des contrôles UI (uiautomator), sur le véritable APK installé.
+La variante debug était vide au début du parcours ; une découverte synthétique à
+identifiant unique a été créée. Aucun texte privé n’a été journalisé.
 
-Commandes de reprise depuis la racine :
+| Contrôle | Preuve observée |
+|---|---|
+| Démarrage | Accueil visible, processus vivant ; aucun FATAL EXCEPTION dans le buffer crash filtré sur le PID final MemoPousse |
+| Capture | Saisie via le champ UI, Enregistrer, découverte visible à l’accueil ; espaces en début/fin conservés |
+| Persistance Room | am force-stop sur MemoPousse seul, PID absent, relance avec PID différent, découverte toujours visible |
+| Recherche | Mémoire : saisie du marqueur en minuscules, découverte correspondante retrouvée |
+| Navigation | Accueil → Mémoire → détail → Retour → Paramètres |
+| Export JSON | CreateDocument/SAF, destination locale Download et nom de test unique ; fichier réellement écrit puis parsé |
+| Fidélité export | schema_version=1, une capture, original_text/text identiques à la saisie avec espaces, UUID valide, langue fr, revision=1, dates ISO identiques |
+| Conservation par le script ADB | Nouvelle exécution du script avec la découverte présente : OK (1 test Room), package et découverte toujours présents après instrumentation |
+| Annulation de suppression | Boîte de confirmation visible, Annuler : découverte conservée |
+| Confirmation de suppression | Boîte rouverte, Supprimer : retour à l’état vide |
+| Persistance de suppression | Nouvel arrêt réel du processus puis relance : état vide conservé |
+| Nettoyage | Seule la découverte synthétique supprimée via l’UI ; seul son export unique supprimé et absence du fichier vérifiée |
+
+Aucune désinstallation, commande pm clear, modification des réglages globaux ou
+transmission cloud. Les erreurs transitoires de lecture de hiérarchie du sélecteur
+SAF ont été résolues en relisant ses contrôles ; l’export applicatif a réussi sans
+changement de code. Les scripts de pilotage temporaires et les payloads de test ne
+sont pas versionnés. Aucun dump UI ou export privé n’est ajouté au dépôt.
+
+Commande du script réexécutée avec une découverte présente :
 
 ```bash
 adb devices -l
 ./scripts/test-adb.sh 0N14A15I24100733
 ```
 
-Le script vérifie compilation, installation, démarrage et Room ; il ne réalise pas
-les parcours UI. Les compléter avec une découverte synthétique unique puis supprimer
-uniquement cette découverte et son export de test. Ne jamais vider les données.
+Ce script vérifie compilation, installation, démarrage et Room ; les parcours UI
+ci-dessus ont été pilotés séparément. Ils ne sont pas ajoutés aux tests de la CI.
+Couverture limitée à ce téléphone Android 15 en français et au build debug : ni
+changement global de langue/réseau, ni panne disque réelle injectée, ni certification
+multi-appareils. Le test Room couvre aussi une source Unicode avec saut de ligne ;
+le parcours UI utilise un texte ASCII synthétique et des espaces.
 
 ## Accès et publication
 

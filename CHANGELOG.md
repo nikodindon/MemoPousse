@@ -6,7 +6,9 @@
 - Installation et test Room réussis sur Android 15 ; SHA-256 compilé/installé identique.
 - Script ADB corrigé : instrumentation directe sans désinstallation ni effacement des notes.
 - 13 tests backend, Ruff et pip check réussis avec les commandes standard.
-- Accès GitHub/Gradle/Docker rétablis via approbation automatique ; parcours UI en attente de déverrouillage.
+- Accès GitHub/Gradle/Docker rétablis via approbation automatique.
+- Parcours UI validés sur Android 15 après déverrouillage : capture, persistance après arrêt réel, recherche, navigation, export SAF fidèle et suppression annulée/confirmée.
+- Script ADB revérifié avec une découverte existante conservée ; données et export synthétiques nettoyés.
 - Push de e393ba6 et 147d2b5 réussi ; CI Android corrigée pour ne plus demander le paquet SDK `tools` introuvable.
 - CI verte observée sur 5c91282 (run 43709700219) : Android, backend et conteneur ; APK CI publié en artefact.
 - Voir PROGRESS et ANDROID_VALIDATION pour les preuves et les limites de validation UI.

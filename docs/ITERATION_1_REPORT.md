@@ -19,8 +19,12 @@ Le script ADB utilise désormais l’instrumentation directe pour conserver les 
 existantes : aucune désinstallation, aucun pm clear ni réglage global du téléphone.
 Les données du test Room sont isolées dans une base à UUID et supprimées par le test.
 
-Les parcours UI attendent le déverrouillage du téléphone par le propriétaire.
-L’autonomie des approbations système ne permet pas de contourner ce verrouillage.
+Après déverrouillage par le propriétaire, les parcours UI sont validés : capture,
+persistance après arrêt réel du processus, recherche, navigation, export JSON fidèle
+via SAF et suppression avec annulation/confirmation. Les données synthétiques et
+leur export sont nettoyés. Le script ADB réexécuté conserve une découverte existante.
+Le cycle développement/tests/commit/push fonctionne avec approbations automatiques ;
+le déverrouillage physique reste la responsabilité du propriétaire.
 Les anciens blocages absolus GitHub/Gradle/ADB sont remplacés par les escalades
 prévues dans la session, évaluées automatiquement au cas par cas.
 
