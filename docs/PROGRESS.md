@@ -4,7 +4,8 @@ Base main/0bd12ae, Sprint 02 fusionné par PR #20 et
 [CI de main réussie](https://github.com/nikodindon/MemoPousse/actions/runs/43759115358).
 Branche de livraison : test/qwen-tailscale-qualification ; commits 8399c9a
 (réseau/délai) et 78cb237 (prompt/tests), complétés par ce rapport documentaire.
-Les checks de la PR associée et de son commit de fusion sont suivis avant clôture ;
+Livraison : [PR #21](https://github.com/nikodindon/MemoPousse/pull/21).
+Les checks du dernier head et de son commit de fusion sont suivis avant clôture ;
 les preuves ci-dessous distinguent exécution locale et CI.
 
 Qualification sur le seul Qwen explicitement autorisé par le propriétaire, 18 appels

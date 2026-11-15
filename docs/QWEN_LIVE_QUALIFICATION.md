@@ -4,6 +4,9 @@
 
 Tests du **15 novembre 2026, 21:55–22:14 UTC**, données synthétiques uniquement.
 Base `main/0bd12ae`, branche `test/qwen-tailscale-qualification`.
+Livraison : [PR #21](https://github.com/nikodindon/MemoPousse/pull/21), commits
+`8399c9a` (réseau/délai), `78cb237` (prompt/tests), `be9ea08` (rapport), sans force-push.
+Les statuts de fusion et CI du dernier head sont consultables sur cette PR.
 **Compatibilité fonctionnelle démontrée ; utilisation recommandée en pilote avec
 revue humaine. Pas de garantie de fiabilité générale ou de vérification factuelle.**
 
