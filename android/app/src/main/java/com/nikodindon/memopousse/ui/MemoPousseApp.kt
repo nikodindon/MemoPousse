@@ -23,6 +23,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nikodindon.memopousse.R
+import com.nikodindon.memopousse.knowledge.AiSettingsScreen
+import com.nikodindon.memopousse.knowledge.CaptureAnalysisScreen
 import com.nikodindon.memopousse.data.CaptureExport
 import com.nikodindon.memopousse.data.RawCapture
 import com.nikodindon.memopousse.domain.CaptureRules
@@ -45,6 +47,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
     val savedId by model.savedId.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("home") }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAnalysis by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
     val selected = notes.find { it.id == selectedId }
@@ -90,9 +93,14 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             model.clearError()
         }
     }
-    BackHandler(enabled = selectedId != null || screen != "home") {
-        if (!saving) { selectedId = null; screen = "home" }
+    fun goBack() {
+        if (!saving) {
+            if (showAnalysis) showAnalysis = false
+            else if (screen == "ai_settings") screen = "settings"
+            else { selectedId = null; screen = "home" }
+        }
     }
+    BackHandler(enabled = selectedId != null || screen != "home", onBack = ::goBack)
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val colors = if (isSystemInDarkTheme()) darkColorScheme(
         primary = Color(0xFFA5D6A7), background = Color(0xFF121A15), surface = Color(0xFF18221B),
@@ -105,8 +113,8 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             topBar = {
                 TopAppBar(title = { Text(stringResource(if (screen == "capture") R.string.capture else R.string.app_name)) },
                     navigationIcon = {
-                        if (selectedId != null || screen == "capture") {
-                            TextButton(enabled = !saving, onClick = { selectedId = null; screen = "home" }) {
+                        if (selectedId != null || screen in listOf("capture", "ai_settings")) {
+                            TextButton(enabled = !saving, onClick = ::goBack) {
                                 Text(stringResource(R.string.back))
                             }
                         }
@@ -114,7 +122,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             },
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
-                if (screen != "capture" && selectedId == null && !keyboardVisible) {
+                if (screen in listOf("home", "memory", "settings") && selectedId == null && !keyboardVisible) {
                     NavigationBar {
                         listOf("home" to R.string.home, "memory" to R.string.memory, "settings" to R.string.settings)
                             .forEach { (route, label) ->
@@ -129,12 +137,19 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
         ) { padding ->
             val contentModifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             when {
+                selected != null && showAnalysis -> CaptureAnalysisScreen(app, selected, { showAnalysis = false }, contentModifier)
+                screen == "ai_settings" -> AiSettingsScreen(app, contentModifier)
                 selected != null -> {
                     LazyColumn(modifier = contentModifier, contentPadding = PaddingValues(24.dp),
                         verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         item { Text(stringResource(R.string.original), style = MaterialTheme.typography.headlineSmall) }
                         item { Text(dateLabel(selected), style = MaterialTheme.typography.labelLarge) }
                         item { Text(selected.originalText, style = MaterialTheme.typography.bodyLarge) }
+                        val canAnalyse = selected.syncState == "SYNCED" && selected.serverUrl == server?.url && server?.enabled == true
+                        item { OutlinedButton(enabled = canAnalyse, onClick = { showAnalysis = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.ai_results_title))
+                        } }
+                        if (!canAnalyse) item { Text(stringResource(R.string.ai_requires_sync)) }
                         item { OutlinedButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete)) } }
                     }
                 }
@@ -166,6 +181,10 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                         item { Text(stringResource(R.string.privacy_help)) }
                         item { OutlinedButton(enabled = !loading && !loadFailed, onClick = { export.launch("memopousse-export.json") }) { Text(stringResource(R.string.export)) } }
                         item { ServerSettings(app) }
+                        item { OutlinedButton(enabled = server?.enabled == true, onClick = { screen = "ai_settings" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.ai_settings_title))
+                        } }
+                        if (server?.enabled != true) item { Text(stringResource(R.string.ai_requires_server)) }
                         item { Text(stringResource(R.string.roadmap_title), style = MaterialTheme.typography.titleLarge) }
                         item { Text(stringResource(R.string.roadmap_help)) }
                     }
@@ -201,7 +220,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                             item { Text(stringResource(R.string.no_results)) }
                         }
                         items(visible, key = { it.id }) { note ->
-                            Card(onClick = { selectedId = note.id }, modifier = Modifier.fillMaxWidth()) {
+                            Card(onClick = { selectedId = note.id; showAnalysis = false }, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Text(note.originalText, maxLines = 4, overflow = TextOverflow.Ellipsis,
                                         style = MaterialTheme.typography.bodyLarge)

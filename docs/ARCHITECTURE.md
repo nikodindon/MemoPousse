@@ -32,7 +32,7 @@ chiffre le Bearer avec AES-GCM et l’origine comme AAD. HttpURLConnection utili
 TLS système, refuse les redirections et borne les réponses. Exception HTTP debug
 uniquement pour 127.0.0.1 ; la release refuse HTTP.
 
-SQLite backend v2 ajoute les tombstones durables. Les transactions BEGIN IMMEDIATE
+SQLite backend v2 (conservé en v3) ajoute les tombstones durables. Les transactions BEGIN IMMEDIATE
 arbitrent créations, corrections et suppressions par révision ; une création tardive
 ne peut réutiliser un UUID supprimé. Aucun compte multi-utilisateur ajouté.
 [Protocole et états](SYNCHRONIZATION.md) · [ADR 0002](DECISIONS/0002-sync-outbox-tombstones.md).
@@ -64,3 +64,18 @@ Sources de compatibilité consultées :
 [Room](https://developer.android.com/jetpack/androidx/releases/room),
 [versions stables AndroidX](https://developer.android.com/jetpack/androidx/versions/stable-channel).
 Ne pas mettre à niveau tous les composants avant d'obtenir une première compilation.
+
+## Extraction structurée — Sprint 02
+
+FastAPI → file SQLite v3 → worker Python séparé → adaptateur Chat Completions →
+validation Pydantic stricte → résultats/provenance/corrections → API authentifiée.
+Aucun verrou SQL pendant l’appel fournisseur, réservation avec lease/token et
+vérification de révision/tombstone/consentement avant publication atomique.
+Les budgets persistants bornent les reprises ; aucune dépendance de la capture à l’IA.
+
+Room reste v2. Android utilise le transport sécurisé commun, un ViewModel injectable
+et des résultats en mémoire effacés à la sortie/arrière-plan. Les réponses sont liées
+à la source locale par UUID/révision/empreinte/citations. Aucun import automatique
+d’édition backend, aucune synchronisation bidirectionnelle générale. Les anciennes
+captures ne sont pas analysées implicitement. Contrôle humain avec révision optimiste.
+[Pipeline et machine à états](AI_PIPELINE.md) · [ADR 0003](DECISIONS/0003-ai-jobs-and-human-knowledge.md).

@@ -6,6 +6,7 @@ instrumentation test is provisioned privately and run once per explicit phase.
 """
 
 import json
+import os
 import re
 import secrets
 import socket
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.nikodindon.memopousse.debug"
 
 
-def main(serial: str) -> None:
+def main(serial: str, ai: bool = False, hold: bool = False) -> None:
     def command(
         args: list[str], data: bytes | None = None, allow_failure: bool = False
     ) -> subprocess.CompletedProcess[bytes]:
@@ -51,6 +52,7 @@ def main(serial: str) -> None:
             str(ROOT / "android/gradlew"),
             "-p",
             str(ROOT / "android"),
+            "--max-workers=1",
             ":app:testDebugUnitTest",
             ":app:lintDebug",
             ":app:assembleDebug",
@@ -84,6 +86,7 @@ def main(serial: str) -> None:
         provisioned = False
         reversed_port = False
         completed = False
+        ai_processes = []
 
         def start() -> None:
             nonlocal process
@@ -168,7 +171,81 @@ def main(serial: str) -> None:
             print("PASS: device sync " + name, flush=True)
 
         try:
+            if ai:
+                with socket.socket() as probe:
+                    probe.bind(("127.0.0.1", 0))
+                    provider_port = probe.getsockname()[1]
+                ai_config = {
+                    "enabled": True,
+                    "kind": "self_hosted",
+                    "url": f"http://127.0.0.1:{provider_port}/v1",
+                    "model": "synthetic-fixture",
+                    "timeout": 10.0,
+                    "temperature": 0.0,
+                    "max_tokens": 2048,
+                    "max_attempts": 2,
+                    "daily_attempt_limit": 100,
+                    "queue_limit": 100,
+                    "json_mode": False,
+                }
+                (root / "ai-settings.json").write_text(json.dumps(ai_config))
+                provider = subprocess.Popen(
+                    [
+                        sys.executable,
+                        str(ROOT / "backend/tests/fake_llm.py"),
+                        "--port",
+                        str(provider_port),
+                        "--count-file",
+                        str(root / "provider-calls"),
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                ai_processes.append(provider)
+                for _ in range(100):
+                    if provider.poll() is not None:
+                        raise RuntimeError("Synthetic provider exited before readiness")
+                    try:
+                        with socket.create_connection(
+                            ("127.0.0.1", provider_port), timeout=0.2
+                        ):
+                            break
+                    except OSError:
+                        time.sleep(0.1)
+                else:
+                    raise RuntimeError("Synthetic provider did not start")
+                fixture["ai"] = True
             start()
+            if ai:
+                worker_env = {
+                    **os.environ,
+                    "MEMOPOUSSE_API_TOKEN_FILE": str(root / "token"),
+                    "MEMOPOUSSE_API_TOKEN": "",
+                    "MEMOPOUSSE_DATABASE_PATH": str(root / "backend.sqlite3"),
+                    "MEMOPOUSSE_AI_ENABLED": "true",
+                    "MEMOPOUSSE_AI_KIND": "self_hosted",
+                    "MEMOPOUSSE_AI_URL": ai_config["url"],
+                    "MEMOPOUSSE_AI_MODEL": ai_config["model"],
+                    "MEMOPOUSSE_AI_TIMEOUT": "10",
+                    "MEMOPOUSSE_AI_TEMPERATURE": "0",
+                    "MEMOPOUSSE_AI_MAX_TOKENS": "2048",
+                    "MEMOPOUSSE_AI_MAX_ATTEMPTS": "2",
+                    "MEMOPOUSSE_AI_DAILY_ATTEMPTS": "100",
+                    "MEMOPOUSSE_AI_QUEUE_LIMIT": "100",
+                    "MEMOPOUSSE_AI_JSON_MODE": "false",
+                    "MEMOPOUSSE_AI_PRIVATE_GATEWAY": "false",
+                    "MEMOPOUSSE_AI_KEY": "",
+                    "MEMOPOUSSE_AI_KEY_FILE": "",
+                }
+                ai_processes.append(
+                    subprocess.Popen(
+                        [sys.executable, "-m", "app.ai_worker"],
+                        cwd=ROOT / "backend",
+                        env=worker_env,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                )
             existing = adb("reverse", "--list").stdout.decode()
             assert not any(
                 line.split()[1:2] == [f"tcp:{port}"] for line in existing.splitlines()
@@ -212,51 +289,75 @@ def main(serial: str) -> None:
             )
             provisioned = True
             phase("online")
-            stop()
-            phase("offline")
-            adb("shell", "am", "force-stop", PACKAGE)
-            assert adb("shell", "pidof", PACKAGE, allow_failure=True).returncode != 0
-            adb(
-                "shell",
-                "am",
-                "start",
-                "-W",
-                "-n",
-                PACKAGE + "/com.nikodindon.memopousse.MainActivity",
-            )
-            assert adb("shell", "pidof", PACKAGE).stdout.strip()
-            phase("restart")
-            start()
-            # Foreground recovery is automatic: no manual-sync command is sent here.
-            adb(
-                "shell",
-                "am",
-                "start",
-                "-W",
-                "-n",
-                PACKAGE + "/com.nikodindon.memopousse.MainActivity",
-            )
-            state = json.loads(
+            if ai:
+                phase("ai")
+                stop()
+                phase("ai_offline")
+                start()
+                phase("ai_resume")
+                assert (root / "provider-calls").read_text() == "1"
+                if hold:
+                    print(
+                        "READY: isolated synthetic AI scenario at "
+                        + str(root)
+                        + "; press Enter after visual checks to clean up.",
+                        flush=True,
+                    )
+                    input()
+            else:
+                stop()
+                phase("offline")
+                adb("shell", "am", "force-stop", PACKAGE)
+                assert (
+                    adb("shell", "pidof", PACKAGE, allow_failure=True).returncode != 0
+                )
                 adb(
-                    "exec-out", "run-as", PACKAGE, "cat", "files/sync-test-state.json"
-                ).stdout
-            )
-            deadline = time.monotonic() + 180
-            while True:
-                with sqlite3.connect(root / "backend.sqlite3") as db:
-                    exists = db.execute(
-                        "SELECT 1 FROM captures WHERE id=?", (state["offline"],)
-                    ).fetchone()
-                if exists:
-                    break
-                if time.monotonic() > deadline:
-                    raise RuntimeError("Automatic WorkManager recovery timed out")
-                time.sleep(2)
-            phase("resume")
+                    "shell",
+                    "am",
+                    "start",
+                    "-W",
+                    "-n",
+                    PACKAGE + "/com.nikodindon.memopousse.MainActivity",
+                )
+                assert adb("shell", "pidof", PACKAGE).stdout.strip()
+                phase("restart")
+                start()
+                # Foreground recovery is automatic: no manual-sync command is sent here.
+                adb(
+                    "shell",
+                    "am",
+                    "start",
+                    "-W",
+                    "-n",
+                    PACKAGE + "/com.nikodindon.memopousse.MainActivity",
+                )
+                state = json.loads(
+                    adb(
+                        "exec-out",
+                        "run-as",
+                        PACKAGE,
+                        "cat",
+                        "files/sync-test-state.json",
+                    ).stdout
+                )
+                deadline = time.monotonic() + 180
+                while True:
+                    with sqlite3.connect(root / "backend.sqlite3") as db:
+                        exists = db.execute(
+                            "SELECT 1 FROM captures WHERE id=?", (state["offline"],)
+                        ).fetchone()
+                    if exists:
+                        break
+                    if time.monotonic() > deadline:
+                        raise RuntimeError("Automatic WorkManager recovery timed out")
+                    time.sleep(2)
+                phase("resume")
             phase("cleanup")
             completed = True
             print(
-                "PASS: real backend, process restart, automatic recovery, idempotence and tombstones",
+                "PASS: isolated AI extraction/consultation/offline recovery"
+                if ai
+                else "PASS: real backend, process restart, automatic recovery, idempotence and tombstones",
                 flush=True,
             )
         finally:
@@ -279,25 +380,43 @@ def main(serial: str) -> None:
             if reversed_port:
                 adb("reverse", "--remove", f"tcp:{port}", allow_failure=True)
             stop()
+            for child in reversed(ai_processes):
+                child.terminate()
+                try:
+                    child.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.wait()
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "--server":
         sys.path.insert(0, str(ROOT / "backend"))
         import uvicorn
+        from app.ai.config import AISettings
         from app.config import Settings
         from app.main import create_app
 
         root = Path(sys.argv[2])
+        ai_file = root / "ai-settings.json"
+        ai_settings = (
+            AISettings(**json.loads(ai_file.read_text()))
+            if ai_file.exists()
+            else AISettings()
+        )
         uvicorn.run(
             create_app(
-                Settings((root / "token").read_text(), root / "backend.sqlite3")
+                Settings(
+                    (root / "token").read_text(), root / "backend.sqlite3", ai_settings
+                )
             ),
             host="127.0.0.1",
             port=int(sys.argv[3]),
             access_log=False,
             log_level="critical",
         )
+    elif len(sys.argv) >= 3 and sys.argv[1] == "--ai":
+        main(sys.argv[-1], ai=True, hold="--hold" in sys.argv[2:-1])
     elif len(sys.argv) == 2:
         main(sys.argv[1])
     else:

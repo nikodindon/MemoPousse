@@ -1,11 +1,15 @@
-"""One SQLite database per single-user deployment. No LLM-generated data in v1."""
+"""Versioned SQLite per single-user deployment; migrations preserve capture sources."""
 
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
+from app.ai.schema import migrate
+
 
 class Store:
+    schema_version = 3
+
     def __init__(self, path: Path):
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -13,7 +17,7 @@ class Store:
             connection.execute("PRAGMA journal_mode=WAL")
             connection.execute("BEGIN IMMEDIATE")
             version = connection.execute("PRAGMA user_version").fetchone()[0]
-            if version > 2:
+            if version > self.schema_version:
                 raise ValueError("Unsupported database version")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS captures (
@@ -37,11 +41,13 @@ class Store:
                     deleted_at TEXT NOT NULL
                 )
             """)
-            connection.execute("PRAGMA user_version=2")
+            migrate(connection)
+            connection.execute("PRAGMA user_version=3")
 
     @contextmanager
     def connect(self):
         connection = sqlite3.connect(self.path, timeout=5)
+        connection.execute("PRAGMA foreign_keys=ON")
         connection.row_factory = sqlite3.Row
         try:
             with connection:

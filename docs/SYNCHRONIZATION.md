@@ -186,3 +186,12 @@ configuration serveur personnelle. Le test réseau est conditionnel dans la suit
 instrumentée générale, et doit passer strictement dans ce banc dédié.
 
 [Résultats observés et limites](ANDROID_VALIDATION.md).
+
+## Compatibilité IA du Sprint 02
+
+Sync reste en protocole 1. Le backend SQLite v3 annonce aussi ai_protocol=1 dans
+/ready ; Android peut alors joindre captured_at (date d’origine avec fuseau) à
+la création. Sans cette capacité, le payload précédent est conservé. Aucun UUID,
+texte ou contrat tombstone ne change. Cette date permet d’exclure de l’IA automatique
+les captures antérieures au consentement ; elle ne permet pas d’importer des éditions
+distantes. La consultation des résultats IA est explicite et distincte de l’outbox.

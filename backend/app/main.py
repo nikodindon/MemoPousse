@@ -8,6 +8,8 @@ from uuid import UUID
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.ai.routes import problem_response, router
+from app.ai.storage import AIStore, Problem
 from app.config import Settings
 from app.models import (
     SQLITE_MAX_REVISION,
@@ -27,9 +29,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(application: FastAPI):
         application.state.settings = settings or Settings.from_environment()
         application.state.store = Store(application.state.settings.database_path)
+        application.state.ai = AIStore(application.state.store, application.state.settings.ai)
         yield
 
-    application = FastAPI(title="MemoPousse", version="0.2.0", lifespan=lifespan)
+    application = FastAPI(title="MemoPousse", version="0.3.0", lifespan=lifespan)
 
     def authenticate(
         request: Request,
@@ -46,6 +49,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     database = Annotated[Store, Depends(store)]
     protected = [Depends(authenticate)]
+    application.add_exception_handler(Problem, problem_response)
+    application.include_router(router(authenticate))
 
     @application.middleware("http")
     async def privacy_headers(request: Request, call_next):
@@ -64,14 +69,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             with db.connect() as connection:
                 connection.execute("SELECT id FROM captures LIMIT 1").fetchone()
                 connection.execute("SELECT id FROM sync_tombstones LIMIT 1").fetchone()
-                if connection.execute("PRAGMA user_version").fetchone()[0] != 2:
+                connection.execute("SELECT id FROM ai_jobs LIMIT 1").fetchone()
+                connection.execute("SELECT day FROM ai_daily_usage LIMIT 1").fetchone()
+                if connection.execute("PRAGMA user_version").fetchone()[0] != Store.schema_version:
                     raise HTTPException(503, "Database unavailable")
         except sqlite3.Error:
             raise HTTPException(503, "Database unavailable") from None
-        return {"status": "ready", "sync_protocol": 1}
+        return {"status": "ready", "sync_protocol": 1, "ai_protocol": 1}
 
     @application.post("/api/v1/ingestions", response_model=Capture, dependencies=protected)
-    def create_capture(payload: CaptureCreate, response: Response, db: database):
+    def create_capture(payload: CaptureCreate, response: Response, request: Request, db: database):
         now = datetime.now(UTC).isoformat()
         with db.connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -96,6 +103,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             ).fetchone()
             if row["original_text"] != payload.original_text or row["language"] != payload.language:
                 raise HTTPException(409, "Capture ID already used for different content")
+            if created:
+                request.app.state.ai.on_capture_created(connection, row, payload.captured_at)
         response.status_code = 201 if created else 200
         return dict(row)
 
@@ -150,6 +159,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise HTTPException(
                     409 if exists else 404, "Revision conflict or capture not found"
                 )
+            AIStore.invalidate(connection, str(capture_id))
             return dict(
                 connection.execute(
                     "SELECT * FROM captures WHERE id=?", (str(capture_id),)

@@ -281,3 +281,80 @@ Les captures d’écran/dumps temporaires et le jeton de test ne sont pas versio
 
 Publication de cette clôture UX : [PR #18](https://github.com/nikodindon/MemoPousse/pull/18),
 commit applicatif 19243b3 ; voir ses checks Android/backend/container et son état de fusion.
+
+## Sprint 02 — extraction et consultation IA, 15 novembre 2026
+
+Base c6efd2c ; branche feat/ai-knowledge-extraction, version Android 0.3.0/code 3.
+Room reste v2, aucune migration ni copie de connaissances IA dans Room.
+
+### Builds et tests observés
+
+- Gradle : testDebugUnitTest, lintDebug, assembleDebug, assembleDebugAndroidTest,
+  lintRelease et assembleRelease réussis (dernier build 57 s, --max-workers=1).
+  46 JVM sans échec : 12 KnowledgeApi, 8 KnowledgeViewModel, 14 HttpSyncApi et
+  12 règles/capture/export/politique existants. Aucune baseline Lint ajoutée ;
+  les avis de versions de dépendances ne sont pas des erreurs bloquantes.
+- Certains lancements combinés antérieurs ont été interrompus par SIGTERM/143 ;
+  ils ne sont pas comptés comme réussites. Relance avec terminal persistant et un
+  seul worker réussie, sans désactivation de contrôle ni changement de dépendance.
+- Instrumentation directe sur Android 15, série 0N14A15I24100733 : 20 réussites
+  (19 Room/synchronisation/Keystore + 1 accessibilité serveur). Le runner affiche
+  OK (22 tests), dont 2 hypothèses opt-in ignorées : PhoneSyncTest et ThemePreview.
+- APK debug installé avec conservation des données, SHA-256 local **et installé** :
+  `aa13a382fb7d21caeb4a90dd3c80ba4457b3260e830ac94649ed486f7a453798`.
+  Aucun uninstall, pm clear, reset ou réglage global du téléphone.
+
+### Parcours réseau réel, modèle synthétique
+
+`scripts/test-sync-adb.py --ai SERIAL` a réussi : phases online, ai, ai_offline,
+ai_resume, cleanup. API FastAPI + worker séparé + faux fournisseur HTTP dans des
+processus de test loopback, SQLite/temporaire, Bearer synthétique et ADB reverse.
+Aucun endpoint, conteneur ou clé personnel découvert/utilisé.
+
+La capture legacy reste locale et non analysée ; une source synthétique synchronisée
+produit trois catégories via le véritable adaptateur HTTP. Répéter l’analyse ne
+relance pas le modèle (compteur du faux fournisseur : un appel pour cette source).
+Une correction humaine persiste. Après arrêt/redémarrage de l’API, Android affiche
+l’indisponibilité sans perdre la source, puis recharge les résultats à la reprise.
+Le nettoyage révoque l’accord IA, supprime uniquement les UUID synthétiques suivis,
+attend les tombstones et vérifie la liste initiale ; retire jeton, configuration,
+fixtures, tunnel et processus de test. Une seconde capture créée visuellement est
+également enregistrée par ai_register_visual avant ce nettoyage.
+
+### Inspection visuelle réellement effectuée
+
+Téléphone d’abord verrouillé : aucun contournement, demande de déverrouillage.
+Inspection ensuite sur téléphone déverrouillé, thème sombre système existant :
+
+- Le récit français original avec accents est lisible, avec accès à l’analyse.
+- Connaissance, sujet Meiji et réflexion personnelle sont affichés séparément.
+- Avertissement IA/non vérifié, modèle, fournisseur, état terminé, citations et
+  provenance restent accessibles par défilement ; actions de 48 dp minimum.
+- Nouvelle capture synthétique saisie au clavier, sauvegardée, synchronisée puis
+  analysée depuis l’interface. Le clavier ADB ne sait pas injecter certains accents
+  sur cet appareil : saisie synthétique ASCII, sans modification du clavier global.
+  Les accents de la capture précédente et du résultat serveur s’affichent correctement.
+- Dialogue de correction : texte saisi, clavier refermé, Enregistrer accessible,
+  résultat « Corrigé par vous · Non vérifié ». Retour à la découverte originale :
+  récit intact, aucune substitution par le résumé corrigé.
+- Paramètres IA : destination/modèle, avertissement de coût/tokens, autorisation
+  distincte de la synchronisation, automatisation décochée et exclusion explicite
+  des anciennes notes ; contrôles et pied de page accessibles par défilement.
+- Un correctif de cycle de vie suspend le chargement/polling en arrière-plan et
+  efface les résultats en mémoire ; reprise limitée au premier plan et rechargement.
+
+Les captures écran de preuve sont temporaires et synthétiques, pas committées.
+Pas de nouvelle revendication d’inspection exhaustive TalkBack, thème clair IA ou
+matrice appareils ; le formulaire serveur 01B conserve sa validation antérieure.
+Les messages hors ligne IA sont vérifiés par instrumentation, pas par une nouvelle
+inspection visuelle de chaque erreur. TLS/auth/redirections/réponses invalides et
+fences de provenance sont couverts par tests déterministes.
+
+### Limites
+
+130 tests backend et 6 tests live optionnels ignorés ; faux fournisseur déterministe
+≠ qualité d’un vrai modèle. Aucun endpoint réel explicitement autorisé n’a été fourni.
+Pas de test live LLM, pas de déploiement personnel/Tailscale, pas de reboot physique
+supplémentaire ni simulation de disque plein durant ce sprint. La source locale
+reste utilisable hors ligne ; les résultats IA nécessitent le backend, sans cache.
+[Publication et CI observée](PROGRESS.md) · [protocole et sécurité](AI_PIPELINE.md).

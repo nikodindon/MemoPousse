@@ -1,5 +1,15 @@
 # Changements
 
+## 0.3.0 — Sprint 02, 15 novembre 2026
+
+- Extraction facultative en trois catégories, provenance et JSON strict, prompt versionné.
+- Worker séparé, file SQLite v3 non destructive, leases, budgets/retries persistants.
+- Adaptateur OpenAI-compatible, consentement distinct cloud/historique, destinations protégées.
+- Consultation Android, corrections/rejets/suppression et vérification personnelle explicites.
+- Source conservée ; révisions/tombstones empêchent la publication tardive.
+- Tests déterministes HTTP, Docker et smartphone ; vrai modèle non exécuté faute d’endpoint autorisé.
+- Aucun audio, quiz, FSRS ou accès web autonome.
+
 ## Clôture UX 01B — 15 novembre 2026
 
 - Paramètres serveur inspectés visuellement sur Android 15 réel : non configuré,

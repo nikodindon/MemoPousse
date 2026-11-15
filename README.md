@@ -7,17 +7,18 @@ autohébergeable. Capture, liste, recherche, détail, suppression confirmée et 
 JSON fonctionnent localement. La synchronisation facultative envoie les nouvelles
 découvertes et suppressions vers votre backend personnel, avec reprises persistantes.
 
-**Sprint 01B :** Room v2/outbox transactionnelle, WorkManager, Bearer protégé par
-Keystore, HTTPS et tombstones serveur. Android reste la source principale : **aucun
-téléchargement automatique ni fusion des modifications backend**. Les anciennes
-notes ne sont envoyées qu’après accord explicite. Aucun fournisseur IA ni micro.
+**Sprint 02 :** extraction IA facultative, connaissances/sujets/réflexions séparés,
+file SQLite durable et worker indépendant, fournisseur OpenAI-compatible configurable.
+Activation et consentement cloud explicites ; aucune ancienne note analysée en lot.
+Android consulte les résultats, leur provenance et permet leur correction/rejet.
+Les extractions sont **non vérifiées** ; le récit original reste intact.
+La synchronisation 01B et la capture locale continuent sans IA.
 
-Validation locale : 25 tests JVM, 19 Room/sécurité sur Android 15, 34 pytest et cinq
-phases E2E réelles (panne, arrêt du processus, reprise automatique, idempotence,
-suppression sans résurrection). Lint/build debug et release réussis. Le formulaire
-serveur est aussi validé visuellement sur ce téléphone : états de connexion,
-attente/reprise, thèmes clair/sombre, clavier et contrôles accessibles. Un test
-instrumenté UX complète les 19 tests Room/sécurité.
+Validation locale : 130 tests backend, 46 JVM, Lint et builds debug/release réussis,
+Room/sécurité et parcours IA sur Android 15 réel, test Docker isolé API/worker/faux LLM.
+Le parcours capture → synchronisation → analyse synthétique → correction → source
+est inspecté visuellement. Aucun vrai modèle ni service personnel n’a été utilisé :
+sa qualité reste à évaluer avec un endpoint explicitement autorisé.
 [Validation et limites](docs/ANDROID_VALIDATION.md) · [publication/CI](docs/PROGRESS.md).
 
 ## Backend
@@ -65,7 +66,7 @@ cd android
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-APK debug : `android/app/build/outputs/apk/debug/app-debug.apk` (version 0.2.0).
+APK debug : `android/app/build/outputs/apk/debug/app-debug.apk` (version 0.3.0).
 Le SHA-256 et les preuves de build sont dans le rapport Android.
 ID debug : `com.nikodindon.memopousse.debug`.
 Le français est la langue par défaut ; les ressources anglaises suivent la langue du système.
@@ -77,6 +78,8 @@ adb devices -l
 ./scripts/test-adb.sh SERIAL
 # Depuis le venv backend dev, test réseau complet avec backend isolé :
 python scripts/test-sync-adb.py SERIAL
+# Même scénario avec extraction synthétique, panne et reprise :
+python scripts/test-sync-adb.py --ai SERIAL
 ```
 
 Le script ADB utilise l’instrumentation directe sans désinstallation ni effacement
@@ -110,8 +113,15 @@ ruff format --check backend
 La CI conserve trois jobs : backend, Android et container. Android teste le JVM,
 Lint et les APK debug/release et compile les tests instrumentés ; les tests physiques
 sont lancés séparément par ADB. Voir [PROGRESS](docs/PROGRESS.md) pour les runs
-réellement observés. Dependabot reste configuré. Les sprints IA/audio/quiz/FSRS
-ne sont pas commencés.
+réellement observés. Dependabot reste configuré. Audio/quiz/FSRS ne sont pas commencés.
+
+## Analyse IA facultative
+
+Configurer le fournisseur côté serveur, puis autoriser le traitement séparément dans
+Paramètres → Analyse IA du serveur. Un proxy local routant vers le cloud exige aussi
+le consentement cloud. Le worker Docker est facultatif (`--profile ai`) ; l’API de
+captures reste autonome. Voir [pipeline, configuration LiteLLM/llama-server, limites
+et sauvegardes](docs/AI_PIPELINE.md). Aucun modèle lourd n’est installé par MemoPousse.
 
 [Architecture](docs/ARCHITECTURE.md) · [Décisions](docs/DECISIONS/0001-local-first.md) ·
 [Feuille de route](docs/ROADMAP.md) · [Continuité Codex](AGENTS.md).

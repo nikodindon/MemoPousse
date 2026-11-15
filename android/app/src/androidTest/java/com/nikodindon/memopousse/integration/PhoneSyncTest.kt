@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nikodindon.memopousse.MemoPousseApplication
 import com.nikodindon.memopousse.ui.ServerViewModel
+import com.nikodindon.memopousse.knowledge.*
 import com.nikodindon.memopousse.sync.*
 import java.net.HttpURLConnection
 import java.net.URL
@@ -92,6 +93,66 @@ class PhoneSyncTest {
                 assertEquals(404, get("/api/v1/ingestions/$legacy").first)
                 assertFalse(dao.config()!!.encryptedToken.contains(auth.token))
             }
+            "ai" -> {
+                val api = HttpKnowledgeApi(true)
+                val config = api.configuration(auth)
+                assertTrue(config.available)
+                assertFalse(config.enabled)
+                assertEquals("self_hosted", config.kind)
+                api.authorize(auth, config.fingerprint, true, false, false)
+                assertFalse(api.configuration(auth).automaticNew)
+                val text = "$marker-ai. Le Japon compte 47 préfectures. J’aimerais comprendre la restauration de Meiji. Je préfère étudier le matin."
+                val id = repo.save(text, "fr")
+                state.put("ai", id); store()
+                await { dao.find(id)?.syncState == "SYNCED" }
+                val source = dao.find(id)!!
+                assertEquals("UNANALYSED", api.analysis(auth, source).state)
+                assertEquals("QUEUED", api.request(auth, source, config.fingerprint, false).state)
+                await { api.analysis(auth, source).state == "SUCCEEDED" }
+                val result = api.analysis(auth, source)
+                assertEquals(setOf("knowledge", "explore_topic", "personal_reflection"), result.results.map { it.kind }.toSet())
+                assertTrue(result.results.all { it.verification == "unverified" })
+                val knowledge = result.results.single { it.kind == "knowledge" }
+                assertEquals("Le Japon compte 47 préfectures.", knowledge.content)
+                assertEquals(text, dao.find(id)!!.originalText)
+                // Idempotent repeat, and a real human correction without touching the source.
+                api.request(auth, source, config.fingerprint, false)
+                api.review(auth, knowledge, "correct", "Le Japon compte 47 préfectures — formulation revue par moi.")
+                val corrected = api.analysis(auth, source).results.single { it.id == knowledge.id }
+                assertEquals("corrected", corrected.status)
+                assertEquals("unverified", corrected.verification)
+                api.request(auth, source, config.fingerprint, false)
+                assertEquals(corrected.content, api.analysis(auth, source).results.single { it.id == knowledge.id }.content)
+                assertEquals(text, dao.find(id)!!.originalText)
+                assertEquals("LOCAL_ONLY", dao.find(state.getString("legacy"))!!.syncState)
+            }
+            "ai_offline" -> {
+                val source = dao.find(state.getString("ai"))!!
+                val model = KnowledgeViewModel(ServerKnowledgeRemote(app, source), true)
+                model.load()
+                await { !model.state.value.busy }
+                assertNull(model.state.value.analysis)
+                assertEquals(AiFailure.UNREACHABLE, model.state.value.error)
+                assertTrue(dao.find(source.id)!!.originalText.startsWith(marker))
+                model.clear()
+            }
+            "ai_resume" -> {
+                val source = dao.find(state.getString("ai"))!!
+                val model = KnowledgeViewModel(ServerKnowledgeRemote(app, source), true)
+                model.load()
+                await { !model.state.value.busy }
+                assertNull(model.state.value.error)
+                assertEquals("SUCCEEDED", model.state.value.analysis!!.state)
+                assertEquals(3, model.state.value.analysis!!.results.size)
+                assertTrue(model.state.value.analysis!!.results.any { it.status == "corrected" })
+                model.clear()
+                assertNull(model.state.value.analysis) // No persistent AI cache or original-text import.
+            }
+            "ai_register_visual" -> {
+                val notes = dao.observeAll().first().filter { it.originalText.startsWith("$marker-ui") }
+                assertEquals(1, notes.size)
+                state.put("ai_visual", notes.single().id)
+            }
             "offline" -> {
                 assertTrue(dao.config()?.url == origin && dao.config()?.enabled == true)
                 val id = repo.save("$marker-offline", "fr")
@@ -126,8 +187,13 @@ class PhoneSyncTest {
             "cleanup" -> {
                 // Never replace a server configured by the owner during the test.
                 assertTrue(dao.config()?.url.isNullOrEmpty() || dao.config()?.url == origin)
+                if (fixture.optBoolean("ai")) {
+                    val api = HttpKnowledgeApi(true)
+                    val config = api.configuration(auth)
+                    api.authorize(auth, config.fingerprint, false, false, false)
+                }
                 // Only captures from this harness's random marker are touched.
-                for (key in listOf("online", "offline", "legacy")) {
+                for (key in listOf("online", "offline", "legacy", "ai", "ai_visual")) {
                     if (!state.has(key)) continue
                     val id = state.getString(key)
                     val note = dao.find(id)

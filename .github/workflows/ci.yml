@@ -57,3 +57,5 @@ jobs:
           trap 'docker compose down' EXIT
           curl --fail http://127.0.0.1:8098/health
           curl --fail -H "Authorization: Bearer ${MEMOPOUSSE_API_TOKEN}" http://127.0.0.1:8098/ready
+      - name: Check isolated AI worker integration
+        run: python3 scripts/test-container-ai.py
