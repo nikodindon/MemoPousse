@@ -30,7 +30,9 @@ promesse de vérité ou de fiabilité générale sur de vraies notes.
 ne pas dépendre du PC personnel en CI. Docker API/worker/faux fournisseur isolé réussi.
 Android inchangé : non-régression assurée par la CI existante, pas de nouvelle
 validation smartphone revendiquée. Temporaire SQLite/processus du pipeline nettoyés,
-aucune donnée de production, clé personnelle ou note privée utilisée.
+aucune donnée de production, clé personnelle ou note privée utilisée. Le nettoyage
+porte sur nos fichiers/processus locaux ; aucun journal ou cache du serveur Qwen
+n’a été inspecté ou purgé, et aucune absence de rétention distante n’est garantie.
 
 Prochaine étape : passe homogène et corpus synthétique inédit avec un nouveau budget
 explicitement autorisé ; ne pas lancer Whisper, audio, quiz, FSRS ou déploiement personnel.
