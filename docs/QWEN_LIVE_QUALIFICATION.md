@@ -140,7 +140,9 @@ connaissance, nouvelle demande et second passage du worker : **un seul run/tenta
 mêmes UUID, correction conservée, source originale inchangée. Budget quotidien de
 cette base limité à un appel : aucun dépassement possible par ce second passage.
 Worker terminé, connexions fermées et SQLite temporaire supprimée automatiquement.
-Aucun processus ni données de test laissés sur le serveur Qwen.
+Aucun processus ou fichier de test n’a été déployé sur le serveur Qwen. Ses journaux
+et caches internes n’ont été ni inspectés ni purgés ; aucune absence de rétention
+côté fournisseur n’est garantie. Seules les données synthétiques autorisées y ont été envoyées.
 
 ## Reproduction volontaire, hors CI
 
