@@ -5,10 +5,12 @@
 Checkout : /home/niko/projects/memopousse/artifacts/MemoPousse-checkout.
 Dépôt privé : nikodindon/MemoPousse. Base validée : main/3583b9a.
 Branche actuelle : main. Branche du sprint feat/android-backend-sync publiée puis
-fusionnée sans force-push via [PR #16](https://github.com/nikodindon/MemoPousse/pull/16).
+fusionnée sans force-push via [PR #16](https://github.com/nikodindon/MemoPousse/pull/16),
+puis [PR #17](https://github.com/nikodindon/MemoPousse/pull/17) pour les bornes de révision.
 Commits : 1b0c755 (tombstones/migration backend), 103b528 (Android/outbox),
 5f247c2 (E2E physique isolé), 4c5d242 (export/confidentialité),
-3939e69 (erreurs des paramètres), 2b7b758 (courses configuration/relance).
+3939e69 (erreurs des paramètres), 2b7b758 (courses configuration/relance),
+3223df9 et 2b21198 (révisions SQLite 64 bits et compteur maximal).
 La documentation du sprint complète cette série. Ne pas recréer le repository,
 réécrire l’historique ou toucher au .git protégé de l’ancienne racine.
 
@@ -64,6 +66,11 @@ Les six checks du head final cdc8b82 sont verts :
 [CI PR 43730401844](https://github.com/nikodindon/MemoPousse/actions/runs/43730401844).
 Chaque run valide backend, container et Android (JVM/Lint/builds debug/release et
 compilation de l’APK instrumenté). Les tests physiques ont été réalisés séparément.
+Le suivi #17 est fusionné en **8151d0a** après six checks verts sur 2b21198 :
+[push 43733568963](https://github.com/nikodindon/MemoPousse/actions/runs/43733568963),
+[PR 43733573986](https://github.com/nikodindon/MemoPousse/actions/runs/43733573986).
+Il rejette les révisions hors domaine SQLite en 422 et un compteur épuisé en 409,
+sans modifier les données ni les schémas. Les 34 tests backend et 25 JVM passent.
 Ce suivi documentaire est publié après fusion ; consulter les checks du dernier
 main pour sa propre exécution CI. Aucun code applicatif changé après ces validations.
 

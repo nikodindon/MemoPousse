@@ -154,3 +154,11 @@ Six cas supplémentaires (PATCH/DELETE/tombstone, deux dépassements) renvoient
 désormais 422 ; les 34 tests backend passent. Le client valide les entiers signés
 64 bits sans accepter chaîne/flottant : 25 tests JVM. Les cinq phases physiques
 ont été rejouées avec ce correctif et réussissent ; aucun changement de migration.
+
+Le correctif de borne est fusionné via [PR #17](https://github.com/nikodindon/MemoPousse/pull/17)
+en 8151d0a, après six checks verts sur 2b21198 :
+[CI push](https://github.com/nikodindon/MemoPousse/actions/runs/43733568963),
+[CI PR](https://github.com/nikodindon/MemoPousse/actions/runs/43733573986).
+Un test supplémentaire vérifie qu’à la révision maximale, PATCH renvoie 409 sans
+mutation, tandis que lecture et tombstone restent possibles (34 tests backend).
+La release du parseur final a aussi été recompilée : BUILD SUCCESSFUL en 17 s.
