@@ -36,8 +36,8 @@ Rejouer la création initiale après correction retourne l'état courant sans l'
 UUID inconnu ; 409 : conflit. Les erreurs HTTP ont un champ detail ; les erreurs
 Pydantic détaillent les champs. Ne jamais journaliser ces payloads privés.
 
-Pas de garantie de pagination stable pendant des créations concurrentes. Pas de
-sync incrémentale, tombstones, multi-utilisateur ni upload dans ce contrat.
+Pas de garantie de pagination stable pendant des créations concurrentes. Pas de téléchargement incrémental ni de synchronisation multi-utilisateur.
+Le protocole 01B ci-dessous ajoute uniquement les tombstones.
 
 ## Validation du 15 novembre 2026
 
@@ -48,3 +48,40 @@ réseau Android ni intégration LLM/Whisper ajouté.
 Export Android via SAF vérifié sur téléphone : schema_version=1, source et texte
 strictement identiques à la saisie synthétique (espaces compris), UUID, langue,
 révision et dates vérifiés. Aucun changement du contrat backend ni appel distant.
+
+## Protocole de synchronisation 01B
+
+`GET /ready` authentifié vérifie les tables captures/tombstones et user_version=2.
+Réponse 200 : `{"status":"ready","sync_protocol":1}` ; base indisponible : 503.
+Un ancien backend sans sync_protocol n’est pas compatible avec l’activation Android.
+
+`POST /api/v1/ingestions` conserve les contrats 201/200/409 et ajoute 410 si l’UUID
+est tombstoné. Un retry conserve l’UUID, original_text et language. Une correction
+distante peut encore apparaître dans la réponse 200 existante : Android la classe
+CONFLICT (révision/texte divergents) et ne la télécharge ni ne l’écrase.
+
+`POST /api/v1/sync/tombstones`, Bearer obligatoire, corps strict :
+
+```json
+{"id":"2dbb0ab0-38aa-4fdf-9136-dfd03f61d3f2","revision":1,"protocol_version":1}
+```
+
+201 si l’UUID vient d’être réservé/supprimé ; 200 s’il est déjà tombstoné :
+
+```json
+{"id":"2dbb0ab0-38aa-4fdf-9136-dfd03f61d3f2","revision":1,"deleted":true,"protocol_version":1}
+```
+
+409 si la capture présente a une autre révision ; elle reste intacte. 422 pour
+UUID/révision/protocole/champs invalides ; 401 sans Bearer valide. La révision doit
+être un entier JSON strict >=1 (pas un booléen). L’UUID est réservé même en absence
+de capture. Une répétition sur un UUID déjà tombstoné confirme sa suppression,
+y compris si l’appelant connaissait une ancienne révision : aucune ligne vivante
+n’existe alors à écraser. Le tombstone ne conserve ni source ni jeton.
+
+DELETE existant garde 204/404/409 et inscrit aussi un tombstone après une suppression
+réussie. Il ne remplace pas le nouvel endpoint pour les suppressions avant création.
+Les listes et exports backend n’incluent pas les tombstones. Ils ne doivent pas être
+purgés lors d’une restauration. Aucune route IA ni protocole multi-appareils.
+
+[Garanties, courses et résolution](SYNCHRONIZATION.md).

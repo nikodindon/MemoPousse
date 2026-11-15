@@ -2,21 +2,19 @@
 
 | Sprint | But | État |
 |---|---|---|
-| 00 | Fondations, GitHub privé, builds, CI | Dépôt privé publié, corrections Lint écrites, build complet à valider |
-| 01 | Capture Room, historique, hors ligne, outbox et sync | Capture écrite ; sync à faire |
-| 02 | Extraction/classification structurée, adaptateurs LLM | À faire |
-| 03 | Audio local, transcription configurable et reprises | À faire |
+| 00 | Fondations, GitHub privé, builds, CI | Validé : dépôt publié, chaîne Gradle, backend et container verts |
+| 01A | Capture Room, historique, recherche, export hors ligne | Validé sur Android 15, commit 3583b9a |
+| 01B | Créations/suppressions vers serveur, outbox et résilience | Implémenté ; 24 JVM, 19 Room/sécurité, 27 backend et E2E réseau physique réussis ; CI du code 4c5d242 verte |
+| 02 | Extraction/classification structurée, adaptateurs LLM | Reporté, non commencé |
+| 03 | Audio local, transcription configurable et reprises | Reporté, non commencé |
 | 04 | Cartes/quiz, évaluation corrigible, historique | À faire |
 | 05 | Planification locale fiable, FSRS évalué | À faire |
-| 06 | Rappels WorkManager, silence/vacances/report | À faire |
+| 06 | Rappels pédagogiques, silence/vacances/report | À faire |
 | 07 | Exploration facultative, relations, ressources vérifiées | À faire |
-| 08 | Tests physiques, résilience, sécurité, préversion privée | À faire |
+| 08 | Matrice appareils, sécurité et préversion privée | À faire |
 
-Avant d'ouvrir un grand sprint, examiner l'itération 1 avec le propriétaire.
-Priorité de reprise : compilation complète des corrections Android dans le terminal
-normal, tests Room et parcours UI sur appareil, CI observée, puis seulement tranche
-de synchronisation HTTPS idempotente. Le dépôt privé est publié, les six tests
-JVM passent et le schéma Room généré est versionné.
-
-Import local et édition avec conservation de l'original précéderont toute suppression
-synchronisée. Le protocole devra traiter tombstones et conflits sans écrasement.
+01B reste un protocole unidirectionnel : pas d’import automatique, fusion ou reprise
+des corrections backend. [Synchronisation](SYNCHRONIZATION.md). Vérifier le rapport
+réel de validation avant de considérer le sprint terminé ; ne pas confondre CI et
+tests instrumentés sur le téléphone. Aucun déploiement personnel ni modification
+Tailscale. Les sprints IA restent soumis à une nouvelle autorisation.

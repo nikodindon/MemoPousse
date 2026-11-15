@@ -1,3 +1,4 @@
+import sqlite3
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from secrets import compare_digest
@@ -8,7 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import Settings
-from app.models import Capture, CaptureCreate, CapturePatch
+from app.models import Capture, CaptureCreate, CapturePatch, Tombstone, TombstoneCreate
 from app.storage import Store
 
 bearer = HTTPBearer(auto_error=False)
@@ -21,7 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         application.state.store = Store(application.state.settings.database_path)
         yield
 
-    application = FastAPI(title="MemoPousse", version="0.1.0", lifespan=lifespan)
+    application = FastAPI(title="MemoPousse", version="0.2.0", lifespan=lifespan)
 
     def authenticate(
         request: Request,
@@ -52,14 +53,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @application.get("/ready", dependencies=protected)
     def ready(db: database):
-        with db.connect() as connection:
-            connection.execute("SELECT 1").fetchone()
-        return {"status": "ready"}
+        try:
+            with db.connect() as connection:
+                connection.execute("SELECT id FROM captures LIMIT 1").fetchone()
+                connection.execute("SELECT id FROM sync_tombstones LIMIT 1").fetchone()
+                if connection.execute("PRAGMA user_version").fetchone()[0] != 2:
+                    raise HTTPException(503, "Database unavailable")
+        except sqlite3.Error:
+            raise HTTPException(503, "Database unavailable") from None
+        return {"status": "ready", "sync_protocol": 1}
 
     @application.post("/api/v1/ingestions", response_model=Capture, dependencies=protected)
     def create_capture(payload: CaptureCreate, response: Response, db: database):
         now = datetime.now(UTC).isoformat()
         with db.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if connection.execute(
+                "SELECT 1 FROM sync_tombstones WHERE id=?", (str(payload.id),)
+            ).fetchone():
+                raise HTTPException(410, "Capture permanently deleted")
             cursor = connection.execute(
                 "INSERT OR IGNORE INTO captures VALUES (?, ?, ?, ?, ?, ?, 1)",
                 (
@@ -112,6 +124,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     def edit_capture(capture_id: UUID, payload: CapturePatch, db: database):
         with db.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             result = connection.execute(
                 "UPDATE captures SET text=?, updated_at=?, revision=revision+1 "
                 "WHERE id=? AND revision=?",
@@ -133,6 +146,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @application.delete("/api/v1/ingestions/{capture_id}", status_code=204, dependencies=protected)
     def delete_capture(capture_id: UUID, db: database, revision: Annotated[int, Query(ge=1)]):
         with db.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             result = connection.execute(
                 "DELETE FROM captures WHERE id=? AND revision=?", (str(capture_id), revision)
             )
@@ -143,7 +157,35 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise HTTPException(
                     409 if exists else 404, "Revision conflict or capture not found"
                 )
+            connection.execute(
+                "INSERT INTO sync_tombstones VALUES (?, ?, ?)",
+                (str(capture_id), revision, datetime.now(UTC).isoformat()),
+            )
         return Response(status_code=204)
+
+    @application.post("/api/v1/sync/tombstones", response_model=Tombstone, dependencies=protected)
+    def tombstone(payload: TombstoneCreate, response: Response, db: database):
+        capture_id = str(payload.id)
+        with db.connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            old = connection.execute(
+                "SELECT * FROM sync_tombstones WHERE id=?", (capture_id,)
+            ).fetchone()
+            if old:
+                # Already deleted: safe regardless of a stale client's revision.
+                return {"id": capture_id, "revision": old["revision"]}
+            row = connection.execute(
+                "SELECT revision FROM captures WHERE id=?", (capture_id,)
+            ).fetchone()
+            if row and row["revision"] != payload.revision:
+                raise HTTPException(409, "Revision conflict")
+            connection.execute(
+                "INSERT INTO sync_tombstones VALUES (?, ?, ?)",
+                (capture_id, payload.revision, datetime.now(UTC).isoformat()),
+            )
+            connection.execute("DELETE FROM captures WHERE id=?", (capture_id,))
+        response.status_code = 201
+        return {"id": capture_id, "revision": payload.revision}
 
     @application.get("/api/v1/export", dependencies=protected)
     def export(db: database):

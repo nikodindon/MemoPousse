@@ -1,5 +1,16 @@
 # Changements
 
+## 0.2.0 — Sprint 01B, 15 novembre 2026
+
+- Synchronisation opt-in des créations/suppressions Android vers un backend personnel ; aucune importation distante.
+- Room v2 : capture/outbox atomiques, états visibles, destination persistante et anciennes notes locales sans accord explicite.
+- WorkManager unique, backoff/reprises, configuration HTTPS et jeton AES-GCM/Keystore ; HTTP limité au loopback debug.
+- SQLite backend v2 : tombstones durables, suppression idempotente, conflits de révision et refus des créations tardives.
+- Export à champs explicites sans configuration ni jeton ; aucune permission micro ou fonction IA ajoutée.
+- 24 tests JVM, 19 instrumentés Room/sécurité, 27 backend et cinq phases E2E réseau sur Android 15 réussis ; debug/release compilés et Lint sans erreur.
+- Guide Tailscale HTTPS fourni sans déploiement ; nouveaux champs Compose non vérifiés visuellement (téléphone verrouillé).
+
+
 ## Validation de l’autonomie — 15 novembre 2026
 
 - Build Gradle complet du correctif e393ba6 réussi : 6 tests JVM, Lint sans erreur et nouvel APK.

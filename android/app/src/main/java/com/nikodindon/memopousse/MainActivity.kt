@@ -12,6 +12,11 @@ import com.nikodindon.memopousse.ui.CaptureViewModel
 import com.nikodindon.memopousse.ui.MemoPousseApp
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        com.nikodindon.memopousse.sync.SyncScheduler.recover(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -20,7 +25,7 @@ class MainActivity : ComponentActivity() {
             val model: CaptureViewModel = viewModel(factory = viewModelFactory {
                 initializer { CaptureViewModel(repository, createSavedStateHandle()) }
             })
-            MemoPousseApp(model)
+            MemoPousseApp(model, application as MemoPousseApplication)
         }
     }
 }

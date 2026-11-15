@@ -11,6 +11,10 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as connection:
             connection.execute("PRAGMA journal_mode=WAL")
+            connection.execute("BEGIN IMMEDIATE")
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            if version > 2:
+                raise ValueError("Unsupported database version")
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS captures (
                     id TEXT PRIMARY KEY,
@@ -25,7 +29,15 @@ class Store:
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS captures_created ON captures(created_at DESC, id)"
             )
-            connection.execute("PRAGMA user_version=1")
+            # v0 is the original unversioned schema; v1 already has captures.
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS sync_tombstones (
+                    id TEXT PRIMARY KEY,
+                    revision INTEGER NOT NULL CHECK (revision >= 1),
+                    deleted_at TEXT NOT NULL
+                )
+            """)
+            connection.execute("PRAGMA user_version=2")
 
     @contextmanager
     def connect(self):

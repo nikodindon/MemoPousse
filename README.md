@@ -2,27 +2,22 @@
 
 **Chaque découverte mérite de rester.** / *Every discovery deserves to stay.*
 
-An open-source, self-hostable Android learning companion that turns everyday
-discoveries into lasting knowledge through AI-assisted capture, adaptive quizzes
-and spaced repetition.
+MemoPousse est un compagnon de curiosité Android, local-first, privé et
+autohébergeable. Capture, liste, recherche, détail, suppression confirmée et export
+JSON fonctionnent localement. La synchronisation facultative envoie les nouvelles
+découvertes et suppressions vers votre backend personnel, avec reprises persistantes.
 
-## Première itération : capture locale
+**Sprint 01B :** Room v2/outbox transactionnelle, WorkManager, Bearer protégé par
+Keystore, HTTPS et tombstones serveur. Android reste la source principale : **aucun
+téléchargement automatique ni fusion des modifications backend**. Les anciennes
+notes ne sont envoyées qu’après accord explicite. Aucun fournisseur IA ni micro.
 
-Le code comprend une application Kotlin/Compose avec Room et une API FastAPI/SQLite
-indépendante. L'application enregistre les découvertes sur le téléphone, sans compte,
-réseau ni IA. Les notes originales restent intactes. Recherche, détail, suppression
-confirmée et export JSON sont prévus dans l'interface.
-
-**État actuel :** le [dépôt GitHub](https://github.com/nikodindon/MemoPousse) existe
-et reste privé. La chaîne Gradle complète du correctif e393ba6 réussit : 6 tests
-JVM, Lint sans erreur et nouvel APK compilé. La CI est verte sur 5c91282
-([run observé](https://github.com/nikodindon/MemoPousse/actions/runs/43709700219)).
-Installation, lancement et test Room
-réussissent sur Android 15. Les 13 tests backend et Ruff passent aussi. Capture UI,
-persistance après arrêt du processus, recherche, navigation, export JSON fidèle et
-suppression avec annulation/confirmation sont validés sur le téléphone ; voir
-[la validation Android](docs/ANDROID_VALIDATION.md)
-et [l’état de reprise](docs/PROGRESS.md) pour publication, CI et limites exactes.
+Validation locale : 24 tests JVM, 19 Room/sécurité sur Android 15, 27 pytest et cinq
+phases E2E réelles (panne, arrêt du processus, reprise automatique, idempotence,
+suppression sans résurrection). Lint/build debug et release réussis. Le formulaire
+Compose serveur n’a pas été piloté visuellement, téléphone verrouillé ; son vrai
+ViewModel et le réseau ont été exercés par instrumentation.
+[Validation et limites](docs/ANDROID_VALIDATION.md) · [publication/CI](docs/PROGRESS.md).
 
 ## Backend
 
@@ -55,7 +50,8 @@ curl http://127.0.0.1:8098/health
 curl -H "Authorization: Bearer $MEMOPOUSSE_API_TOKEN" http://127.0.0.1:8098/api/v1/ingestions
 ```
 
-Le backend ne reçoit aucune note Android automatiquement dans cette version.
+Les envois Android nécessitent une configuration et une activation explicites ;
+les anciennes notes restent locales sans accord séparé.
 [API](docs/API.md) · [Déploiement](docs/DEPLOYMENT.md) · [Sécurité](docs/SECURITY.md).
 
 ## Android
@@ -68,9 +64,8 @@ cd android
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-APK attendu : `android/app/build/outputs/apk/debug/app-debug.apk`.
-Le nouvel APK validé fait 11 756 002 octets ; son SHA-256 et celui du package
-installé concordent (voir le rapport Android). Il inclut les corrections e393ba6.
+APK debug : `android/app/build/outputs/apk/debug/app-debug.apk` (version 0.2.0).
+Le SHA-256 et les preuves de build sont dans le rapport Android.
 ID debug : `com.nikodindon.memopousse.debug`.
 Le français est la langue par défaut ; les ressources anglaises suivent la langue du système.
 
@@ -79,10 +74,29 @@ Après compilation, brancher un téléphone autorisé, puis depuis la racine :
 ```bash
 adb devices -l
 ./scripts/test-adb.sh SERIAL
+# Depuis le venv backend dev, test réseau complet avec backend isolé :
+python scripts/test-sync-adb.py SERIAL
 ```
 
-Le script cible exclusivement MemoPousse et la base temporaire de ses tests ; aucune
-donnée personnelle ni configuration réseau du téléphone n'est effacée.
+Le script ADB utilise l’instrumentation directe sans désinstallation ni effacement
+des données. Le banc réseau crée son propre backend loopback/base/secret et retire
+ses notes, configuration, tunnel et fichiers synthétiques. Il refuse de remplacer
+un serveur personnel configuré. N’utilisez pas le runner connectedDebugAndroidTest
+sur des notes à préserver : son nettoyage peut désinstaller le package cible.
+
+## Serveur personnel sur Android
+
+Dans Paramètres → Serveur personnel : origine HTTPS, jeton API, activation puis
+Enregistrer le serveur. Tester la connexion vérifie /ready (auth, base et protocole).
+Le champ jeton est masqué ; vide, il conserve le secret uniquement pour la même
+origine. La case d’envoi des découvertes existantes est décochée par défaut.
+La capture reste locale pendant les pannes ; WorkManager reprend automatiquement.
+Une suppression distante modifiée produit un conflit, sans écrasement.
+
+[Configuration, migrations et résolution](docs/SYNCHRONIZATION.md).
+Pour le debug, seul HTTP vers 127.0.0.1 est autorisé pour ADB reverse. La release
+exige HTTPS, y compris via Tailscale. Le guide décrit Serve sans activer de service
+ni modifier l’infrastructure du propriétaire.
 
 ## Validation et suite
 
@@ -92,10 +106,11 @@ ruff check backend
 ruff format --check backend
 ```
 
-La CI prépare tests Python, lint, tests JVM, compilation APK et vérification Docker.
-Les résultats de publication et de CI sont consignés dans [PROGRESS](docs/PROGRESS.md).
-Les restrictions du sandbox se traitent par le mécanisme d’approbation disponible ;
-les accès GitHub et Gradle ont été vérifiés avec escalade automatique. Dependabot est configuré.
+La CI conserve trois jobs : backend, Android et container. Android teste le JVM,
+Lint et les APK debug/release et compile les tests instrumentés ; les tests physiques
+sont lancés séparément par ADB. Voir [PROGRESS](docs/PROGRESS.md) pour les runs
+réellement observés. Dependabot reste configuré. Les sprints IA/audio/quiz/FSRS
+ne sont pas commencés.
 
 [Architecture](docs/ARCHITECTURE.md) · [Décisions](docs/DECISIONS/0001-local-first.md) ·
 [Feuille de route](docs/ROADMAP.md) · [Continuité Codex](AGENTS.md).
