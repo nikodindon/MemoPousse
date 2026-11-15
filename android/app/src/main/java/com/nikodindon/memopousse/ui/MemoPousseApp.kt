@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nikodindon.memopousse.R
+import com.nikodindon.memopousse.data.CaptureExport
 import com.nikodindon.memopousse.data.RawCapture
 import com.nikodindon.memopousse.domain.CaptureRules
 import java.text.DateFormat
@@ -29,8 +30,6 @@ import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,18 +62,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             scope.launch {
                 val success = withContext(Dispatchers.IO) {
                     try {
-                        val rows = JSONArray()
-                        snapshot.forEach { note ->
-                            rows.put(JSONObject().put("id", note.id)
-                                .put("original_text", note.originalText)
-                                .put("text", note.originalText)
-                                .put("created_at", java.time.Instant.ofEpochMilli(note.createdAt).toString())
-                                .put("updated_at", java.time.Instant.ofEpochMilli(note.createdAt).toString())
-                                .put("revision", 1)
-                                .put("language", note.language))
-                        }
-                        val json = JSONObject().put("schema_version", 1)
-                            .put("captures", rows).toString(2)
+                        val json = CaptureExport.toJson(snapshot)
                         val output = context.contentResolver.openOutputStream(uri, "wt")
                             ?: throw java.io.IOException("Cannot open export destination")
                         output.bufferedWriter(Charsets.UTF_8).use { it.write(json) }

@@ -20,8 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.nikodindon.memopousse.debug"
 
 
-def main(serial):
-    def command(args, data=None, allow_failure=False):
+def main(serial: str) -> None:
+    def command(
+        args: list[str], data: bytes | None = None, allow_failure: bool = False
+    ) -> subprocess.CompletedProcess[bytes]:
         result = subprocess.run(
             args,
             input=data,
@@ -83,7 +85,7 @@ def main(serial):
         reversed_port = False
         completed = False
 
-        def start():
+        def start() -> None:
             nonlocal process
             process = subprocess.Popen(
                 [
@@ -106,7 +108,7 @@ def main(serial):
                     time.sleep(0.1)
             raise RuntimeError("Isolated backend did not start")
 
-        def stop():
+        def stop() -> None:
             nonlocal process
             if process is not None:
                 process.terminate()
@@ -117,7 +119,7 @@ def main(serial):
                     process.wait()
                 process = None
 
-        def phase(name):
+        def phase(name: str) -> None:
             result = adb(
                 "shell",
                 "am",
@@ -145,6 +147,23 @@ def main(serial):
                     + name
                     + "; see /tmp/memopousse-sync-phase.log"
                 )
+            if name != "cleanup":
+                state = json.loads(
+                    adb(
+                        "exec-out",
+                        "run-as",
+                        PACKAGE,
+                        "cat",
+                        "files/sync-test-state.json",
+                    ).stdout
+                )
+                pid = int(state["last_pid"])
+                if pid <= 0:
+                    raise RuntimeError("Invalid test process ID")
+                # Inspect only the known MemoPousse PID; never print or persist these logs.
+                logs = adb("logcat", "--pid=" + str(pid), "-d").stdout
+                if fixture["token"].encode() in logs:
+                    raise RuntimeError("A token appeared in the app process logs")
             print("PASS: device sync " + name, flush=True)
 
         try:

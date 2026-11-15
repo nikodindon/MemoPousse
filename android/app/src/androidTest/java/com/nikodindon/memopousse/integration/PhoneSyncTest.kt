@@ -36,7 +36,10 @@ class PhoneSyncTest {
         val state = if (stateFile.exists()) JSONObject(stateFile.readText()) else JSONObject()
         val repo = app.captures
         val dao = repo.dao
-        fun store() = stateFile.writeText(state.toString())
+        fun store() {
+            state.put("last_pid", android.os.Process.myPid())
+            stateFile.writeText(state.toString())
+        }
         suspend fun await(condition: suspend () -> Boolean) = withTimeout(90_000) {
             while (!condition()) delay(200)
         }
@@ -149,6 +152,7 @@ class PhoneSyncTest {
             }
             else -> fail("Unknown harness phase")
         }
+        if (phase != "cleanup") store()
         Unit // JUnit requires a void method, including the file-cleanup branch.
     }
 }
