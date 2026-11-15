@@ -22,7 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         application.state.store = Store(application.state.settings.database_path)
         yield
 
-    application = FastAPI(title="MemoPousse", version="0.1.0", lifespan=lifespan)
+    application = FastAPI(title="MemoPousse", version="0.2.0", lifespan=lifespan)
 
     def authenticate(
         request: Request,
