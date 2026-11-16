@@ -150,3 +150,9 @@ Aucun endpoint, schéma ou contrat Android modifié. Les nouvelles options rése
 de délai sont administratives côté Python ; elles ne proviennent jamais du contenu
 d’une capture ni d’un client API. Le prompt des nouveaux runs devient extract-3 ;
 les anciens runs gardent leur version et leurs corrections. [Qualification réelle](QWEN_LIVE_QUALIFICATION.md).
+
+## Campagne 02C
+
+Aucun contrat API modifié. Douze appels directs à l’adaptateur du prompt 3 ont été
+qualifiés, sans nouvelle génération worker/Android ; les preuves d’intégration 02B
+restent distinctes. [Bilan en examen](QWEN_FINAL_QUALIFICATION.md).

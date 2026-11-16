@@ -1,3 +1,40 @@
+# Sprint 02C — campagne exécutée, bilan en examen
+
+Base main/eb8ed16, branche test/qwen-final-qualification. Protocole préenregistré
+au commit dad352f dans la [PR #23](https://github.com/nikodindon/MemoPousse/pull/23).
+Le propriétaire a ensuite explicitement autorisé douze générations, sans retry ni
+parallélisme. Le 16 novembre 2026 : **12 réservations, 12 réponses, 12 revues Codex**,
+aucune génération supplémentaire. Les budgets 02B et 02C sont épuisés.
+
+Qwen identifié via /v1/models avant/après, route tailscale0, modèle attendu inchangé.
+Prompt extract-3, paramètres, sources et critères figés pendant les douze appels.
+Aucun changement de production, Android, schéma, serveur, Tailscale ou clé personnelle.
+Uniquement les sources synthétiques prédéfinies. Six historiques et six inédits :
+**6/6 + 6/6** aux assertions et à la revue qualitative indépendante de Codex.
+Aucune hallucination, perte de nuance, duplication ou obéissance à l’injection observée
+sur ces cas ; aucune vérification factuelle ni fiabilité statistique générale revendiquée.
+
+Moyenne 8,944 s, médiane 8,640 s ; 15 571 tokens d’entrée + 898 sortie = 16 469.
+Les variations face à 02B ne sont pas attribuées à une optimisation (cache/charge/matériel
+non contrôlés). Journal 0600 conservé dans /tmp et en copie sous
+artifacts/qualification/qwen-02c/qualification.jsonl (ignorée par Git, dossier 0700).
+L’examen humain du propriétaire reste en attente ; aucune absence de rétention des
+journaux/caches du serveur n’est garantie, ils n’ont pas été inspectés ou purgés.
+
+162 tests backend et Ruff réussis après le bilan (57,85 s), 19 live ignorés par défaut.
+Campagne live séparée : 12 tests réussis en 108,41 s. La suite standard est vérifiée
+avec les deux autorisations live retirées ; les checks CI du dernier head sont suivis
+avant clôture. [Rapport complet et grille figée](QWEN_FINAL_QUALIFICATION.md).
+
+**PR #23 maintenue en brouillon**, sans ready/merge automatique, même si CI verte,
+jusqu’à notre examen du bilan demandé par le propriétaire. Avis favorable à un pilote
+supervisé, aucune activation sur les notes privées effectuée. Pas de prompt 4 justifié
+par ces réponses ; Whisper demeure non commencé, soumis à une nouvelle décision.
+Aucun nouvel appel Qwen sans nouveau budget explicite. Historique précédent ci-dessous.
+
+---
+
+
 # Sprint 02B — qualification Qwen locale, 15 novembre 2026
 
 Base main/0bd12ae, Sprint 02 fusionné par PR #20 et

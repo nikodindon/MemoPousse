@@ -14,14 +14,16 @@ Android consulte les résultats, leur provenance et permet leur correction/rejet
 Les extractions sont **non vérifiées** ; le récit original reste intact.
 La synchronisation 01B et la capture locale continuent sans IA.
 
-Validation backend : 150 tests et test Docker isolé API/worker/faux LLM réussis.
+Validation backend : 162 tests et test Docker isolé API/worker/faux LLM réussis.
 Android inchangé : 46 JVM, Lint/builds debug/release et parcours physique validés au
 Sprint 02 ; la CI conserve ces non-régressions de compilation/tests JVM.
 Le parcours capture → synchronisation → analyse synthétique → correction → source
-est inspecté visuellement. Qwen a ensuite été testé avec autorisation explicite, uniquement sur des fixtures
-synthétiques : correctifs Tailscale, langue et doublon bilingue. Le prompt final a
-réussi quatre cas isolés et un parcours combiné ; pas de passe homogène 6/6 sur ce
-prompt, ni de garantie générale de qualité. [Rapport Qwen](docs/QWEN_LIVE_QUALIFICATION.md).
+est inspecté visuellement au Sprint 02. Qwen a ensuite été qualifié avec autorisation
+explicite, uniquement sur des fixtures synthétiques : le prompt 3 passe les six cas
+historiques et six cas inédits, dans une campagne homogène de douze appels.
+La revue Codex est favorable à un pilote supervisé, sous réserve de l’examen humain
+du bilan ; aucune fiabilité générale ou vérification factuelle n’est revendiquée.
+[Qualification finale Qwen — PR en brouillon](docs/QWEN_FINAL_QUALIFICATION.md).
 [Validation et limites](docs/ANDROID_VALIDATION.md) · [publication/CI](docs/PROGRESS.md).
 
 ## Backend

@@ -134,3 +134,14 @@ les notes privées ou un cloud. MEMOPOUSSE_AI_TAILSCALE_HTTP_ADDRESS porte uniqu
 sur une IPv4 exacte self_hosted de l’URL, vide par défaut ; vérifier le tunnel sans
 modifier Tailscale. Timeout maximal local 1200 s, cloud 120 s ; prompt extract-3.
 Android et schémas inchangés. Les sprints suivants restent hors périmètre.
+
+## Qualification 02C — budget épuisé, PR en examen
+
+Les 12 générations supplémentaires explicitement autorisées ont été exécutées le
+16 novembre : 6/6 historiques et 6/6 inédits passent sur extract-3 inchangé. Voir
+QWEN_FINAL_QUALIFICATION pour revue Codex et limites ; ce n’est pas une approbation
+humaine du propriétaire ni une fiabilité générale mesurée. Conserver les journaux
+indépendants, ne pas les vider/réinitialiser pour relancer. Aucun nouvel appel au
+modèle sans nouveau budget. La PR #23 DOIT rester brouillon jusqu’à notre examen
+du bilan : pas de ready/merge automatique, même après CI verte. Aucun prompt 4,
+Whisper ou activation sur de vraies notes autorisé par ces tests.

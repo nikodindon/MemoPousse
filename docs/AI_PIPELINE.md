@@ -173,11 +173,13 @@ corrections humaines. `scripts/test-container-ai.py` valide API + worker dans un
 Docker interne sans port public. `scripts/test-sync-adb.py --ai SERIAL` exerce le vrai
 transport Android/backend/worker/faux fournisseur, panne/reprise et nettoyage limité.
 
-La qualification réelle Qwen autohébergée du 15 novembre 2026 est décrite dans
-[QWEN_LIVE_QUALIFICATION](QWEN_LIVE_QUALIFICATION.md) : 18 appels, corrections de langue
-et de doublon bilingue, quatre cas isolés et un parcours combiné réussis avec le prompt 3.
-Ce n’est pas une passe homogène des six cas sur ce prompt final ; deux cas isolés
-ont leur dernier résultat avec le prompt 2. Le contrôle humain reste nécessaire.
+La qualification initiale Qwen du 15 novembre 2026 reste documentée dans
+[QWEN_LIVE_QUALIFICATION](QWEN_LIVE_QUALIFICATION.md). La campagne homogène du
+16 novembre ferme sa lacune de couverture : **6/6 historiques et 6/6 inédits** sur
+extract-3, assertions et revue Codex indépendantes, douze appels autorisés sans retry.
+[Rapport final 02C](QWEN_FINAL_QUALIFICATION.md), maintenu en PR brouillon pour examen
+humain. Ces cas ne mesurent pas une fiabilité statistique générale ni la vérité.
+Le contrôle humain et le consentement distinct restent nécessaires pour le pilote.
 Les six tests `backend/tests/test_ai_live.py` et le parcours séparé
 `test_ai_live_pipeline.py` sont optionnels et exigent
 `MEMOPOUSSE_TEST_LLM_AUTHORIZED=true`, URL/modèle/type dédiés et accord cloud explicite
@@ -204,3 +206,12 @@ aucune activation sur un serveur personnel. Le journal live facultatif (0600) su
 un budget partagé de 18 appels ; conserver le même fichier lors des reprises.
 Les sorties enregistrées sont uniquement celles des fixtures synthétiques validées.
 Aucune sortie brute ou donnée privée n’est journalisée en production.
+
+## Campagne 02C terminée — aucune autorisation live restante
+
+Le banc spécifique `test_qwen_final_live.py` reste optionnel : confirmation 02C et
+journal distinct obligatoires. Les 12 générations autorisées ont été consommées.
+Le journal et son archive locale sont conservés, avec verdicts automatiques et revues
+Codex séparées ; aucune réinitialisation ou nouvelle campagne implicite. Les 19 cas
+live au total (6 historiques, 1 pipeline, 12 campagne) restent ignorés en CI ordinaire.
+Aucune modification du prompt ou du pipeline de production pendant cette qualification.
