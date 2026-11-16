@@ -79,3 +79,17 @@ et des résultats en mémoire effacés à la sortie/arrière-plan. Les réponses
 d’édition backend, aucune synchronisation bidirectionnelle générale. Les anciennes
 captures ne sont pas analysées implicitement. Contrôle humain avec révision optimiste.
 [Pipeline et machine à états](AI_PIPELINE.md) · [ADR 0003](DECISIONS/0003-ai-jobs-and-human-knowledge.md).
+
+## Sprint 03 — sources audio et transcription
+
+Room v3 conserve `audio_drafts` et les fichiers sous stockage privé, séparément des
+captures. AudioRepository/VoiceRecorder/AudioViewModel/AudioScreen gèrent enregistrement
+explicite, réécoute, consentement et correction. AudioWorker utilise WorkManager unique
+et le seul backend configuré. La transaction d’approbation réutilise CaptureRepository :
+UUID capture stable et outbox existante ; aucune importation bidirectionnelle générale.
+
+SQLite v4 ajoute audio_drafts/audio_tombstones/stt_runs/stt_worker_slot/stt_daily_usage.
+L’API écrit en streaming, puis un worker STT séparé réserve, décode et appelle un moteur
+supervisé sans verrou réseau. La suppression clôt la possibilité de publication.
+Les secrets du moteur restent sur le backend. [ADR 0004](DECISIONS/0004-audio-consent-transcription.md),
+[pipeline et limites](AUDIO_PIPELINE.md). Les workers IA et STT sont facultatifs et indépendants.

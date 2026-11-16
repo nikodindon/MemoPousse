@@ -11,7 +11,9 @@ La capture et la révision sont les actions principales. Conserver la source ori
 - `backend/app` : FastAPI, Pydantic, SQLite standard, authentification Bearer mono-utilisateur.
 - Android est canonique pour les futures révisions. Sync 01B : créations/suppressions
 vers un serveur personnel configuré, sans téléchargement ni fusion distante.
-- Pas de micro, LLM, quiz, rappel ou FSRS implémenté à l'itération 1.
+- Sprint 03 : audio privé Room v3, permission micro explicite au premier plan,
+  upload consenti, worker STT indépendant et approbation humaine avant capture.
+  Aucun quiz, rappel ou FSRS. Aucun appel Qwen sans nouveau budget explicite.
 
 Ne pas remplacer Room par une copie de notes en mémoire. Ne pas simuler une IA
 en production. Garder les erreurs visibles et le brouillon après échec de sauvegarde.
@@ -35,7 +37,8 @@ Ne pas présenter cela comme une isolation multi-utilisateur. Tailscale ne rempl
 pas l'authentification. HTTPS obligatoire pour toute future connexion distante.
 Ne pas ouvrir de port public, modifier pare-feu/Tailscale ni toucher d'autres projets.
 Aucune transmission cloud implicite. Aucun log de payload, jeton ou réponse privée.
-Permission Internet pour la sync explicitement activée ; aucune permission micro.
+Permission Internet pour la sync ; RECORD_AUDIO uniquement sur action utilisateur.
+Ne jamais intégrer de clé LiteLLM dans Android. Proxy local ≠ modèle local.
 HTTPS obligatoire hors exception debug 127.0.0.1 pour ADB reverse. Export explicite via SAF.
 
 ## Validation
@@ -145,3 +148,14 @@ indépendants, ne pas les vider/réinitialiser pour relancer. Aucun nouvel appel
 modèle sans nouveau budget. La PR #23 DOIT rester brouillon jusqu’à notre examen
 du bilan : pas de ready/merge automatique, même après CI verte. Aucun prompt 4,
 Whisper ou activation sur de vraies notes autorisé par ces tests.
+
+## Audio / Sprint 03
+
+Lire AUDIO_PIPELINE, LITELLM_INTEGRATION et WHISPER_QUALIFICATION. Le proxy personnel
+observé répond sur 4000, pas 8080 ; seuls des alias chat/cloud sont déclarés. Aucune
+transcription réelle qualifiée. Tests standards avec fake_stt.py uniquement, sans
+cloud, téléchargement de modèle, GPU Qwen ou modification du proxy personnel.
+SQLite v4 ajoute la file STT et ses tombstones. Installer FFmpeg pour les tests audio.
+`python scripts/test-sync-adb.py --audio SERIAL` utilise WAV synthétique, backend et
+worker isolés ; refuse de remplacer un serveur personnel déjà configuré.
+L’approbation reste atomique avec l’outbox ; ne jamais republier un brouillon supprimé.

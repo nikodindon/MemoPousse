@@ -215,3 +215,13 @@ Le journal et son archive locale sont conservés, avec verdicts automatiques et 
 Codex séparées ; aucune réinitialisation ou nouvelle campagne implicite. Les 19 cas
 live au total (6 historiques, 1 pipeline, 12 campagne) restent ignorés en CI ordinaire.
 Aucune modification du prompt ou du pipeline de production pendant cette qualification.
+
+## Source vocale (Sprint 03)
+
+Le worker STT est séparé de la file d’extraction. Une transcription n’entre dans
+les captures qu’après correction/approbation humaine sur Android ; cette capture suit
+ensuite la synchronisation et les consentements IA existants. Aucun appel Qwen
+supplémentaire effectué pendant le Sprint 03. `memopousse-extract-3` inchangé.
+Les budgets STT ne réouvrent pas les budgets Qwen épuisés. Le résultat extrait reste
+non vérifié, même quand sa source est une transcription approuvée.
+[Audio](AUDIO_PIPELINE.md), [qualification acoustique non réalisée](WHISPER_QUALIFICATION.md).

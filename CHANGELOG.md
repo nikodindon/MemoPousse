@@ -1,5 +1,15 @@
 # Changements
 
+## 0.4.0 — Sprint 03, 16 novembre 2026
+
+- Brouillons vocaux privés Android, micro explicite, arrêt en arrière-plan, réécoute et récupération après interruption.
+- Room 2→3 : audio séparé, correction et approbation atomique/idempotente avec capture et outbox existantes.
+- SQLite 3→4 : uploads authentifiés bornés, UUID/SHA-256, file STT durable, leases, budgets et tombstones.
+- Moteurs LiteLLM multipart et faster-whisper facultatif sans téléchargement implicite ; secrets backend uniquement.
+- Tests déterministes, parcours physique synthétique avec panne/reprise et conteneurs isolés ; acoustique réelle non qualifiée.
+- Diagnostic LiteLLM réel : port 4000, quatre alias chat/cloud, aucune route STT démontrée opérationnelle.
+- Sprint 02C clos via PR #23, prompt 3 inchangé ; aucun nouvel appel Qwen.
+
 ## Sprint 02C — bilan de qualification en examen, 16 novembre 2026
 
 - Douze générations explicitement autorisées : 6/6 historiques et 6/6 inédits réussis, prompt 3 et critères inchangés.

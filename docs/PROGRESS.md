@@ -1,3 +1,33 @@
+# Sprint 03 — livraison technique audio en validation
+
+Base main `4a013629c8ec3ed93e15cc27f9aff60d8c5c12e8`, branche
+`feat/android-audio-transcription`. Audio privé Android, upload consenti, file SQLite
+STT durable, moteurs LiteLLM/faster-whisper et approbation humaine implémentés.
+Room v3 et SQLite v4 préservent les données existantes. Aucun cloud, téléchargement
+ou nouvel appel Qwen ; prompt extract-3 et infrastructure personnelle inchangés.
+
+Diagnostic LiteLLM L1 réel : 8080 refusé, proxy existant sur 4000, auth 401/200,
+quatre modèles chat/cloud, route audio 422 sur requête incomplète. **Aucun modèle STT
+opérationnel identifié : L2 non exécutée, acoustique réelle non qualifiée.**
+
+202 tests backend (19 live ignorés), Ruff réussis ; 52 tests JVM, Lint/builds debug/release réussis ; 28 tests Room/migrations sur Android15
+réussis. Parcours physique WAV synthétique avec upload, correction, double approbation,
+sync, panne, arrêt réel, reprise automatique et nettoyage ciblé réussi ; notes
+préexistantes vérifiées conservées. Test Docker API + workers IA/STT + faux fournisseurs
+sur réseau interne réussi, ressources de test nettoyées. Vérification visuelle du
+microphone en attente de déverrouillage physique lors de cette rédaction.
+
+Rapports : [audio](AUDIO_PIPELINE.md), [LiteLLM](LITELLM_INTEGRATION.md),
+[Whisper](WHISPER_QUALIFICATION.md), [appareil](ANDROID_VALIDATION.md).
+Publication et résultats CI seront consignés après observation.
+
+Sprint 02C **clos**, PR #23 fusionnée après accord du propriétaire :
+**« Qualification favorable pour un pilote supervisé ; fiabilité générale et exactitude
+factuelle non garanties. »** Le journal privé de qualification reste ignoré et conservé.
+Les sections ci-dessous constituent l’historique des étapes, pas des blocages actuels.
+
+---
+
 # Sprint 02C — campagne exécutée, bilan en examen
 
 Base main/eb8ed16, branche test/qwen-final-qualification. Protocole préenregistré

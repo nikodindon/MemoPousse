@@ -358,3 +358,27 @@ Pas de test live LLM, pas de déploiement personnel/Tailscale, pas de reboot phy
 supplémentaire ni simulation de disque plein durant ce sprint. La source locale
 reste utilisable hors ligne ; les résultats IA nécessitent le backend, sans cache.
 [Publication et CI observée](PROGRESS.md) · [protocole et sécurité](AI_PIPELINE.md).
+
+## Sprint 03 — Android 15, 16 novembre 2026
+
+Installation `adb install -r`, sans désinstallation ni effacement ; téléphone
+0N14A15I24100733. 52 JVM réussis ; builds/Lint debug et release réussis.
+28 tests Room (9 audio + 19 existants) réussis : double approbation, rollback capture/
+outbox/audio, correction conservée, suppression après approbation et réponse tardive,
+consentement cloud et destination, migration 2→3 conservant capture et opération existante.
+Les trois premières erreurs du nouveau test provenaient d’une fixture sans jeton chiffré,
+refusée conformément au contrat ; fixture corrigée, puis 28/28.
+
+`scripts/test-sync-adb.py --audio SERIAL` exécuté réellement avec backend/base isolés,
+faux fournisseur STT et WAV synthétique. Phases online, audio_online, offline,
+audio_offline, restart, audio_restart, resume, audio_resume et cleanup réussies.
+Le processus est réellement force-stoppé. Le fichier/hash et la file survivent ;
+WorkManager reprend automatiquement au rétablissement. Correction Unicode, double
+validation → une capture, synchro confirmée, replay sans nouvel appel STT et suppression
+des seuls UUID de test. L’ensemble des identifiants des notes préexistantes est inchangé.
+Le jeton synthétique a été recherché uniquement dans les logs du PID MemoPousse,
+sans fuite observée ; aucune clé LiteLLM n’a été transmise au téléphone.
+
+Ce parcours valide le protocole, pas la fidélité acoustique. Le microphone natif et
+la réécoute nécessitent une observation séparée : téléphone reverrouillé après le banc,
+déverrouillage demandé ; aucune validation visuelle revendiquée à ce stade.

@@ -156,3 +156,30 @@ les anciens runs gardent leur version et leurs corrections. [Qualification réel
 Aucun contrat API modifié. Douze appels directs à l’adaptateur du prompt 3 ont été
 qualifiés, sans nouvelle génération worker/Android ; les preuves d’intégration 02B
 restent distinctes. [Bilan en examen](QWEN_FINAL_QUALIFICATION.md).
+
+## Audio — protocole 1, SQLite v4
+
+Authentification Bearer existante sur toutes les routes. `/ready` ajoute `audio_protocol: 1`.
+
+| Route | Contrat |
+|---|---|
+| GET /api/v1/stt/config | disponibilité, moteur, type réel, modèle, URL et empreinte, limites ; aucun secret |
+| POST /api/v1/audio/{uuid} | corps audio **binaire brut** borné (8 Mio/120 s), M4A AAC ou WAV PCM ; 201 créé, 200 répétition identique |
+| GET /api/v1/audio/{uuid} | état, texte éventuel et provenance, jamais le chemin privé |
+| GET /api/v1/audio/{uuid}/transcription | même réponse, sans création canonique implicite |
+| POST /api/v1/audio/{uuid}/retry | 202 après accord renouvelé et limites ; résultat réussi conservé |
+| DELETE /api/v1/audio/{uuid} | 204 idempotent, tombstone même si création non observée, aucun résultat tardif |
+
+Upload : Content-Type audio/mp4 ou audio/wav (audio/x-wav accepté),
+`X-Audio-SHA256` hex64, `X-STT-Provider` empreinte hex64, `X-STT-Consent: true`,
+`X-STT-Cloud-Consent: true|false` (accord séparé obligatoire si cloud),
+`X-Audio-Language` optionnel ISO 2–3 minuscules. Retry reprend les en-têtes de consentement.
+L’UUID est une clé idempotente ; contenu/langue/destination différents → 409.
+Le multipart est utilisé **du worker vers le fournisseur**, pas pour l’upload Android.
+
+401 auth, 404 audio absent, 409 collision/destination changée/travail actif,
+410 UUID supprimé, 413 taille/durée, 422 format/hash/accord invalide,
+429 upload/file/budget/cooldown, 503 STT non configuré/base inaccessible,
+507 stockage insuffisant. Les erreurs exposent seulement un code maîtrisé.
+GET n’appelle jamais le fournisseur. Les fichiers sont conservés jusqu’à suppression
+explicite, sous quota ; aucune transcription ne modifie une capture existante.
