@@ -18,13 +18,17 @@ class AudioViewModel(private val app: MemoPousseApplication) : ViewModel() {
     val busy = MutableStateFlow(true)
     val text = MutableStateFlow("")
     private val editLock = Mutex()
-    private var selected = ""
+    private val editor = TranscriptEditor()
     init { viewModelScope.launch(Dispatchers.IO) { try { recorder.recover() } finally { busy.value = false } } }
-    fun select(draft: AudioDraft) { if (selected != draft.id) { selected = draft.id; text.value = draft.editedText }; configuration.value = null; error.value = "" }
-    fun updateFromDraft(draft: AudioDraft) { if (draft.id == selected && draft.editRevision == 0) text.value = draft.editedText }
+    fun select(draft: AudioDraft) { text.value = editor.select(draft.id, draft.editedText); configuration.value = null; error.value = "" }
+    fun updateFromDraft(draft: AudioDraft) { text.value = editor.refresh(draft.id, draft.editedText) }
     fun edit(id: String, value: String) {
-        text.value = value
-        viewModelScope.launch(Dispatchers.IO) { editLock.withLock { repository.edit(id, value) } }
+        text.value = editor.edit(id, value)
+        viewModelScope.launch(Dispatchers.IO) {
+            try { editLock.withLock { repository.edit(id, value) } }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { error.value = "SAVE" }
+        }
     }
     fun loadConfiguration() {
         if (busy.value) return

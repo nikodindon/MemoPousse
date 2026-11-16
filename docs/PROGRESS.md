@@ -10,7 +10,7 @@ Diagnostic LiteLLM L1 réel : 8080 refusé, proxy existant sur 4000, auth 401/20
 quatre modèles chat/cloud, route audio 422 sur requête incomplète. **Aucun modèle STT
 opérationnel identifié : L2 non exécutée, acoustique réelle non qualifiée.**
 
-203 tests backend (19 live ignorés), Ruff réussis ; 52 tests JVM, Lint/builds debug/release réussis ; 29 tests Room/migrations sur Android15
+203 tests backend (19 live ignorés), Ruff réussis ; 57 tests JVM, Lint/builds debug/release réussis ; 29 tests Room/migrations sur Android15
 réussis. Parcours physique WAV synthétique avec upload, correction, double approbation,
 sync, panne, arrêt réel, reprise automatique et nettoyage ciblé réussi ; notes
 préexistantes vérifiées conservées. Test Docker API + workers IA/STT + faux fournisseurs
@@ -19,6 +19,9 @@ microphone en attente de déverrouillage physique lors de cette rédaction.
 
 Rapports : [audio](AUDIO_PIPELINE.md), [LiteLLM](LITELLM_INTEGRATION.md),
 [Whisper](WHISPER_QUALIFICATION.md), [appareil](ANDROID_VALIDATION.md).
+Correction protégée contre les rafraîchissements tardifs : cinq tests de concurrence
+de saisie locale ajoutés, 57 JVM au total.
+
 PR [#24](https://github.com/nikodindon/MemoPousse/pull/24) publiée en brouillon ;
 CI finale suivie après le correctif de durée d’upload/annulation. Pas de fusion avant
 la validation visuelle du microphone sur téléphone déverrouillé.

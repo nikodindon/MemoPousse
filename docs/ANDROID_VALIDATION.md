@@ -362,7 +362,7 @@ reste utilisable hors ligne ; les résultats IA nécessitent le backend, sans ca
 ## Sprint 03 — Android 15, 16 novembre 2026
 
 Installation `adb install -r`, sans désinstallation ni effacement ; téléphone
-0N14A15I24100733. 52 JVM réussis ; builds/Lint debug et release réussis.
+0N14A15I24100733. 57 JVM réussis ; builds/Lint debug et release réussis.
 29 tests Room (10 audio + 19 existants) réussis : double approbation, rollback capture/
 outbox/audio, correction conservée, suppression après approbation et réponse tardive,
 consentement cloud et destination, migration 2→3 conservant capture et opération existante.
@@ -383,3 +383,9 @@ Ce parcours valide le protocole, pas la fidélité acoustique. Annulation explic
 debug et release réussis. Le microphone natif et
 la réécoute nécessitent une observation séparée : téléphone reverrouillé après le banc,
 déverrouillage demandé ; aucune validation visuelle revendiquée à ce stade.
+
+Revue de concurrence : le champ édité conserve maintenant les saisies locales face
+aux réponses tardives, à un rafraîchissement Room ou à un aller-retour entre brouillons
+avant commit. Cinq tests JVM supplémentaires couvrent ces courses, y compris un texte
+volontairement effacé. Total final : 57 JVM. La permission refusée est simulée par un
+Context instrumenté ; le dialogue Android réel reste à observer après déverrouillage.
