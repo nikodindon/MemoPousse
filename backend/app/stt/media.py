@@ -27,6 +27,9 @@ def inspect_audio(path: Path, mime: str, decode=False):
     mp4 = header[4:8] == b"ftyp"
     if (mime in {"audio/wav", "audio/x-wav"} and not wav) or (mime == "audio/mp4" and not mp4):
         raise STTError("FORMAT")
+    input_options = (
+        ["-f", "wav"] if wav else ["-f", "mov", "-enable_drefs", "0", "-use_absolute_path", "0"]
+    )
     try:
         result = subprocess.run(
             [
@@ -35,6 +38,7 @@ def inspect_audio(path: Path, mime: str, decode=False):
                 "error",
                 "-protocol_whitelist",
                 "file,pipe",
+                *input_options,
                 "-i",
                 str(path),
                 "-show_entries",
@@ -76,6 +80,7 @@ def inspect_audio(path: Path, mime: str, decode=False):
                     "1",
                     "-protocol_whitelist",
                     "file,pipe",
+                    *input_options,
                     "-i",
                     str(path),
                     "-vn",

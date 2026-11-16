@@ -4,7 +4,9 @@ import hashlib
 import io
 import json
 import math
+import os
 import threading
+import time
 import wave
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -259,17 +261,23 @@ def wire(tmp_path):
             server.payload = self.rfile.read(int(self.headers["Content-Length"]))
             server.path = self.path
             server.auth = self.headers.get("Authorization")
+            if server.delay:
+                time.sleep(server.delay)
             self.send_response(server.code)
             self.send_header("Location", "http://example.net/forbidden")
             self.send_header("Content-Length", str(len(server.body)))
             self.end_headers()
-            self.wfile.write(server.body)
+            try:
+                self.wfile.write(server.body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
         def log_message(self, *_):
             pass
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.code, server.body, server.calls = 200, '{"text":"Source synthétique 🌱"}'.encode(), 0
+    server.delay = 0
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     settings = STTSettings(
@@ -334,3 +342,63 @@ def test_invalid_response_not_published(wire, body):
     server.body = body
     with pytest.raises(STTError, match="INVALID_RESPONSE"):
         engine.transcribe(file, "", "audio/wav")
+
+
+def test_http_timeout_has_no_hidden_retry(wire):
+    server, engine, file = wire
+    server.delay = 1.2
+    engine.settings = replace(engine.settings, timeout=1)
+    with pytest.raises(STTError, match="TIMEOUT"):
+        engine.transcribe(file, "fr", "audio/wav")
+    assert server.calls == 1
+
+
+def test_dns_rebinding_destination_policy(wire, monkeypatch):
+    _, engine, file = wire
+    import socket
+
+    # DNS-rebound metadata is refused before credentials or audio leave the process.
+    monkeypatch.setattr(
+        socket,
+        "getaddrinfo",
+        lambda *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("100.100.100.200", 80))],
+    )
+    with pytest.raises(STTError, match="DESTINATION"):
+        engine.transcribe(file, "", "audio/wav")
+
+
+def test_orphan_cleanup_does_not_remove_referenced_or_recent_files(configured):
+    client, audio, settings = configured
+    upload(client, settings)
+    old = audio.root / ".upload-old"
+    old.write_bytes(b"synthetic")
+    recent = audio.root / ".upload-recent"
+    recent.write_bytes(b"synthetic")
+    os.utime(old, (time.time() - 90000, time.time() - 90000))
+    audio.cleanup_orphans()
+    assert not old.exists() and recent.exists()
+    assert len(list(audio.root.glob("*.audio"))) == 1
+
+
+def test_corrupt_declared_wav_and_true_streaming_limit(configured):
+    client, _, settings = configured
+    assert (
+        upload(
+            client, settings, data=b"RIFF" + (50).to_bytes(4, "little") + b"WAVE" + b"invalid" * 20
+        ).status_code
+        == 422
+    )
+    data = tone()
+    headers = {
+        "Content-Type": "audio/wav",
+        "X-Audio-SHA256": hashlib.sha256(data).hexdigest(),
+        "X-STT-Provider": settings.stt.fingerprint,
+        "X-STT-Consent": "true",
+    }
+
+    def chunks():
+        for _ in range(129):
+            yield b"x" * 65536
+
+    result = client.post("/api/v1/audio/" + str(uuid4()), content=chunks(), headers=headers)
+    assert result.status_code == 413
