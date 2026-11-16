@@ -1,5 +1,12 @@
 # Changements
 
+## Sprint 02C — bilan de qualification en examen, 16 novembre 2026
+
+- Douze générations explicitement autorisées : 6/6 historiques et 6/6 inédits réussis, prompt 3 et critères inchangés.
+- Revue qualitative Codex indépendante, métriques et journal conservé ; aucun résultat ne constitue une vérification factuelle.
+- Avis favorable à un pilote supervisé ; PR #23 conservée en brouillon jusqu’à l’examen du propriétaire. Aucun prompt 4 ou Whisper.
+- Moyenne 8,944 s, médiane 8,640 s, 16 469 tokens rapportés. Aucun changement de production, Android ou infrastructure.
+
 ## Sprint 02C — préparation sans génération, 16 novembre 2026
 
 - Douze scénarios optionnels, dont six inédits, critères préétablis et prompt 3 figé.

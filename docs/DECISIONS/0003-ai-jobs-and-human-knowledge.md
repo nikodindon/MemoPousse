@@ -61,3 +61,10 @@ La qualification réelle Qwen autorisée est désormais décrite dans
 source/schéma/adapter inchangés ; aucune réécriture des runs antérieurs. Exception
 HTTP Python limitée à une IPv4 Tailscale CGNAT configurée et consentie ; timeout
 self_hosted 1200 s maximum, lease timeout+15 s. Aucun nouveau service ou migration.
+
+## Campagne 02C
+
+Le [bilan homogène extract-3](../QWEN_FINAL_QUALIFICATION.md) rapporte douze cas
+synthétiques réussis, sans modification de cette architecture ni du prompt pendant
+la campagne. L’examen du propriétaire est en attente sur la PR #23 en brouillon.
+Le budget est consommé ; aucun prompt 4, Whisper ou activation de notes privées.
