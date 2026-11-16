@@ -25,7 +25,7 @@ class SyncPersistenceTest {
     private val url = "https://sync.example.net"
     private var now = 1_000_000L
     private fun open() = Room.databaseBuilder(context, CaptureDatabase::class.java, name)
-        .addMigrations(CaptureDatabase.MIGRATION_1_2).build()
+        .addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3).build()
     @Before fun setup() {
         context = ApplicationProvider.getApplicationContext()
         name = "sync-test-${UUID.randomUUID()}.db"

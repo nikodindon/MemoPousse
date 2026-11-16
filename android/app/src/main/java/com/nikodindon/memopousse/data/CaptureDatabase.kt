@@ -1,6 +1,8 @@
 package com.nikodindon.memopousse.data
 
 import androidx.room.*
+import com.nikodindon.memopousse.audio.AudioDraft
+import com.nikodindon.memopousse.audio.AudioDao
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
@@ -75,11 +77,26 @@ interface CaptureDao {
     suspend fun acknowledge(id: String)
 }
 
-@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class], version = 2, exportSchema = true)
+@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class], version = 3, exportSchema = true)
 abstract class CaptureDatabase : RoomDatabase() {
     abstract fun captures(): CaptureDao
+    abstract fun audios(): AudioDao
 
     companion object {
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""CREATE TABLE IF NOT EXISTS audio_drafts (
+                    id TEXT NOT NULL PRIMARY KEY, fileName TEXT NOT NULL, createdAt INTEGER NOT NULL,
+                    language TEXT NOT NULL, captureId TEXT NOT NULL, state TEXT NOT NULL,
+                    durationMs INTEGER NOT NULL, size INTEGER NOT NULL, sha256 TEXT NOT NULL,
+                    mime TEXT NOT NULL, serverUrl TEXT NOT NULL, providerFingerprint TEXT NOT NULL,
+                    consentHistory TEXT NOT NULL, providerKind TEXT NOT NULL, providerModel TEXT NOT NULL, providerUrl TEXT NOT NULL,
+                    cloudConsent INTEGER NOT NULL, retryRequested INTEGER NOT NULL, receivedText TEXT NOT NULL, editedText TEXT NOT NULL,
+                    editRevision INTEGER NOT NULL, remoteState TEXT NOT NULL, attempts INTEGER NOT NULL,
+                    nextAttemptAt INTEGER NOT NULL, errorCode TEXT NOT NULL, deleted INTEGER NOT NULL)""")
+            }
+        }
+
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE captures ADD COLUMN syncState TEXT NOT NULL DEFAULT 'LOCAL_ONLY'")

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.nikodindon.memopousse.debug"
 
 
-def main(serial: str, ai: bool = False, hold: bool = False) -> None:
+def main(serial: str, ai: bool = False, hold: bool = False, audio: bool = False) -> None:
     def command(
         args: list[str], data: bytes | None = None, allow_failure: bool = False
     ) -> subprocess.CompletedProcess[bytes]:
@@ -215,6 +215,17 @@ def main(serial: str, ai: bool = False, hold: bool = False) -> None:
                 else:
                     raise RuntimeError("Synthetic provider did not start")
                 fixture["ai"] = True
+            if audio:
+                with socket.socket() as probe:
+                    probe.bind(("127.0.0.1", 0))
+                    stt_port = probe.getsockname()[1]
+                stt_config = {"enabled": True, "engine": "litellm", "kind": "self_hosted",
+                    "url": f"http://127.0.0.1:{stt_port}/v1", "model": "synthetic-stt", "timeout": 15}
+                (root / "stt-settings.json").write_text(json.dumps(stt_config))
+                ai_processes.append(subprocess.Popen([sys.executable,
+                    str(ROOT / "backend/tests/fake_stt.py"), "--port", str(stt_port)],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                fixture["audio"] = True
             start()
             if ai:
                 worker_env = {
@@ -246,6 +257,16 @@ def main(serial: str, ai: bool = False, hold: bool = False) -> None:
                         stderr=subprocess.DEVNULL,
                     )
                 )
+            if audio:
+                worker_env = {**os.environ, "MEMOPOUSSE_API_TOKEN_FILE": str(root / "token"),
+                    "MEMOPOUSSE_DATABASE_PATH": str(root / "backend.sqlite3"),
+                    "MEMOPOUSSE_AI_ENABLED": "false", "MEMOPOUSSE_STT_ENABLED": "true",
+                    "MEMOPOUSSE_STT_ENGINE": "litellm", "MEMOPOUSSE_STT_KIND": "self_hosted",
+                    "MEMOPOUSSE_STT_URL": stt_config["url"], "MEMOPOUSSE_STT_MODEL": "synthetic-stt",
+                    "MEMOPOUSSE_STT_KEY": "", "MEMOPOUSSE_STT_KEY_FILE": "",
+                    "MEMOPOUSSE_STT_TIMEOUT": "15"}
+                ai_processes.append(subprocess.Popen([sys.executable, "-m", "app.stt_worker"],
+                    cwd=ROOT / "backend", env=worker_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
             existing = adb("reverse", "--list").stdout.decode()
             assert not any(
                 line.split()[1:2] == [f"tcp:{port}"] for line in existing.splitlines()
@@ -289,6 +310,8 @@ def main(serial: str, ai: bool = False, hold: bool = False) -> None:
             )
             provisioned = True
             phase("online")
+            if audio:
+                phase("audio_online")
             if ai:
                 phase("ai")
                 stop()
@@ -307,6 +330,8 @@ def main(serial: str, ai: bool = False, hold: bool = False) -> None:
             else:
                 stop()
                 phase("offline")
+                if audio:
+                    phase("audio_offline")
                 adb("shell", "am", "force-stop", PACKAGE)
                 assert (
                     adb("shell", "pidof", PACKAGE, allow_failure=True).returncode != 0
@@ -321,6 +346,8 @@ def main(serial: str, ai: bool = False, hold: bool = False) -> None:
                 )
                 assert adb("shell", "pidof", PACKAGE).stdout.strip()
                 phase("restart")
+                if audio:
+                    phase("audio_restart")
                 start()
                 # Foreground recovery is automatic: no manual-sync command is sent here.
                 adb(
@@ -352,6 +379,8 @@ def main(serial: str, ai: bool = False, hold: bool = False) -> None:
                         raise RuntimeError("Automatic WorkManager recovery timed out")
                     time.sleep(2)
                 phase("resume")
+                if audio:
+                    phase("audio_resume")
             phase("cleanup")
             completed = True
             print(
@@ -395,6 +424,7 @@ if __name__ == "__main__":
         import uvicorn
         from app.ai.config import AISettings
         from app.config import Settings
+        from app.stt.config import STTSettings
         from app.main import create_app
 
         root = Path(sys.argv[2])
@@ -407,7 +437,9 @@ if __name__ == "__main__":
         uvicorn.run(
             create_app(
                 Settings(
-                    (root / "token").read_text(), root / "backend.sqlite3", ai_settings
+                    (root / "token").read_text(), root / "backend.sqlite3", ai_settings,
+                    STTSettings(**json.loads((root / "stt-settings.json").read_text()))
+                    if (root / "stt-settings.json").exists() else STTSettings()
                 )
             ),
             host="127.0.0.1",
@@ -417,6 +449,8 @@ if __name__ == "__main__":
         )
     elif len(sys.argv) >= 3 and sys.argv[1] == "--ai":
         main(sys.argv[-1], ai=True, hold="--hold" in sys.argv[2:-1])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--audio":
+        main(sys.argv[-1], audio=True)
     elif len(sys.argv) == 2:
         main(sys.argv[1])
     else:

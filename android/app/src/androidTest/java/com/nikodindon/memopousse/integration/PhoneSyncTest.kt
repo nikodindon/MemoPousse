@@ -7,6 +7,7 @@ import com.nikodindon.memopousse.MemoPousseApplication
 import com.nikodindon.memopousse.ui.ServerViewModel
 import com.nikodindon.memopousse.knowledge.*
 import com.nikodindon.memopousse.sync.*
+import com.nikodindon.memopousse.audio.*
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.delay
@@ -92,6 +93,45 @@ class PhoneSyncTest {
                 assertEquals("LOCAL_ONLY", dao.find(legacy)!!.syncState)
                 assertEquals(404, get("/api/v1/ingestions/$legacy").first)
                 assertFalse(dao.config()!!.encryptedToken.contains(auth.token))
+            }
+            "audio_online" -> {
+                val config = AudioApi(true).configuration(auth)
+                assertTrue(config.available)
+                state.put("stt_fp", config.fingerprint); state.put("stt_url", config.providerUrl)
+                state.put("stt_model", config.model); store()
+                val d = createTone(app)
+                state.put("audio_online", d.id); store()
+                val server = dao.config()!!
+                app.audios.authorize(d.id, config.copy(serverUrl = server.url, serverEpoch = server.epoch), false)
+                await { app.audios.dao.find(d.id)?.state == "TRANSCRIBED" }
+                app.audios.edit(d.id, "$marker-audio-corrigé 🌱")
+                val id = app.audios.approve(d.id, "$marker-audio-corrigé 🌱")
+                assertEquals(id, app.audios.approve(d.id, "Repeated click"))
+                state.put("audio_capture", id); store()
+                await { dao.find(id)?.syncState == "SYNCED" }
+                assertEquals("$marker-audio-corrigé 🌱", JSONObject(get("/api/v1/ingestions/$id").second).getString("original_text"))
+                assertEquals("MP03. Les poulpes ont trois cœurs.", app.audios.dao.find(d.id)!!.receivedText)
+            }
+            "audio_offline" -> {
+                val d = createTone(app); state.put("audio_offline", d.id); store()
+                val server = dao.config()!!
+                app.audios.authorize(d.id, SttConfiguration(true, "self_hosted", state.getString("stt_model"),
+                    state.getString("stt_url"), state.getString("stt_fp"), server.url, server.epoch), false)
+                await { app.audios.dao.find(d.id)?.state == "RETRY_WAIT" }
+                assertTrue(app.audios.file(app.audios.dao.find(d.id)!!).exists())
+            }
+            "audio_restart" -> {
+                val d = app.audios.dao.find(state.getString("audio_offline"))!!
+                assertEquals("RETRY_WAIT", d.state)
+                assertEquals(d.sha256, VoiceRecorder.sha256(app.audios.file(d)))
+            }
+            "audio_resume" -> {
+                val id = state.getString("audio_offline")
+                await { app.audios.dao.find(id)?.state == "TRANSCRIBED" }
+                assertEquals("MP03. Les poulpes ont trois cœurs.", app.audios.dao.find(id)!!.receivedText)
+                val before = app.audios.dao.find(id)!!
+                assertEquals("READY", AudioApi(true).status(auth, id).state)
+                assertEquals(1, AudioApi(true).upload(auth, before, app.audios.file(before)).attempts)
             }
             "ai" -> {
                 val api = HttpKnowledgeApi(true)
@@ -182,7 +222,7 @@ class PhoneSyncTest {
                 assertEquals(SyncFailure.CONFLICT, HttpSyncApi(true).send(auth, source, "CREATE"))
                 repo.retryNow(); SyncScheduler.enqueue(app, manual = true)
                 assertEquals(404, get("/api/v1/ingestions/$online").first)
-                assertEquals(1, org.json.JSONArray(get("/api/v1/ingestions").second).length())
+                assertEquals(if (fixture.optBoolean("audio")) 2 else 1, org.json.JSONArray(get("/api/v1/ingestions").second).length())
             }
             "cleanup" -> {
                 // Never replace a server configured by the owner during the test.
@@ -192,8 +232,16 @@ class PhoneSyncTest {
                     val config = api.configuration(auth)
                     api.authorize(auth, config.fingerprint, false, false, false)
                 }
+                for (key in listOf("audio_online", "audio_offline")) {
+                    if (!state.has(key)) continue
+                    val id = state.getString(key)
+                    app.audios.delete(id)
+                    AudioScheduler.enqueue(app, manual = true)
+                    await { app.audios.dao.find(id) == null }
+                    assertEquals(404, get("/api/v1/audio/$id").first)
+                }
                 // Only captures from this harness's random marker are touched.
-                for (key in listOf("online", "offline", "legacy", "ai", "ai_visual")) {
+                for (key in listOf("online", "offline", "legacy", "ai", "ai_visual", "audio_capture")) {
                     if (!state.has(key)) continue
                     val id = state.getString(key)
                     val note = dao.find(id)
@@ -221,4 +269,18 @@ class PhoneSyncTest {
         if (phase != "cleanup") store()
         Unit // JUnit requires a void method, including the file-cleanup branch.
     }
+    private suspend fun createTone(app: MemoPousseApplication): AudioDraft {
+        val d = app.audios.create("fr")
+        val file = java.io.File(app.audios.root, "${d.id}.wav")
+        val samples = 8000
+        val buffer = java.nio.ByteBuffer.allocate(44 + samples * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        buffer.put("RIFF".toByteArray()).putInt(36 + samples * 2).put("WAVEfmt ".toByteArray())
+            .putInt(16).putShort(1).putShort(1).putInt(16000).putInt(32000).putShort(2).putShort(16)
+            .put("data".toByteArray()).putInt(samples * 2)
+        repeat(samples) { buffer.putShort((8000 * kotlin.math.sin(it * .2)).toInt().toShort()) }
+        file.writeBytes(buffer.array())
+        return d.copy(fileName = file.name, mime = "audio/wav", state = "LOCAL", durationMs = 500,
+            size = file.length(), sha256 = VoiceRecorder.sha256(file)).also { app.audios.dao.update(it) }
+    }
+
 }

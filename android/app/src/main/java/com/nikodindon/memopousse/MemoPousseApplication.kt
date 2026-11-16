@@ -1,6 +1,8 @@
 package com.nikodindon.memopousse
 
 import android.app.Application
+import com.nikodindon.memopousse.audio.*
+import kotlinx.coroutines.*
 import com.nikodindon.memopousse.sync.*
 import androidx.room.Room
 import com.nikodindon.memopousse.data.CaptureDatabase
@@ -8,8 +10,11 @@ import com.nikodindon.memopousse.data.CaptureRepository
 
 class MemoPousseApplication : Application() {
     val database by lazy {
-        Room.databaseBuilder(this, CaptureDatabase::class.java, "memopousse.db").addMigrations(CaptureDatabase.MIGRATION_1_2).build()
+        Room.databaseBuilder(this, CaptureDatabase::class.java, "memopousse.db").addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3).build()
     }
+    private val audioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val audios by lazy { AudioRepository(captures, java.io.File(filesDir, "audio")) { AudioScheduler.enqueue(this) } }
+    val voiceRecorder by lazy { VoiceRecorder(this, audios, audioScope) }
     val tokenCipher by lazy { TokenCipher() }
     val captures by lazy { CaptureRepository(database) { SyncScheduler.enqueue(this) } }
     val syncEngine by lazy { SyncEngine(captures, HttpSyncApi(BuildConfig.DEBUG),
@@ -17,5 +22,6 @@ class MemoPousseApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         SyncScheduler.recover(this)
+        AudioScheduler.recover(this)
     }
 }
