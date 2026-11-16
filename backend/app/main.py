@@ -1,3 +1,4 @@
+import asyncio
 import sqlite3
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -20,6 +21,8 @@ from app.models import (
     TombstoneCreate,
 )
 from app.storage import Store
+from app.stt.routes import router as stt_router
+from app.stt.storage import AudioStore
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -30,9 +33,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         application.state.settings = settings or Settings.from_environment()
         application.state.store = Store(application.state.settings.database_path)
         application.state.ai = AIStore(application.state.store, application.state.settings.ai)
+        application.state.audio = AudioStore(
+            application.state.store, application.state.settings.stt
+        )
+        application.state.audio_uploads = asyncio.Semaphore(2)
         yield
 
-    application = FastAPI(title="MemoPousse", version="0.3.0", lifespan=lifespan)
+    application = FastAPI(title="MemoPousse", version="0.4.0", lifespan=lifespan)
 
     def authenticate(
         request: Request,
@@ -51,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     protected = [Depends(authenticate)]
     application.add_exception_handler(Problem, problem_response)
     application.include_router(router(authenticate))
+    application.include_router(stt_router(authenticate))
 
     @application.middleware("http")
     async def privacy_headers(request: Request, call_next):
@@ -75,7 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     raise HTTPException(503, "Database unavailable")
         except sqlite3.Error:
             raise HTTPException(503, "Database unavailable") from None
-        return {"status": "ready", "sync_protocol": 1, "ai_protocol": 1}
+        return {"status": "ready", "sync_protocol": 1, "ai_protocol": 1, "audio_protocol": 1}
 
     @application.post("/api/v1/ingestions", response_model=Capture, dependencies=protected)
     def create_capture(payload: CaptureCreate, response: Response, request: Request, db: database):

@@ -1,0 +1,336 @@
+"""Deterministic synthetic audio only: no personal proxy, model or cloud dependency."""
+
+import hashlib
+import io
+import json
+import math
+import threading
+import wave
+from dataclasses import replace
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.main import create_app
+from app.storage import Store
+from app.stt.config import STTSettings
+from app.stt.engines import FasterWhisperEngine, LiteLLMTranscriptionEngine, Transcript
+from app.stt.media import STTError, inspect_audio
+from app.stt.storage import AudioStore
+from app.stt.worker import STTWorker
+
+TOKEN = "synthetic-stt-" + "x" * 32
+
+
+def tone(silent=False):
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as f:
+        f.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+        f.writeframes(
+            b"".join(
+                int(0 if silent else 8000 * math.sin(i * 0.2)).to_bytes(2, "little", signed=True)
+                for i in range(4000)
+            )
+        )
+    return buffer.getvalue()
+
+
+@pytest.fixture
+def configured(tmp_path):
+    stt = STTSettings(
+        enabled=True, engine="litellm", url="http://127.0.0.1:9/v1", model="synthetic-stt"
+    )
+    settings = Settings(TOKEN, tmp_path / "test.db", stt=stt)
+    with TestClient(create_app(settings)) as client:
+        client.headers["Authorization"] = "Bearer " + TOKEN
+        yield client, client.app.state.audio, settings
+
+
+def upload(client, settings, data=None, id=None, **headers):
+    data = tone() if data is None else data
+    return client.post(
+        "/api/v1/audio/" + (id or str(uuid4())),
+        content=data,
+        headers={
+            "Content-Type": "audio/wav",
+            "X-Audio-SHA256": hashlib.sha256(data).hexdigest(),
+            "X-STT-Consent": "true",
+            "X-STT-Provider": settings.stt.fingerprint,
+            "X-Audio-Language": "fr",
+            **headers,
+        },
+    )
+
+
+class FakeTranscriptionEngine:
+    def __init__(self, text="  Les poulpes ont trois cœurs. 🌱\n", failure=None):
+        self.text, self.failure, self.calls = text, failure, 0
+
+    def transcribe(self, *args):
+        self.calls += 1
+        if self.failure:
+            raise STTError(self.failure)
+        return Transcript(self.text, "fr")
+
+
+def test_upload_worker_restart_and_idempotence(configured):
+    client, audio, settings = configured
+    id = str(uuid4())
+    assert upload(client, settings, id=id).status_code == 201
+    assert upload(client, settings, id=id).status_code == 200
+    reopened = AudioStore(Store(settings.database_path), settings.stt)
+    fake = FakeTranscriptionEngine()
+    worker = STTWorker(reopened, fake)
+    assert worker.run_once() and not worker.run_once()
+    result = client.get(f"/api/v1/audio/{id}/transcription").json()
+    assert result["state"] == "READY" and result["text"] == fake.text
+    assert result["model"] == "synthetic-stt" and fake.calls == 1
+    assert client.get("/api/v1/ingestions").json() == []  # Approval belongs to Android.
+    assert upload(client, settings, id=id).status_code == 200
+    assert not worker.run_once()
+    assert TOKEN not in json.dumps(result) and "filename" not in result
+
+
+@pytest.mark.parametrize(
+    "headers,expected",
+    [
+        ({"Authorization": ""}, 401),
+        ({"X-STT-Consent": "false"}, 422),
+        ({"X-STT-Provider": "a" * 64}, 409),
+        ({"X-Audio-SHA256": "b" * 64}, 422),
+        ({"Content-Type": "audio/mp4"}, 422),
+        ({"X-Audio-Language": "bad language"}, 422),
+        ({"Content-Length": "9000000"}, 413),
+    ],
+)
+def test_upload_rejections(configured, headers, expected):
+    client, _, settings = configured
+    assert upload(client, settings, **headers).status_code == expected
+
+
+def test_corrupt_format_and_collision(configured):
+    client, _, settings = configured
+    assert upload(client, settings, data=b"not audio" * 5).status_code == 422
+    id = str(uuid4())
+    assert upload(client, settings, id=id).status_code == 201
+    assert upload(client, settings, id=id, data=tone(silent=True)).status_code == 409
+
+
+def test_disabled_and_cloud_consent(configured):
+    client, audio, settings = configured
+    audio.settings = replace(settings.stt, enabled=False)
+    assert upload(client, replace(settings, stt=audio.settings)).status_code == 503
+    audio.settings = replace(settings.stt, kind="cloud", url="https://example.net/v1")
+    cloud = replace(settings, stt=audio.settings)
+    assert upload(client, cloud).status_code == 422
+    assert upload(client, cloud, **{"X-STT-Cloud-Consent": "true"}).status_code == 201
+
+
+def test_delete_before_creation_and_late_result(configured):
+    client, audio, settings = configured
+    id = str(uuid4())
+    assert client.delete("/api/v1/audio/" + id).status_code == 204
+    assert upload(client, settings, id=id).status_code == 410
+    id = str(uuid4())
+    assert upload(client, settings, id=id).status_code == 201
+    job = audio.claim()
+    assert job and audio.claim() is None
+    assert client.delete("/api/v1/audio/" + id).status_code == 204
+    audio.finish(job, Transcript("late synthetic result"))
+    assert client.get("/api/v1/audio/" + id).status_code == 404
+    assert upload(client, settings, id=id).status_code == 410
+    assert client.delete("/api/v1/audio/" + id).status_code == 204
+    assert not list(audio.root.glob("*.audio"))
+
+
+@pytest.mark.parametrize(
+    "failure", ["TIMEOUT", "RATE_LIMIT", "UNAVAILABLE", "AUTH", "INVALID_RESPONSE"]
+)
+def test_retry_is_bounded_and_errors_redacted(configured, failure):
+    client, audio, settings = configured
+    id = str(uuid4())
+    upload(client, settings, id=id)
+    now = [1000.0]
+    audio.clock = lambda: now[0]
+    fake = FakeTranscriptionEngine(failure=failure)
+    worker = STTWorker(audio, fake)
+    assert worker.run_once()
+    temporary = failure in {"TIMEOUT", "RATE_LIMIT", "UNAVAILABLE"}
+    assert audio.status(id)["state"] == ("RETRY_WAIT" if temporary else "ACTION_REQUIRED")
+    assert not worker.run_once()
+    now[0] += 1000
+    if temporary:
+        assert worker.run_once()
+    now[0] += 1000
+    assert not worker.run_once()
+    assert audio.status(id)["state"] == "ACTION_REQUIRED"
+    assert fake.calls == (2 if temporary else 1)
+
+
+def test_interrupted_lease_recovery_and_old_response_fenced(configured):
+    client, audio, settings = configured
+    id = str(uuid4())
+    upload(client, settings, id=id)
+    now = [1000.0]
+    audio.clock = lambda: now[0]
+    old = audio.claim()
+    assert old
+    now[0] += settings.stt.timeout + 16
+    newer = audio.claim()
+    assert newer and newer["lease_token"] != old["lease_token"]
+    audio.finish(old, Transcript("old"))
+    assert audio.status(id)["state"] == "RUNNING"
+    audio.finish(newer, Transcript("new"))
+    assert audio.status(id)["text"] == "new"
+
+
+def test_destination_change_stops_job_and_result(configured):
+    client, audio, settings = configured
+    id = str(uuid4())
+    upload(client, settings, id=id)
+    job = audio.claim()
+    audio.settings = replace(settings.stt, model="another-model")
+    audio.finish(job, Transcript("must not publish"))
+    assert audio.status(id)["state"] == "ACTION_REQUIRED"
+    assert audio.status(id)["text"] == ""
+
+
+def test_daily_budget_survives_deletion(configured):
+    client, audio, settings = configured
+    audio.settings = replace(settings.stt, daily_limit=1)
+    ids = [str(uuid4()), str(uuid4())]
+    for id in ids:
+        assert upload(client, replace(settings, stt=audio.settings), id=id).status_code == 201
+    job = audio.claim()
+    audio.delete(job["id"])
+    audio.finish(job, Transcript("late"))
+    assert audio.claim() is None
+
+
+def test_migration_v3_preserves_sources_and_tombstones(configured):
+    client, audio, settings = configured
+    id = str(uuid4())
+    assert (
+        client.post(
+            "/api/v1/ingestions",
+            json={"id": id, "original_text": "  Une source 🌱 日本\n", "language": "fr"},
+        ).status_code
+        == 201
+    )
+    with audio.store.connect() as db:
+        db.execute("PRAGMA user_version=3")
+        for table in [
+            "stt_runs",
+            "audio_drafts",
+            "audio_tombstones",
+            "stt_worker_slot",
+            "stt_daily_usage",
+        ]:
+            db.execute("DROP TABLE " + table)
+    for _ in range(2):
+        migrated = Store(settings.database_path)
+        with migrated.connect() as db:
+            assert db.execute("PRAGMA user_version").fetchone()[0] == 4
+            assert (
+                db.execute("SELECT original_text FROM captures WHERE id=?", (id,)).fetchone()[0]
+                == "  Une source 🌱 日本\n"
+            )
+            assert db.execute("SELECT count(*) FROM sync_tombstones").fetchone()[0] == 0
+
+
+def test_silence_and_missing_whisper_never_download(configured, tmp_path):
+    _, _, settings = configured
+    file = tmp_path / "synthetic.wav"
+    file.write_bytes(tone(True))
+    assert inspect_audio(file, "audio/wav", decode=True)[1]
+    engine = FasterWhisperEngine(replace(settings.stt, model_path=str(tmp_path / "absent")))
+    with pytest.raises(STTError, match="MODEL_UNAVAILABLE"):
+        engine.transcribe(file, "fr", "audio/wav")
+
+
+@pytest.fixture
+def wire(tmp_path):
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            server.calls += 1
+            server.payload = self.rfile.read(int(self.headers["Content-Length"]))
+            server.path = self.path
+            server.auth = self.headers.get("Authorization")
+            self.send_response(server.code)
+            self.send_header("Location", "http://example.net/forbidden")
+            self.send_header("Content-Length", str(len(server.body)))
+            self.end_headers()
+            self.wfile.write(server.body)
+
+        def log_message(self, *_):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.code, server.body, server.calls = 200, '{"text":"Source synthétique 🌱"}'.encode(), 0
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    settings = STTSettings(
+        enabled=True,
+        engine="litellm",
+        url=f"http://127.0.0.1:{server.server_port}/v1",
+        model="exact-stt-id",
+        key="synthetic-test-only",
+    )
+    file = tmp_path / "tone.wav"
+    file.write_bytes(tone())
+    yield server, LiteLLMTranscriptionEngine(settings), file
+    server.shutdown()
+    server.server_close()
+    thread.join(2)
+
+
+def test_streaming_multipart_exact_model_and_key_backend_only(wire):
+    server, engine, file = wire
+    assert engine.transcribe(file, "fr", "audio/wav").text == "Source synthétique 🌱"
+    assert server.path == "/v1/audio/transcriptions" and server.calls == 1
+    assert server.auth == "Bearer synthetic-test-only"
+    assert b"exact-stt-id" in server.payload and file.read_bytes() in server.payload
+    assert b'name="language"\r\n\r\nfr' in server.payload
+    assert str(file).encode() not in server.payload
+
+
+@pytest.mark.parametrize(
+    "status,code",
+    [
+        (401, "AUTH"),
+        (403, "AUTH"),
+        (404, "MODEL_OR_ROUTE"),
+        (413, "SIZE"),
+        (429, "RATE_LIMIT"),
+        (500, "UNAVAILABLE"),
+        (302, "REDIRECT"),
+    ],
+)
+def test_http_status_no_retry_no_secret_response(wire, status, code):
+    server, engine, file = wire
+    server.code, server.body = status, b"private upstream error"
+    with pytest.raises(STTError) as failure:
+        engine.transcribe(file, "", "audio/wav")
+    assert str(failure.value) == code and server.calls == 1
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"bad",
+        b"[]",
+        b"{}",
+        b'{"text":42}',
+        b'{"text":"a","text":"b"}',
+        b'{"text":"\\u0000"}',
+        b'{"text":"' + b"a" * 262145,
+    ],
+)
+def test_invalid_response_not_published(wire, body):
+    server, engine, file = wire
+    server.body = body
+    with pytest.raises(STTError, match="INVALID_RESPONSE"):
+        engine.transcribe(file, "", "audio/wav")

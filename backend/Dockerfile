@@ -3,6 +3,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MEMOPOUSSE_DATABASE_PATH=/data/
 WORKDIR /service
 COPY pyproject.toml ./
 COPY app ./app
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir . && useradd --uid 10001 --create-home memo && mkdir /data && chown memo:memo /data
 USER memo
 EXPOSE 8000
