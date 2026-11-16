@@ -184,4 +184,6 @@
     <string name="audio_state_transcribed">Transcript received — approval required</string>
     <string name="audio_state_approved">Discovery approved, audio kept</string>
     <string name="audio_state_action">Action required — audio kept</string>
+    <string name="audio_cancel_recording">Cancel recording</string>
+    <string name="audio_cancel_help">Stop the microphone and delete this unsent recording?</string>
 </resources>

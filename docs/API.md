@@ -177,7 +177,7 @@ Upload : Content-Type audio/mp4 ou audio/wav (audio/x-wav accepté),
 L’UUID est une clé idempotente ; contenu/langue/destination différents → 409.
 Le multipart est utilisé **du worker vers le fournisseur**, pas pour l’upload Android.
 
-401 auth, 404 audio absent, 409 collision/destination changée/travail actif,
+401 auth, 404 audio absent, 408 upload au-delà de 120 s, 409 collision/destination changée/travail actif,
 410 UUID supprimé, 413 taille/durée, 422 format/hash/accord invalide,
 429 upload/file/budget/cooldown, 503 STT non configuré/base inaccessible,
 507 stockage insuffisant. Les erreurs exposent seulement un code maîtrisé.

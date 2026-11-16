@@ -8,7 +8,7 @@ signalés ; les fichiers valides ne sont pas effacés sur une panne.
 
 Après accord par brouillon : WorkManager envoie au seul backend MemoPousse configuré.
 L’UUID et le SHA-256 rendent l’upload idempotent. Le backend écrit en streaming dans
-un temporaire, valide le conteneur, puis finalise le fichier et la file SQLite v4.
+un temporaire (upload limité à 120 s), valide le conteneur, puis finalise le fichier et la file SQLite v4.
 Un worker STT séparé réserve avec lease/token, sans verrou pendant le réseau ou le
 modèle local. Réponses tardives après suppression refusées ; tombstones permanents.
 

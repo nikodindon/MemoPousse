@@ -402,3 +402,39 @@ def test_corrupt_declared_wav_and_true_streaming_limit(configured):
 
     result = client.post("/api/v1/audio/" + str(uuid4()), content=chunks(), headers=headers)
     assert result.status_code == 413
+
+
+def test_slow_upload_expires_without_file_or_job(configured, monkeypatch):
+    import asyncio
+
+    import httpx
+
+    client, audio, settings = configured
+    monkeypatch.setattr("app.stt.routes.UPLOAD_TIMEOUT", 0.02)
+
+    async def run():
+        async def slow():
+            yield b"RIFF"
+            await asyncio.sleep(0.2)
+            yield b"never accepted"
+
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=client.app), base_url="http://test"
+        ) as transport:
+            return await transport.post(
+                "/api/v1/audio/" + str(uuid4()),
+                content=slow(),
+                headers={
+                    "Authorization": "Bearer " + TOKEN,
+                    "Content-Type": "audio/wav",
+                    "X-Audio-SHA256": "a" * 64,
+                    "X-STT-Consent": "true",
+                    "X-STT-Provider": settings.stt.fingerprint,
+                },
+            )
+
+    response = asyncio.run(run())
+    assert response.status_code == 408
+    assert not list(audio.root.iterdir())
+    with audio.store.connect() as db:
+        assert db.execute("SELECT count(*) FROM audio_drafts").fetchone()[0] == 0

@@ -45,9 +45,10 @@ fun AudioScreen(app: MemoPousseApplication, language: String, focusCapture: Stri
     var selectedId by rememberSaveable(focusCapture) { mutableStateOf<String?>(null) }
     var cloud by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmCancel by remember { mutableStateOf(false) }
     var elapsed by remember { mutableLongStateOf(0) }
     val selected = drafts.find { it.id == selectedId }
-    LaunchedEffect(active) { if (active != null) selectedId = active }
+    LaunchedEffect(active) { if (active != null) selectedId = active else confirmCancel = false }
     LaunchedEffect(drafts.map { it.id }, focusCapture) {
         if (selectedId == null) selectedId = drafts.find { it.captureId == focusCapture }?.id ?: drafts.firstOrNull()?.id
     }
@@ -78,6 +79,11 @@ fun AudioScreen(app: MemoPousseApplication, language: String, focusCapture: Stri
             item {
                 if (active == null) Button(enabled = !busy, onClick = { permission.launch(Manifest.permission.RECORD_AUDIO) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.audio_start)) }
                 else Button(onClick = { model.recorder.stop() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.audio_stop)) }
+            }
+            if (active != null) item {
+                OutlinedButton(onClick = { confirmCancel = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.audio_cancel_recording))
+                }
             }
             if (recorderError.isNotEmpty()) item { Text(stringResource(if (recorderError == "PERMISSION") R.string.audio_permission_denied else R.string.audio_recording_error)) }
             if (busy) item { CircularProgressIndicator() }
@@ -132,6 +138,11 @@ fun AudioScreen(app: MemoPousseApplication, language: String, focusCapture: Stri
             }
         }
     }
+    if (confirmCancel && active != null) AlertDialog(onDismissRequest = { confirmCancel = false },
+        title = { Text(stringResource(R.string.audio_cancel_recording)) },
+        text = { Text(stringResource(R.string.audio_cancel_help)) },
+        confirmButton = { TextButton(onClick = { model.recorder.cancel(); selectedId = null; confirmCancel = false }) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton(onClick = { confirmCancel = false }) { Text(stringResource(R.string.cancel)) } })
     if (confirmDelete && selected != null) AlertDialog(onDismissRequest = { confirmDelete = false },
         title = { Text(stringResource(R.string.audio_delete)) }, text = { Text(stringResource(R.string.audio_delete_help)) },
         confirmButton = { TextButton(onClick = { model.delete(selected.id); selectedId = null; confirmDelete = false }) { Text(stringResource(R.string.delete)) } },

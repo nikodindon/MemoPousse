@@ -87,6 +87,16 @@ class VoiceRecorder(private val context: Context, private val repository: AudioR
         finally { instance.release(); _active.value = null }
         if (draft != null) finalize(draft, repository.file(draft))
     } } }
+    fun cancel() { scope.launch { mutex.withLock {
+        val instance = recorder ?: return@withLock
+        val draft = current
+        recorder = null; current = null
+        try { instance.stop() } catch (_: RuntimeException) { /* Explicitly discarded. */ }
+        finally { instance.release(); _active.value = null }
+        if (draft != null) {
+            try { repository.delete(draft.id) } catch (_: Exception) { error.value = "RECORDING" }
+        }
+    } } }
     private suspend fun finalize(draft: AudioDraft, file: File) {
         try {
             val meta = MediaMetadataRetriever()

@@ -20,7 +20,7 @@ qu’après approbation explicite. Worker STT durable séparé, adaptateurs Lite
 et faster-whisper facultatif sans téléchargement implicite. Captures texte et sync
 fonctionnent toujours sans STT.
 
-Validation technique : 52 JVM, 28 tests Room sur Android 15 ; parcours physique WAV
+Validation technique : 52 JVM, 29 tests Room sur Android 15 ; parcours physique WAV
 synthétique → API/worker → correction → capture/sync, panne et arrêt réel du processus
 réussis. Docker isolé API + workers IA/STT + faux fournisseurs réussi. Les contrôles
 visuels du microphone sont détaillés dans [ANDROID_VALIDATION](docs/ANDROID_VALIDATION.md).

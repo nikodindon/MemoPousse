@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import os
 import re
@@ -11,6 +12,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from starlette.concurrency import run_in_threadpool
 
 from app.stt.media import MAX_BYTES, STTError, inspect_audio
+
+UPLOAD_TIMEOUT = 120
 
 
 def router(authenticate):
@@ -50,12 +53,13 @@ def router(authenticate):
             digest = hashlib.sha256()
             try:
                 with os.fdopen(fd, "wb") as file:
-                    async for chunk in request.stream():
-                        size += len(chunk)
-                        if size > MAX_BYTES:
-                            raise HTTPException(413, "SIZE")
-                        digest.update(chunk)
-                        await run_in_threadpool(file.write, chunk)
+                    async with asyncio.timeout(UPLOAD_TIMEOUT):
+                        async for chunk in request.stream():
+                            size += len(chunk)
+                            if size > MAX_BYTES:
+                                raise HTTPException(413, "SIZE")
+                            digest.update(chunk)
+                            await run_in_threadpool(file.write, chunk)
                     await run_in_threadpool(file.flush)
                     await run_in_threadpool(os.fsync, file.fileno())
                 if digest.hexdigest() != sha:
@@ -81,6 +85,8 @@ def router(authenticate):
                 raise HTTPException(
                     413 if error.code in {"SIZE", "DURATION"} else 422, error.code
                 ) from None
+            except TimeoutError:
+                raise HTTPException(408, "UPLOAD_TIMEOUT") from None
             except OSError:
                 raise HTTPException(507, "AUDIO_STORAGE") from None
             except sqlite3.Error:

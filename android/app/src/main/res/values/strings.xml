@@ -184,4 +184,6 @@
     <string name="audio_state_transcribed">Transcription reçue — à approuver</string>
     <string name="audio_state_approved">Découverte approuvée, audio conservé</string>
     <string name="audio_state_action">Action nécessaire — audio conservé</string>
+    <string name="audio_cancel_recording">Annuler l\'enregistrement</string>
+    <string name="audio_cancel_help">Arrêter le microphone et supprimer cet enregistrement non envoyé ?</string>
 </resources>
