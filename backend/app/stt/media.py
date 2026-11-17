@@ -105,7 +105,7 @@ def inspect_audio(path: Path, mime: str, decode=False):
             pcm.frombytes(decoded.stdout)
             if len(pcm) > MAX_SECONDS * 16000:
                 raise STTError("DURATION")
-            if max(abs(n) for n in pcm) < 128:
+            if max(abs(n) for n in pcm) == 0:
                 return duration, True
         return duration, False
     except STTError:

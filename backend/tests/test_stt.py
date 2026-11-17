@@ -235,7 +235,7 @@ def test_migration_v3_preserves_sources_and_tombstones(configured):
     for _ in range(2):
         migrated = Store(settings.database_path)
         with migrated.connect() as db:
-            assert db.execute("PRAGMA user_version").fetchone()[0] == 4
+            assert db.execute("PRAGMA user_version").fetchone()[0] == Store.schema_version
             assert (
                 db.execute("SELECT original_text FROM captures WHERE id=?", (id,)).fetchone()[0]
                 == "  Une source 🌱 日本\n"
@@ -438,3 +438,126 @@ def test_slow_upload_expires_without_file_or_job(configured, monkeypatch):
     assert not list(audio.root.iterdir())
     with audio.store.connect() as db:
         assert db.execute("SELECT count(*) FROM audio_drafts").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"beam_size": 5},
+        {"cpu_threads": 4},
+        {"vad": False},
+        {"profile": "FAST"},
+        {"model_revision": "fixed-revision"},
+    ],
+)
+def test_profile_parameters_change_consent_fingerprint(configured, change):
+    _, _, settings = configured
+    assert replace(settings.stt, **change).fingerprint != settings.stt.fingerprint
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"beam_size": 0},
+        {"beam_size": 6},
+        {"cpu_threads": 0},
+        {"cpu_threads": 9},
+        {"vad": "yes"},
+        {"profile": "silent-switch"},
+    ],
+)
+def test_profile_parameter_bounds(change):
+    with pytest.raises(ValueError):
+        STTSettings(**change)
+
+
+def test_configuration_snapshot_survives_admin_change_and_migration_v4(configured):
+    client, audio, settings = configured
+    id = str(uuid4())
+    assert upload(client, settings, id=id).status_code == 201
+    original = audio.status(id)["parameters"]
+    audio.settings = replace(settings.stt, beam_size=5, profile="MEDIUM")
+    result = audio.status(id)
+    assert result["parameters"] == original
+    assert result["state"] == "ACTION_REQUIRED" and result["error_code"] == "PROVIDER_CHANGED"
+    assert "model_path" not in original and "key" not in original
+    with audio.store.connect() as db:
+        db.execute("DROP TABLE stt_configurations")
+        db.execute("PRAGMA user_version=4")
+    for _ in range(2):
+        reopened = AudioStore(Store(settings.database_path), settings.stt)
+        assert reopened.status(id)["sha256"] == result["sha256"]
+        assert (
+            reopened.status(id)["parameters"] == {}
+        )  # Unknown legacy provenance is never invented.
+
+
+def test_quiet_nonzero_pcm_is_not_misclassified_as_digital_silence(tmp_path):
+    data = io.BytesIO()
+    with wave.open(data, "wb") as f:
+        f.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+        f.writeframes(
+            b"".join(
+                int(50 * math.sin(i * 0.2)).to_bytes(2, "little", signed=True) for i in range(4000)
+            )
+        )
+    path = tmp_path / "quiet.wav"
+    path.write_bytes(data.getvalue())
+    assert inspect_audio(path, "audio/wav", decode=True)[1] is False
+
+
+def test_whisper_parameters_and_offline_loading_without_real_dependency(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    calls = []
+
+    class FakeModel:
+        def __init__(self, path, **kwargs):
+            calls.append((path, kwargs))
+
+        def transcribe(self, audio, **kwargs):
+            calls.append(kwargs)
+            return iter([types.SimpleNamespace(text=" 日本 ")]), types.SimpleNamespace(
+                language="ja"
+            )
+
+    module = types.ModuleType("faster_whisper")
+    module.WhisperModel = FakeModel
+    decoder = types.ModuleType("faster_whisper.audio")
+    decoder.decode_audio = lambda *a, **k: [0.1]
+    monkeypatch.setitem(sys.modules, "faster_whisper", module)
+    monkeypatch.setitem(sys.modules, "faster_whisper.audio", decoder)
+    (tmp_path / "model.bin").touch()
+    settings = STTSettings(
+        enabled=True,
+        engine="faster_whisper",
+        model="test",
+        model_path=str(tmp_path),
+        beam_size=5,
+        cpu_threads=4,
+        vad=False,
+    )
+    engine = FasterWhisperEngine(settings)
+    assert engine.transcribe(tmp_path / "test.wav", "ja", "audio/wav").text == "日本"
+    assert engine.transcribe(tmp_path / "test.wav", "", "audio/wav").language == "ja"
+    assert calls[0][1] == dict(
+        device="cpu", compute_type="int8", local_files_only=True, cpu_threads=4, num_workers=1
+    )
+    assert calls[1] == dict(
+        language="ja",
+        task="transcribe",
+        vad_filter=False,
+        condition_on_previous_text=False,
+        beam_size=5,
+    )
+    assert calls[2]["language"] is None
+    assert (
+        len(calls) == 3
+    )  # Cache only within this explicit instance; supervised jobs use new processes.
+    assert set(engine.last_metrics) == {
+        "load_seconds",
+        "decode_seconds",
+        "inference_seconds",
+        "total_seconds",
+    }

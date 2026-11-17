@@ -23,6 +23,11 @@ class STTSettings:
     daily_limit: int = 100
     queue_limit: int = 100
     max_attempts: int = 2
+    profile: str = "CUSTOM"
+    beam_size: int = 1
+    cpu_threads: int = 2
+    vad: bool = True
+    model_revision: str = ""
 
     def __post_init__(self):
         if (
@@ -32,6 +37,14 @@ class STTSettings:
             or not 1 <= self.daily_limit <= 1000
             or not 1 <= self.queue_limit <= 1000
             or not 1 <= self.max_attempts <= 2
+            or self.profile not in {"CUSTOM", "FAST", "MEDIUM"}
+            or type(self.beam_size) is not int
+            or not 1 <= self.beam_size <= 5
+            or type(self.cpu_threads) is not int
+            or not 1 <= self.cpu_threads <= 8
+            or type(self.vad) is not bool
+            or len(self.model_revision) > 80
+            or any(ord(c) < 32 for c in self.model_revision)
             or len(self.model) > 200
             or any(ord(c) < 32 for c in self.model)
             or self.device not in {"cpu", "cuda"}
@@ -72,8 +85,23 @@ class STTSettings:
             self.model_path,
             self.device,
             self.compute_type,
+            self.parameters(),
         ]
         return hashlib.sha256(json.dumps(values).encode()).hexdigest()
+
+    def parameters(self):
+        return {
+            "profile": self.profile,
+            "model": self.model,
+            "model_revision": self.model_revision,
+            "device": self.device,
+            "compute_type": self.compute_type,
+            "beam_size": self.beam_size,
+            "cpu_threads": self.cpu_threads,
+            "vad": self.vad,
+            "condition_on_previous_text": False,
+            "task": "transcribe",
+        }
 
     @classmethod
     def from_environment(cls):
@@ -97,4 +125,9 @@ class STTSettings:
             daily_limit=int(os.environ.get("MEMOPOUSSE_STT_DAILY_LIMIT", "100")),
             queue_limit=int(os.environ.get("MEMOPOUSSE_STT_QUEUE_LIMIT", "100")),
             max_attempts=int(os.environ.get("MEMOPOUSSE_STT_MAX_ATTEMPTS", "2")),
+            profile=os.environ.get("MEMOPOUSSE_STT_PROFILE", "CUSTOM"),
+            beam_size=int(os.environ.get("MEMOPOUSSE_STT_BEAM_SIZE", "1")),
+            cpu_threads=int(os.environ.get("MEMOPOUSSE_STT_CPU_THREADS", "2")),
+            vad=flag("MEMOPOUSSE_STT_VAD", True),
+            model_revision=os.environ.get("MEMOPOUSSE_STT_MODEL_REVISION", ""),
         )

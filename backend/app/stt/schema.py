@@ -32,3 +32,9 @@ def migrate(db):
         "CREATE TABLE IF NOT EXISTS stt_daily_usage (day INTEGER PRIMARY KEY,"
         "attempts INTEGER NOT NULL DEFAULT 0)"
     )
+
+    # v5: immutable public configuration snapshots, no credentials or private paths.
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS stt_configurations "
+        "(fingerprint TEXT PRIMARY KEY, parameters_json TEXT NOT NULL)"
+    )

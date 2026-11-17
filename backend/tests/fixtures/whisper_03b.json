@@ -1,0 +1,13 @@
+{
+  "version": "whisper-03b-1",
+  "cases": [
+    {"id":"A1","reference":"Aujourd'hui, j'ai appris que les poulpes possèdent trois cœurs.","expected_language":"fr","difficulty":"simple French"},
+    {"id":"A2","reference":"J'aimerais comprendre pourquoi certaines étoiles deviennent des supernovas.","expected_language":"fr","difficulty":"question and intention"},
+    {"id":"A3","reference":"Les chauves-souris ne sont pas aveugles.","expected_language":"fr","difficulty":"negation"},
+    {"id":"A4","reference":"Le Japon compte quarante-sept préfectures et le mont Fuji culmine à trois mille sept cent soixante-seize mètres.","expected_language":"fr","difficulty":"numbers"},
+    {"id":"A5","reference":"Je veux mieux comprendre Kubernetes, les conteneurs Docker et les modèles de langage quantifiés.","expected_language":"fr","difficulty":"technical vocabulary"},
+    {"id":"A6","reference":"今日は新しいことを学びました。","expected_language":"ja","difficulty":"Japanese"},
+    {"id":"A7","reference":"J'apprends une expression japonaise : 今日は新しいことを学びました。","expected_language":"mixed-fr-ja","difficulty":"code switching; preserve both scripts"},
+    {"id":"A8","reference":"","expected_language":"none","difficulty":"digital silence and seeded breath-like noise"}
+  ]
+}

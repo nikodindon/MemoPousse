@@ -10,7 +10,7 @@ import socket
 import ssl
 import sys
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 from urllib.parse import urlsplit
@@ -25,6 +25,7 @@ class Transcript:
     text: str
     language: str = ""
     reported_model: str = ""
+    metrics: dict = field(default_factory=dict)
 
 
 class TranscriptionEngine(Protocol):
@@ -138,36 +139,52 @@ class LiteLLMTranscriptionEngine:
 class FasterWhisperEngine:
     def __init__(self, settings):
         self.settings = settings
+        self._model = None
+        self.last_metrics = {}
 
     def transcribe(self, path, language, mime):
+        started = time.monotonic()
         model_path = Path(self.settings.model_path)
         if not model_path.is_dir() or not (model_path / "model.bin").is_file():
             raise STTError("MODEL_UNAVAILABLE")
         try:
             from faster_whisper import WhisperModel
+            from faster_whisper.audio import decode_audio
         except ImportError:
             raise STTError("ENGINE_UNAVAILABLE") from None
         try:
-            model = WhisperModel(
-                str(model_path),
-                device=self.settings.device,
-                compute_type=self.settings.compute_type,
-                local_files_only=True,
-                cpu_threads=2,
-                num_workers=1,
-            )
-            segments, info = model.transcribe(
-                str(path),
+            load_started = time.monotonic()
+            if self._model is None:
+                self._model = WhisperModel(
+                    str(model_path),
+                    device=self.settings.device,
+                    compute_type=self.settings.compute_type,
+                    local_files_only=True,
+                    cpu_threads=self.settings.cpu_threads,
+                    num_workers=1,
+                )
+            loaded = time.monotonic()
+            audio = decode_audio(str(path), sampling_rate=16000)
+            decoded = time.monotonic()
+            segments, info = self._model.transcribe(
+                audio,
                 language=language or None,
                 task="transcribe",
-                vad_filter=True,
+                vad_filter=self.settings.vad,
                 condition_on_previous_text=False,
-                beam_size=1,
+                beam_size=self.settings.beam_size,
             )
             text = " ".join(s.text.strip() for s in segments).strip()
             if len(text) > 20000:
                 raise STTError("INVALID_RESPONSE")
-            return Transcript(text, info.language)
+            finished = time.monotonic()
+            self.last_metrics = {
+                "load_seconds": loaded - load_started,
+                "decode_seconds": decoded - loaded,
+                "inference_seconds": finished - decoded,
+                "total_seconds": finished - started,
+            }
+            return Transcript(text, info.language, metrics=self.last_metrics)
         except STTError:
             raise
         except Exception:
