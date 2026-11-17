@@ -79,4 +79,18 @@ class AudioApiTest {
         assertThrows(Exception::class.java) { AudioApi(false).status(auth, id) }
         assertEquals(0, calls)
     }
+    @Test fun uploadUsesOnlyExplicitLanguageChoice() {
+        val file = File.createTempFile("synthetic", ".wav")
+        try {
+            file.writeText("synthetic audio fixture")
+            for (code in listOf("fr", "ja")) {
+                server.handler = {
+                    assertEquals(code, it.headers["x-audio-language"])
+                    Reply(201, reply().toString())
+                }
+                api.upload(auth, AudioDraft(id, "$id.wav", 1, "fr", UUID.randomUUID().toString(),
+                    requestedLanguage = code, sha256 = sha, providerFingerprint = fp), file)
+            }
+        } finally { file.delete() }
+    }
 }

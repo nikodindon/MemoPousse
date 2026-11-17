@@ -518,14 +518,14 @@ def test_whisper_parameters_and_offline_loading_without_real_dependency(tmp_path
 
         def transcribe(self, audio, **kwargs):
             calls.append(kwargs)
-            return iter([types.SimpleNamespace(text=" 日本 ")]), types.SimpleNamespace(
-                language="ja"
-            )
+            return iter(
+                [types.SimpleNamespace(text=" 日本 ", start=0.1, end=0.2)]
+            ), types.SimpleNamespace(language="ja", duration_after_vad=0.15)
 
     module = types.ModuleType("faster_whisper")
     module.WhisperModel = FakeModel
     decoder = types.ModuleType("faster_whisper.audio")
-    decoder.decode_audio = lambda *a, **k: [0.1]
+    decoder.decode_audio = lambda *a, **k: [0.1] * 16000
     monkeypatch.setitem(sys.modules, "faster_whisper", module)
     monkeypatch.setitem(sys.modules, "faster_whisper.audio", decoder)
     for name in ("model.bin", "config.json", "tokenizer.json"):
@@ -556,7 +556,16 @@ def test_whisper_parameters_and_offline_loading_without_real_dependency(tmp_path
     assert (
         len(calls) == 3
     )  # Cache only within this explicit instance; supervised jobs use new processes.
+    assert engine.last_metrics["segment_count"] == 1
+    assert engine.last_metrics["segments"][0]["start"] == 0.1
+    assert engine.last_metrics["segments"][0]["end"] == 0.2
+    assert engine.last_metrics["segments"][0]["temperature"] is None
+    assert engine.last_metrics["audio_seconds"] == 1.0
     assert set(engine.last_metrics) == {
+        "segment_count",
+        "segments",
+        "audio_seconds",
+        "vad_audio_seconds",
         "load_seconds",
         "decode_seconds",
         "inference_seconds",

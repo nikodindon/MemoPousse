@@ -179,11 +179,29 @@ class FasterWhisperEngine:
                 condition_on_previous_text=False,
                 beam_size=self.settings.beam_size,
             )
-            text = " ".join(s.text.strip() for s in segments).strip()
+            collected = list(segments)
+            text = " ".join(s.text.strip() for s in collected).strip()
             if len(text) > 20000:
                 raise STTError("INVALID_RESPONSE")
             finished = time.monotonic()
             self.last_metrics = {
+                "segment_count": len(collected),
+                "segments": [
+                    {
+                        name: getattr(s, name, None)
+                        for name in (
+                            "start",
+                            "end",
+                            "temperature",
+                            "avg_logprob",
+                            "no_speech_prob",
+                            "compression_ratio",
+                        )
+                    }
+                    for s in collected
+                ],
+                "audio_seconds": len(audio) / 16000,
+                "vad_audio_seconds": getattr(info, "duration_after_vad", None),
                 "load_seconds": loaded - load_started,
                 "decode_seconds": decoded - loaded,
                 "inference_seconds": finished - decoded,

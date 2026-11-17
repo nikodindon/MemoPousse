@@ -24,7 +24,7 @@ class AudioPersistenceTest {
     private lateinit var repo: AudioRepository
     private fun open() {
         db = Room.databaseBuilder(context, CaptureDatabase::class.java, name)
-            .addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3).build()
+            .addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3, CaptureDatabase.MIGRATION_3_4).build()
         repo = AudioRepository(CaptureRepository(db), root)
     }
     @Before fun setup() { open() }
@@ -143,5 +143,68 @@ class AudioPersistenceTest {
         assertEquals(2, db.captures().find(id)!!.remoteRevision)
         assertEquals(1, db.captures().operations().single().attempts)
         assertTrue(repo.all.first().isEmpty())
+    }
+    @Test fun languageCorrectionSurvivesRefreshAndCannotChangeApprovedCapture() = runBlocking {
+        val d = draft().copy(sha256 = "a".repeat(64), providerFingerprint = "b".repeat(64))
+        repo.dao.update(d)
+        val reply = SttReply(d.id, d.sha256, d.providerFingerprint, "READY", "Wrong result", "", detectedLanguage = "cs")
+        repo.applyReply(d.id, reply)
+        repo.selectLanguage(d.id, "fr")
+        repo.edit(d.id, "Ma correction")
+        repo.applyReply(d.id, reply)
+        val saved = repo.dao.find(d.id)!!
+        assertEquals("cs", saved.detectedLanguage)
+        assertEquals("fr", saved.language)
+        assertEquals("Ma correction", saved.editedText)
+        val id = repo.approve(d.id, saved.editedText)
+        try { repo.selectLanguage(d.id, "ja"); fail("Approved source must remain unchanged") } catch (_: IllegalStateException) { }
+        assertEquals("fr", db.captures().find(id)!!.language)
+        assertEquals("Ma correction", db.captures().find(id)!!.originalText)
+    }
+    @Test fun requestedLanguageIsAutoByDefaultAndLockedAfterConsent() = runBlocking {
+        val d = repo.create("fr").copy(state = "LOCAL")
+        repo.dao.update(d)
+        assertEquals("", d.requestedLanguage)
+        repo.selectLanguage(d.id, "ja")
+        assertEquals("ja", repo.dao.find(d.id)!!.requestedLanguage)
+        repo.dao.update(repo.dao.find(d.id)!!.copy(state = "QUEUED"))
+        try { repo.selectLanguage(d.id, "fr"); fail("Submitted request must not change silently") } catch (_: IllegalStateException) { }
+        assertEquals("ja", repo.dao.find(d.id)!!.requestedLanguage)
+    }
+    @Test fun migrationV3PreservesAudioAndUnknownLanguageProvenance() = runBlocking {
+        db.close(); context.deleteDatabase(name)
+        val schema = org.json.JSONObject(InstrumentationRegistry.getInstrumentation().context.assets.open(
+            "com.nikodindon.memopousse.data.CaptureDatabase/3.json").bufferedReader().use { it.readText() }).getJSONObject("database")
+        val id = UUID.randomUUID().toString()
+        context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { old ->
+            val entities = schema.getJSONArray("entities")
+            for (i in 0 until entities.length()) {
+                val e = entities.getJSONObject(i)
+                old.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", e.getString("tableName")))
+                if (e.getString("tableName") == "audio_drafts") {
+                    val values = android.content.ContentValues()
+                    val fields = e.getJSONArray("fields")
+                    for (j in 0 until fields.length()) {
+                        val field = fields.getJSONObject(j)
+                        if (field.getString("affinity") == "TEXT") values.put(field.getString("columnName"), "")
+                        else values.put(field.getString("columnName"), 0)
+                    }
+                    values.put("id", id); values.put("language", "fr"); values.put("receivedText", "Original 日本")
+                    values.put("editedText", "Correction 🌱"); values.put("state", "TRANSCRIBED")
+                    old.insertOrThrow("audio_drafts", null, values)
+                }
+            }
+            val queries = schema.getJSONArray("setupQueries")
+            for (i in 0 until queries.length()) old.execSQL(queries.getString(i))
+            old.version = 3
+        }
+        open()
+        val d = repo.dao.find(id)!!
+        assertEquals("Original 日本", d.receivedText)
+        assertEquals("Correction 🌱", d.editedText)
+        assertEquals("fr", d.language)
+        assertEquals("", d.requestedLanguage)
+        assertEquals("", d.detectedLanguage)
+        assertFalse(d.languageCorrected)
     }
 }

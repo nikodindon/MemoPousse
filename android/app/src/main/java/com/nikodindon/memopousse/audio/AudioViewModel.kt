@@ -30,6 +30,15 @@ class AudioViewModel(private val app: MemoPousseApplication) : ViewModel() {
             catch (_: Exception) { error.value = "SAVE" }
         }
     }
+    fun selectLanguage(id: String, value: String) {
+        if (busy.value) return
+        busy.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            try { repository.selectLanguage(id, value); error.value = "" }
+            catch (_: Exception) { error.value = "SAVE" }
+            finally { busy.value = false }
+        }
+    }
     fun loadConfiguration() {
         if (busy.value) return
         busy.value = true; configuration.value = null; error.value = ""

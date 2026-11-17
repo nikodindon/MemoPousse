@@ -77,12 +77,19 @@ interface CaptureDao {
     suspend fun acknowledge(id: String)
 }
 
-@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class], version = 3, exportSchema = true)
+@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class], version = 4, exportSchema = true)
 abstract class CaptureDatabase : RoomDatabase() {
     abstract fun captures(): CaptureDao
     abstract fun audios(): AudioDao
 
     companion object {
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE audio_drafts ADD COLUMN requestedLanguage TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE audio_drafts ADD COLUMN detectedLanguage TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE audio_drafts ADD COLUMN languageCorrected INTEGER NOT NULL DEFAULT 0")
+            }
+        }
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""CREATE TABLE IF NOT EXISTS audio_drafts (

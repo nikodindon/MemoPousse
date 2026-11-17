@@ -1,0 +1,10 @@
+{
+  "version": "whisper-03c-human-preparation-1",
+  "status": "AWAITING_EXPLICIT_RECORDING_CONSENT_AND_SPEAKER_REFERENCE_APPROVAL",
+  "cases": [
+    {"id":"H1","language":"fr","reference_proposal":"Une pieuvre possède trois cœurs et huit bras.","target_seconds":[3,12]},
+    {"id":"H2","language":"fr","reference_proposal":"Une chauve-souris n'est pas aveugle, même si elle utilise aussi l'écholocation.","target_seconds":[4,15]},
+    {"id":"H3","language":"ja","reference_proposal":"図書館で新しい本を見つけました。","target_seconds":[3,12],"requires":"Reference and natural pronunciation approved by a Japanese speaker"},
+    {"id":"H4","language":"fr","target_seconds":[45,60],"reference_proposal":"Aujourd'hui, je prépare une petite expérience pour comprendre comment une graine devient une plante. Je vais placer deux pots près de la fenêtre et noter chaque jour la quantité d'eau utilisée. Les deux pots ne recevront pas la même quantité de lumière, mais je garderai la même terre. Je ne pourrai donc pas attribuer une différence de croissance uniquement à l'eau. Pourquoi certaines graines lèvent-elles plus vite que les autres ? Je voudrais observer la date de la première feuille, puis mesurer la hauteur des tiges avec une règle. Si une plante semble plus fragile, je prendrai une photo pour comparer son évolution. Cette expérience ne prouvera pas une règle générale. Ma conclusion sera simplement de décrire ce que j'ai observé, de signaler les limites et de préparer un nouvel essai plus précis."}
+  ]
+}

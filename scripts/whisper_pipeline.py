@@ -2,6 +2,8 @@
 """Opt-in isolated real-model API/worker harness; never imports models in HTTP mode."""
 
 import argparse
+import contextlib
+import fcntl
 import json
 import os
 import signal
@@ -46,6 +48,10 @@ def main():
     parser.add_argument("--stage", default="phone")
     parser.add_argument("--ledger-root", type=Path, required=True)
     parser.add_argument("--authorized", action="store_true")
+    parser.add_argument(
+        "--campaign-03c-case",
+        help="Explicit frozen 03C case; requires its separate budget approval",
+    )
     args = parser.parse_args()
     if not args.authorized:
         raise SystemExit("Explicit local qualification authorization required")
@@ -73,13 +79,57 @@ def main():
 
     class CountedEngine:
         def transcribe(self, path, language, mime, digest):
+            with contextlib.ExitStack() as stack:
+                if args.campaign_03c_case:
+                    lock = stack.enter_context(
+                        (args.ledger_root / "running.lock").open("a")
+                    )
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return self._transcribe(path, language, mime, digest)
+
+        def _transcribe(self, path, language, mime, digest):
             try:
-                entry = reserve(
-                    args.ledger_root,
-                    args.stage + "-" + path.name,
-                    settings.stt.profile,
-                    "pipeline",
-                )
+                if args.campaign_03c_case:
+                    import importlib.util
+
+                    spec = importlib.util.spec_from_file_location(
+                        "campaign03c", ROOT / "scripts/whisper-03c.py"
+                    )
+                    campaign = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(campaign)
+                    plan = json.loads((args.ledger_root / "plan.json").read_text())
+                    case = next(
+                        c for c in plan["cases"] if c["id"] == args.campaign_03c_case
+                    )
+                    expected_model = json.loads(
+                        Path(plan["model_manifest"]).read_text()
+                    )[0 if case["profile"] == "FAST" else 1]
+                    if not (
+                        case.get("human_listening_approved")
+                        and case["sha256"] == digest
+                        and case["language"] == language
+                        and case["profile"] == settings.stt.profile
+                        and expected_model["id"] == settings.stt.model
+                        and expected_model["revision"] == settings.stt.model_revision
+                        and settings.stt.beam_size
+                        == (1 if case["profile"] == "FAST" else 5)
+                        and settings.stt.cpu_threads == 2
+                        and settings.stt.vad
+                        and settings.stt.device == "cpu"
+                        and settings.stt.compute_type == "int8"
+                    ):
+                        raise RuntimeError(
+                            "Frozen 03C case does not match worker input/settings"
+                        )
+                    entry = campaign.reserve(args.ledger_root, case)
+                    entry["parameters"] = settings.stt.parameters()
+                else:
+                    entry = reserve(
+                        args.ledger_root,
+                        args.stage + "-" + path.name,
+                        settings.stt.profile,
+                        "pipeline",
+                    )
             except RuntimeError:
                 raise STTError("QUALIFICATION_BUDGET") from None
             started = time.monotonic()

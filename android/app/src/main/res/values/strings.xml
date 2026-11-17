@@ -186,4 +186,11 @@
     <string name="audio_state_action">Action nécessaire — audio conservé</string>
     <string name="audio_cancel_recording">Annuler l\'enregistrement</string>
     <string name="audio_cancel_help">Arrêter le microphone et supprimer cet enregistrement non envoyé ?</string>
+    <string name="audio_language_request">Langue de la transcription</string>
+    <string name="audio_language_auto">Détection automatique</string>
+    <string name="audio_language_fr">Français</string>
+    <string name="audio_language_ja">Japonais</string>
+    <string name="audio_detected_language">Langue détectée par le moteur : %1$s</string>
+    <string name="audio_language_correction">Langue du texte à approuver : %1$s</string>
+    <string name="audio_language_help">Corriger la langue ne relance pas le moteur et ne modifie aucune découverte déjà approuvée.</string>
 </resources>

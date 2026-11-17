@@ -46,9 +46,12 @@ class AudioApi(debug: Boolean) {
     }
     fun upload(c: Credentials, draft: AudioDraft, file: File): SttReply {
         UUID.fromString(draft.id)
-        return parse(json(transport.upload(c, "/api/v1/audio/${draft.id}", file, draft.mime, mapOf(
+        return parse(json(transport.upload(c, "/api/v1/audio/${draft.id}", file, draft.mime, mutableMapOf(
             "X-Audio-SHA256" to draft.sha256, "X-STT-Provider" to draft.providerFingerprint,
-            "X-STT-Consent" to "true", "X-STT-Cloud-Consent" to draft.cloudConsent.toString()))))
+            "X-STT-Consent" to "true", "X-STT-Cloud-Consent" to draft.cloudConsent.toString()).apply {
+                require(draft.requestedLanguage in listOf("", "fr", "ja"))
+                if (draft.requestedLanguage.isNotEmpty()) put("X-Audio-Language", draft.requestedLanguage)
+            })))
     }
     fun retry(c: Credentials, d: AudioDraft): SttReply = parse(json(transport.exchange(c,
         "/api/v1/audio/${d.id}/retry", "POST", "{}", mapOf("X-STT-Provider" to d.providerFingerprint,
