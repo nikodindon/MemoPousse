@@ -81,6 +81,7 @@ class AudioRepository(val captures: CaptureRepository, val root: File, private v
                 else -> "REMOTE_WAIT"
             }
             dao.update(draft.copy(state = local, remoteState = reply.state,
+                language = if (reply.state == "READY" && reply.detectedLanguage.matches(Regex("[a-z]{2,3}"))) reply.detectedLanguage else draft.language,
                 retryRequested = if (reply.state == "READY") false else draft.retryRequested,
                 providerFingerprint = if (reply.state == "READY") reply.fingerprint else draft.providerFingerprint,
                 providerModel = if (reply.state == "READY") reply.model else draft.providerModel,

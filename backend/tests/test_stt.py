@@ -528,7 +528,8 @@ def test_whisper_parameters_and_offline_loading_without_real_dependency(tmp_path
     decoder.decode_audio = lambda *a, **k: [0.1]
     monkeypatch.setitem(sys.modules, "faster_whisper", module)
     monkeypatch.setitem(sys.modules, "faster_whisper.audio", decoder)
-    (tmp_path / "model.bin").touch()
+    for name in ("model.bin", "config.json", "tokenizer.json"):
+        (tmp_path / name).touch()
     settings = STTSettings(
         enabled=True,
         engine="faster_whisper",
@@ -561,3 +562,14 @@ def test_whisper_parameters_and_offline_loading_without_real_dependency(tmp_path
         "inference_seconds",
         "total_seconds",
     }
+
+
+@pytest.mark.parametrize("missing", ["model.bin", "config.json", "tokenizer.json"])
+def test_incomplete_whisper_assets_cannot_trigger_tokenizer_download(tmp_path, missing):
+    for name in ("model.bin", "config.json", "tokenizer.json"):
+        if name != missing:
+            (tmp_path / name).touch()
+    engine = FasterWhisperEngine(STTSettings(model_path=str(tmp_path)))
+    with pytest.raises(STTError) as error:
+        engine.transcribe(tmp_path / "unused.wav", "", "audio/wav")
+    assert error.value.code == "MODEL_UNAVAILABLE"

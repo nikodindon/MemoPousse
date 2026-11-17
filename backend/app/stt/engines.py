@@ -145,7 +145,12 @@ class FasterWhisperEngine:
     def transcribe(self, path, language, mime):
         started = time.monotonic()
         model_path = Path(self.settings.model_path)
-        if not model_path.is_dir() or not (model_path / "model.bin").is_file():
+        # faster-whisper otherwise falls back to an online tokenizer even when
+        # WhisperModel(local_files_only=True) was requested for the weights.
+        if not model_path.is_dir() or any(
+            not (model_path / name).is_file()
+            for name in ("model.bin", "config.json", "tokenizer.json")
+        ):
             raise STTError("MODEL_UNAVAILABLE")
         try:
             from faster_whisper import WhisperModel

@@ -79,6 +79,13 @@ class AudioPersistenceTest {
         assertTrue(db.captures().observeAll().first().isEmpty())
         assertTrue(db.captures().operations().isEmpty())
     }
+    @Test fun detectedJapaneseIsStoredWithApprovedSource() = runBlocking {
+        val d = draft().copy(sha256 = "a".repeat(64), providerFingerprint = "b".repeat(64))
+        repo.dao.update(d)
+        repo.applyReply(d.id, SttReply(d.id, d.sha256, d.providerFingerprint, "READY", "今日は新しいことを学びました。", "", detectedLanguage = "ja"))
+        val id = repo.approve(d.id, "今日は新しいことを学びました。")
+        assertEquals("ja", db.captures().find(id)!!.language)
+    }
     @Test fun humanEditSurvivesRepeatedResponse() = runBlocking {
         val d = draft().copy(sha256 = "a".repeat(64), providerFingerprint = "b".repeat(64))
         repo.dao.update(d); repo.edit(d.id, "Ma correction")

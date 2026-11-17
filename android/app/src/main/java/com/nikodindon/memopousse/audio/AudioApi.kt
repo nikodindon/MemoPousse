@@ -9,7 +9,7 @@ data class SttConfiguration(val available: Boolean, val kind: String, val model:
     val providerUrl: String, val fingerprint: String, val serverUrl: String = "", val serverEpoch: String = "")
 data class SttReply(val id: String, val sha256: String, val fingerprint: String,
     val state: String, val text: String, val error: String, val model: String = "",
-    val kind: String = "self_hosted", val providerUrl: String = "", val attempts: Int = 0)
+    val kind: String = "self_hosted", val providerUrl: String = "", val attempts: Int = 0, val detectedLanguage: String = "")
 
 class AudioApi(debug: Boolean) {
     private val transport = HttpServerTransport(debug, timeoutMs = 20_000)
@@ -35,8 +35,10 @@ class AudioApi(debug: Boolean) {
         val attempts = j.getInt("attempts"); require(attempts in 0..4)
         val model = j.getString("model"); require(model.length <= 200)
         val kind = j.getString("provider_kind"); require(kind in listOf("self_hosted", "cloud"))
+        val detected = j.optString("detected_language", "")
+        require(detected.isEmpty() || detected.matches(Regex("[a-z]{2,3}")))
         return SttReply(id, sha, fp, state, text, j.getString("error_code").take(80),
-            model, kind, j.getString("provider_url"), attempts)
+            model, kind, j.getString("provider_url"), attempts, detected)
     }
     fun status(c: Credentials, id: String): SttReply {
         UUID.fromString(id)
@@ -46,8 +48,7 @@ class AudioApi(debug: Boolean) {
         UUID.fromString(draft.id)
         return parse(json(transport.upload(c, "/api/v1/audio/${draft.id}", file, draft.mime, mapOf(
             "X-Audio-SHA256" to draft.sha256, "X-STT-Provider" to draft.providerFingerprint,
-            "X-STT-Consent" to "true", "X-STT-Cloud-Consent" to draft.cloudConsent.toString(),
-            "X-Audio-Language" to draft.language))))
+            "X-STT-Consent" to "true", "X-STT-Cloud-Consent" to draft.cloudConsent.toString()))))
     }
     fun retry(c: Credentials, d: AudioDraft): SttReply = parse(json(transport.exchange(c,
         "/api/v1/audio/${d.id}/retry", "POST", "{}", mapOf("X-STT-Provider" to d.providerFingerprint,

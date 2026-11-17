@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Opt-in isolated real-model API/worker harness; never imports models in HTTP mode."""
+
+import argparse
+import json
+import os
+import signal
+import sys
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+from app.config import Settings
+from app.stt.config import STTSettings
+
+
+def configuration(root):
+    data = json.loads((root / "configuration.json").read_text())
+    return Settings(
+        data["token"], root / "backend.sqlite3", stt=STTSettings(**data["stt"])
+    )
+
+
+# The optional marker records no content and runs inside spawned test children too.
+if os.environ.get("MEMOPOUSSE_03B_INFERENCE_MARKER"):
+    from faster_whisper import WhisperModel
+
+    original_transcribe = WhisperModel.generate_segments
+
+    def traced_transcribe(self, *args, **kwargs):
+        Path(os.environ["MEMOPOUSSE_03B_INFERENCE_MARKER"]).write_text(str(os.getpid()))
+        yield from original_transcribe(self, *args, **kwargs)
+
+    WhisperModel.generate_segments = traced_transcribe
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--api", action="store_true")
+    parser.add_argument("--port", type=int, default=8098)
+    parser.add_argument("--worker", action="store_true")
+    parser.add_argument("--once", action="store_true")
+    parser.add_argument("--stage", default="phone")
+    parser.add_argument("--ledger-root", type=Path, required=True)
+    parser.add_argument("--authorized", action="store_true")
+    args = parser.parse_args()
+    if not args.authorized:
+        raise SystemExit("Explicit local qualification authorization required")
+    settings = configuration(args.root)
+    if args.api:
+        import uvicorn
+        from app.main import create_app
+
+        uvicorn.run(
+            create_app(settings),
+            host="127.0.0.1",
+            port=args.port,
+            access_log=False,
+            log_level="error",
+        )
+        return
+    if not args.worker:
+        raise SystemExit("Choose --api or --worker")
+    from app.storage import Store
+    from app.stt.engines import SupervisedEngine
+    from app.stt.media import STTError
+    from app.stt.storage import AudioStore
+    from app.stt.worker import STTWorker
+    from whisper_benchmark import reserve
+
+    class CountedEngine:
+        def transcribe(self, path, language, mime, digest):
+            try:
+                entry = reserve(
+                    args.ledger_root,
+                    args.stage + "-" + path.name,
+                    settings.stt.profile,
+                    "pipeline",
+                )
+            except RuntimeError:
+                raise STTError("QUALIFICATION_BUDGET") from None
+            started = time.monotonic()
+            try:
+                result = SupervisedEngine(settings.stt).transcribe(
+                    path, language, mime, digest
+                )
+                row = {
+                    **entry,
+                    "status": "OK",
+                    "elapsed_seconds": time.monotonic() - started,
+                    "detected_language": result.language,
+                    "metrics": result.metrics,
+                }
+                return result
+            except STTError as e:
+                row = {
+                    **entry,
+                    "status": "ERROR",
+                    "error": e.code,
+                    "elapsed_seconds": time.monotonic() - started,
+                }
+                raise
+            finally:
+                if "row" in locals():
+                    with (args.ledger_root / "pipeline-results.jsonl").open("a") as f:
+                        f.write(json.dumps(row) + "\n")
+                        f.flush()
+                        os.fsync(f.fileno())
+
+    stopped = threading.Event()
+    for sig in [signal.SIGTERM, signal.SIGINT]:
+        signal.signal(sig, lambda *_: stopped.set())
+    worker = STTWorker(
+        AudioStore(Store(settings.database_path), settings.stt), CountedEngine()
+    )
+    while not stopped.is_set():
+        worked = worker.run_once()
+        if args.once:
+            break
+        if not worked:
+            stopped.wait(1)
+
+
+if __name__ == "__main__":
+    main()

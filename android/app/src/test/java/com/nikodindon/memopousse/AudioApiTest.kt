@@ -35,6 +35,7 @@ class AudioApiTest {
                 assertEquals("Bearer ${auth.token}", it.headers["authorization"])
                 assertEquals("true", it.headers["x-stt-consent"])
                 assertEquals("false", it.headers["x-stt-cloud-consent"])
+                assertNull("UI locale must never force French transcription", it.headers["x-audio-language"])
                 assertEquals(sha, it.headers["x-audio-sha256"])
                 assertEquals("synthetic audio bytes", it.body)
                 Reply(201, reply().toString())
@@ -42,6 +43,13 @@ class AudioApiTest {
             val d = AudioDraft(id, "$id.wav", 1, "fr", UUID.randomUUID().toString(), sha256 = sha, providerFingerprint = fp, mime = "audio/wav")
             assertEquals(id, api.upload(auth, d, file).id)
         } finally { file.delete() }
+    }
+    @Test fun recognizesDetectedJapaneseWithoutTranslating() {
+        server.handler = { Reply(200, reply().put("text", "今日は新しいことを学びました。")
+            .put("detected_language", "ja").toString()) }
+        val result = api.status(auth, id)
+        assertEquals("ja", result.detectedLanguage)
+        assertEquals("今日は新しいことを学びました。", result.text)
     }
     @Test fun rejectsMalformedStateHashAndEmptySuccess() {
         for (j in listOf(reply().put("state", "FAKE_SUCCESS"), reply().put("sha256", "bad"),
