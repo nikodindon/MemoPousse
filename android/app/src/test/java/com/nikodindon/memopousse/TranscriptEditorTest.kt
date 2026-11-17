@@ -5,6 +5,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TranscriptEditorTest {
+    @Test fun restoredSelectionReceivesFirstAsynchronousRoomEmission() {
+        val editor = TranscriptEditor()
+        assertEquals("Correction persistée 日本 🌱", editor.refresh("restored-a", "Correction persistée 日本 🌱"))
+        editor.edit("restored-a", "Latest edit")
+        assertEquals("Latest edit", editor.refresh("restored-a", "Older database emission"))
+    }
     @Test fun lateServerResponseCannotReplaceUnsavedHumanEdit() {
         val editor = TranscriptEditor()
         editor.select("a", "Machine")

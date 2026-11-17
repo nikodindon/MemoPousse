@@ -51,7 +51,7 @@ fun AudioScreen(app: MemoPousseApplication, language: String, focusCapture: Stri
     LaunchedEffect(drafts.map { it.id }, focusCapture) {
         if (selectedId == null) selectedId = drafts.find { it.captureId == focusCapture }?.id ?: drafts.firstOrNull()?.id
     }
-    LaunchedEffect(selectedId) { selected?.let { model.select(it) }; cloud = false }
+    LaunchedEffect(selected?.id) { selected?.let { model.select(it) }; cloud = false }
     LaunchedEffect(selected?.editedText, selected?.state) { selected?.let(model::updateFromDraft) }
     LaunchedEffect(active, started) {
         while (active != null) { elapsed = SystemClock.elapsedRealtime() - started; delay(250) }

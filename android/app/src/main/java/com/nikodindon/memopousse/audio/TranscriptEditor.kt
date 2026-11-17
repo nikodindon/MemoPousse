@@ -17,6 +17,8 @@ class TranscriptEditor {
         return text
     }
     fun refresh(id: String, persisted: String): String {
+        // Saved UI selection can precede the first asynchronous Room emission.
+        if (selected.isEmpty()) return select(id, persisted)
         if (id == selected && id !in edits) text = persisted
         return text
     }
