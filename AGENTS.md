@@ -196,3 +196,12 @@ Corpus humain seulement proposé : consentement, voix japonaise et fichiers manq
 Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
 Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
 humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.
+
+## Budget 03C désormais autorisé — ne pas confondre budget et prérequis
+
+Vingt appels Small/Medium CPU INT8 autorisés : 5 compléments, 8 voix humaines,
+3 diagnostics, 4 réserves justifiées. Approval privé créé, 0/20 consommé. Ancien 03B
+24/24 inchangé. Aucun cas n'a de validation d'écoute ; aucun fichier/consentement
+humain reçu. Ne pas lever les flags acoustiques faute de réponse. Attendre la revue
+aurale et les accords de locuteurs ; ne pas redemander le budget déjà accordé.
+Vérifier la RAM avant chaque Medium. PR #25 brouillon sans fusion. Aucun Qwen/cloud.

@@ -7,7 +7,9 @@ Choix Auto/fr/ja, correction indépendante de la détection et migration Room 3�
 SQLite v5 inchangé. Corpus naturel proposé mais aucun enregistrement sans accord.
 225 tests backend sans modèle réussis, 19 live ignorés ; 60 JVM et 34 tests instrumentés actifs réussis (3 opt-in ignorés), Lint/builds
 debug/release réussis ; CI suivie avant publication. [Rapport de préparation](WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
-Budget 03C 20 **non autorisé**, registre vide ; budget 03B définitivement 24/24.
+Budget 03C **20 autorisé**, registre vide (0/20) ; budget 03B définitivement 24/24.
+Écoutes TTS, fichiers et consentements humains manquants : aucun cas actuellement
+éligible, aucune tentative lancée. Voir le précontrôle dans le rapport 03C.
 Aucun appel Whisper/Qwen/cloud ni nouvelle capture microphone ; PR reste brouillon.
 
 # Sprint 03B — qualification réelle partielle, 17 novembre 2026

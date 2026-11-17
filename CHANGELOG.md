@@ -1,3 +1,9 @@
+## Suivi 03C — budget accordé, aucun appel exécuté
+
+- Autorisation distincte de 20 appels locaux enregistrée hors Git, sans modifier les journaux 03B.
+- Aucun clip éligible faute de revue auditive ; voix et consentements humains absents.
+- 0/20 consommé, aucune nouvelle mesure acoustique ; PR #25 reste brouillon.
+
 ## En cours — Sprint 03B, 17 novembre 2026 (PR ouverte)
 
 - Profils administratifs Whisper, beam/threads/VAD bornés et provenance par révision ; SQLite 4→5 additive.

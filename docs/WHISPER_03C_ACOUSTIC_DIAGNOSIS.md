@@ -1,5 +1,45 @@
 # Sprint 03C — diagnostic acoustique et préparation, 17 novembre 2026
 
+## Autorisation 03C reçue — exécution conditionnelle en attente
+
+Le propriétaire autorise explicitement **20 transcriptions locales maximum**, distinctes
+et sans réinitialisation des 24 tentatives 03B : 5 compléments FAST, 8 voix humaines,
+3 diagnostics préenregistrés, 4 réserves justifiées avant consommation. Small/Medium
+CPU INT8 exclusivement ; aucun cloud, Qwen, ERNIE ou LiteLLM. Aucun retry ni parallélisme.
+
+Le fichier privé approval.json est créé au format exact `{"campaign":"03C","budget":20}` ;
+le drapeau MEMOPOUSSE_TEST_WHISPER_03C_CONFIRMED est validé au précontrôle et sera passé
+explicitement à chaque invocation autorisée. Le plan porte authorized=true. Les références,
+critères et flags de revue acoustique ne sont pas modifiés par l'accord budgétaire.
+Une copie du plan antérieur est conservée ; les événements d'autorisation et l'éligibilité
+sont consignés hors Git avec permissions 0600. Les journaux 03B sont comparés à leurs
+copies conservées : aucune modification. **03C : 0/20 tentative, 20 disponibles.**
+
+Précontrôle : aucun clip marqué human_listening_approved ; aucun fichier H1–H4,
+aucun consentement de locuteur reçu. Les huit WAV historiques sont présents et intacts,
+mais leur intelligibilité n'est pas certifiée à l'écoute. Une demande de revue du lecteur
+privé a été adressée au propriétaire, sans présumer de sa réponse. A8 reste soumis au
+contrôle de contenu bruit/silence prévu ; aucun flag d'écoute humaine fabriqué à partir
+des seules mesures de signal. Les réserves n'ont ni justification ni déclenchement.
+
+Par conséquent **aucune transcription lancée**, y compris les diagnostics TTS. Aucun
+modèle chargé ni microphone activé. Les huit appels humains restent réservés sans
+réaffectation. Pas de nouveaux WER/CER, temps ou gains de précision à rapporter ; les
+mesures 03B restent historiques, sur corpus TTS non certifié par écoute humaine.
+Recommandation inchangée : ne pas qualifier le pilote vocal tant que négation, récit
+naturel long, japonais naturel et parcours microphone réel ne sont pas évalués.
+
+Au précontrôle, environ 4,5 Gio de RAM disponible, swap 2 Gio saturée et 13 Go de disque
+libre. Modèles Small/Medium locaux et CPU INT8 disponibles ; vérifier de nouveau la RAM
+avant **chaque** Medium et différer si la marge devient insuffisante. Aucun changement
+de service, GPU, modèle, paramètres ou infrastructure personnelle.
+
+PR #25 reste ouverte en brouillon, sans fusion. Déblocage attendu : validation auditive
+des clips TTS concernés, puis accords/fichiers humains et références approuvées. Ne pas
+redemander le budget déjà accordé ; ne pas confondre celui-ci avec l'accord d'enregistrement.
+
+## Historique — préparation avant autorisation
+
 **Aucune transcription 03C exécutée. Budget proposé de 20 non encore autorisé.**
 Suite de PR #25, branche feat/whisper-real-qualification, base 99ba019 ; main/06baa72.
 La qualification 03B reste partielle. CI et pipeline fiables ne prouvent pas la
