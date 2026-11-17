@@ -20,15 +20,16 @@ qu’après approbation explicite. Worker STT durable séparé, adaptateurs Lite
 et faster-whisper facultatif sans téléchargement implicite. Captures texte et sync
 fonctionnent toujours sans STT.
 
-Validation technique : 57 JVM, 29 tests Room sur Android 15 ; parcours physique WAV
+Validation technique : 58 JVM, 29 tests Room sur Android 15 ; parcours physique WAV
 synthétique → API/worker → correction → capture/sync, panne et arrêt réel du processus
 réussis. Docker isolé API + workers IA/STT + faux fournisseurs réussi. Les contrôles
 visuels du microphone sont détaillés dans [ANDROID_VALIDATION](docs/ANDROID_VALIDATION.md).
 
 **Acoustique réelle non qualifiée** : LiteLLM répond sur 4000 plutôt que 8080,
 quatre alias chat/cloud et aucun modèle STT déclaré. Route audio présente, sans
-transcription réelle effectuée. Aucun modèle Whisper téléchargé, aucun cloud ni nouvel
-appel Qwen. [Audio](docs/AUDIO_PIPELINE.md) · [LiteLLM](docs/LITELLM_INTEGRATION.md) ·
+transcription réelle effectuée. Aucun modèle Whisper téléchargé ni nouvel appel Qwen. Un contrôle chat ERNIE
+synthétique explicitement autorisé a réussi le 17 novembre ; aucune note/audio personnel
+transmis et aucun cloud automatique activé. [Audio](docs/AUDIO_PIPELINE.md) · [LiteLLM](docs/LITELLM_INTEGRATION.md) ·
 [Qualification Whisper](docs/WHISPER_QUALIFICATION.md).
 
 Sprint 02C clos après examen humain, PR #23 fusionnée : **« Qualification favorable

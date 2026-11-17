@@ -23,3 +23,8 @@ français/japonais ou hallucinations sur silence réel.
 une route cloud identifiée, puis fixer petit budget et corpus vocal synthétique.
 Mesurer fidélité, silence, noms propres, langues, latence et erreurs, avec revue humaine.
 Une transcription reste toujours un brouillon jusqu’à approbation, même après qualification.
+
+Le 17 novembre : microphone, réécoute et persistance des enregistrements réels
+inspectés sur Android 15, sans aucun envoi de ces clips. Un test chat ERNIE via
+LiteLLM a été explicitement autorisé et réussi ; il ne qualifie ni le décodage vocal
+par ce modèle ni `/audio/transcriptions`. La limite acoustique ci-dessus reste entière.

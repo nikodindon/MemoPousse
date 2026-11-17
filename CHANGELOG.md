@@ -1,5 +1,12 @@
 # Changements
 
+## Sprint 03 — complément de validation, 17 novembre 2026
+
+- Permission réelle, enregistrement, compteur, arrêt, réécoute, persistance, annulation et thèmes inspectés sur Android 15 ; nettoyage des seuls clips de test.
+- Correction du champ vide après restauration avant chargement Room, avec test de régression ; 58 JVM réussis.
+- Pause facultative du banc audio pour inspection du champ de correction, sans fournisseur externe.
+- Un contrôle chat ERNIE 5.5 via LiteLLM/OpenRouter explicitement autorisé : réponse correcte, 2,258 s, 286 tokens ; aucune note/audio personnel transmis. Aucune qualification acoustique STT implicite.
+
 ## 0.4.0 — Sprint 03, 16 novembre 2026
 
 - Brouillons vocaux privés Android, micro explicite, arrêt en arrière-plan, réécoute et récupération après interruption.

@@ -159,3 +159,9 @@ SQLite v4 ajoute la file STT et ses tombstones. Installer FFmpeg pour les tests 
 `python scripts/test-sync-adb.py --audio SERIAL` utilise WAV synthétique, backend et
 worker isolés ; refuse de remplacer un serveur personnel déjà configuré.
 L’approbation reste atomique avec l’outbox ; ne jamais republier un brouillon supprimé.
+
+Le 17 novembre 2026, un appel chat ERNIE via openrouter-pool a été explicitement
+autorisé pour une question synthétique (réussi). Ce n’est pas un accord général
+pour transmettre notes/audio au cloud ni une qualification STT. Aucun budget Qwen
+n’est rouvert. Validation physique micro/réécoute maintenant effectuée ; voir le
+bilan daté dans ANDROID_VALIDATION avant de répéter des essais sur les données du propriétaire.

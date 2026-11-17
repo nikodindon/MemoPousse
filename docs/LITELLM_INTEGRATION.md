@@ -63,3 +63,30 @@ L4 : backend et worker séparés, SQLite isolée et Android 15 avec WAV synthét
 correction/approbation/synchronisation, reprise après panne et arrêt du processus.
 Docker : même protocole testé sur réseau interne avec fournisseur synthétique.
 Ces validations ne qualifient aucune acoustique Whisper.
+
+## Contrôle chat ERNIE autorisé — 17 novembre 2026
+
+À la demande explicite du propriétaire, **un seul** appel synthétique de chat a été
+réalisé via `http://127.0.0.1:4000/v1`, sans retry. `/v1/models` : 200 avec clé,
+401 sans clé ; `/health/readiness` : 200, statut healthy. `/model/info` confirme
+`openrouter-pool` → `baidu/ernie-5.5-flash-preview:free` (fournisseur OpenRouter).
+Les alias ollama-cloud-model et openrouter-cloud-model déclarent le même upstream ;
+aucune requête de génération n’a été faite à ces autres alias ni à ollama-pool.
+
+Question de contrôle : train de 265 km, départ 9 h 15, arrivée 13 h 40.
+Réponse correcte : 4 h 25 min = 265 minutes, vitesse **60,0 km/h**.
+HTTP 200, finish_reason=stop, texte final non vide, **2,258 s**.
+Température 0, plafond 3 000 tokens, timeout 120 s. Usage annoncé : 78 tokens d’entrée,
+208 de sortie dont 141 de raisonnement, **286 au total**. Le raisonnement séparé
+n’est pas ajouté une seconde fois au compteur. Aucun coût monétaire mesuré.
+
+Ce test confirme une réponse de chat utile, pas une qualification d’extraction
+MemoPousse ni une capacité STT. Un plafond de 3 000 tokens a suffi à cette question,
+sans garantie pour les suivantes. Le client existant refuse déjà finish_reason différent
+de stop (TRUNCATED) et un contenu final absent/vide (EMPTY), même si un champ de
+raisonnement est présent. Il n’utilise pas le raisonnement comme texte final.
+
+L’autorisation ne concerne que cette question synthétique : aucune note ou audio
+personnel transmis, aucun traitement cloud automatique activé, aucun nouvel appel
+Qwen. Le secret est resté dans l’environnement du processus, hors argv/fichiers/Git.
+La disponibilité d’ERNIE pour le chat ne remplace pas un modèle de transcription.

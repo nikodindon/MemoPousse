@@ -381,6 +381,12 @@ def main(serial: str, ai: bool = False, hold: bool = False, audio: bool = False)
                 phase("resume")
                 if audio:
                     phase("audio_resume")
+                    if hold:
+                        print(
+                            "READY: isolated synthetic audio transcript; press Enter after visual checks to clean up.",
+                            flush=True,
+                        )
+                        input()
             phase("cleanup")
             completed = True
             print(
@@ -449,8 +455,8 @@ if __name__ == "__main__":
         )
     elif len(sys.argv) >= 3 and sys.argv[1] == "--ai":
         main(sys.argv[-1], ai=True, hold="--hold" in sys.argv[2:-1])
-    elif len(sys.argv) == 3 and sys.argv[1] == "--audio":
-        main(sys.argv[-1], audio=True)
+    elif len(sys.argv) >= 3 and sys.argv[1] == "--audio":
+        main(sys.argv[-1], audio=True, hold="--hold" in sys.argv[2:-1])
     elif len(sys.argv) == 2:
         main(sys.argv[1])
     else:

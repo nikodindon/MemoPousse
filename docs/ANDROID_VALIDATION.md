@@ -389,3 +389,52 @@ aux réponses tardives, à un rafraîchissement Room ou à un aller-retour entre
 avant commit. Cinq tests JVM supplémentaires couvrent ces courses, y compris un texte
 volontairement effacé. Total final : 57 JVM. La permission refusée est simulée par un
 Context instrumenté ; le dialogue Android réel reste à observer après déverrouillage.
+
+## Sprint 03 — contrôle visuel réel, 17 novembre 2026
+
+Le téléphone Android 15 a été retrouvé déverrouillé, sans contournement. APK du head
+abaf971 installé sans effacement. Écran audio inspecté visuellement sur appareil :
+explications, démarrage, compteur permanent, état local, réécoute, service et suppression.
+
+- Dialogue Android réel observé ; refus testé puis message « Microphone non autorisé ».
+  Une permission temporaire permet ensuite l’enregistrement natif ; indicateur Android
+  microphone et compteur de durée visibles. Pas de microphone au lancement.
+- Premier clip local : 54 s, 662 Kio. Un changement d’écran intervenu pendant le banc
+  a déclenché l’ouverture du dialogue d’annulation ; retour à l’accueil Android pour
+  arrêter le micro. Le fichier finalisé est conservé. Ce n’est pas un test acoustique.
+- Réécoute MediaPlayer démarrée et arrêtée par les boutons, état « Arrêter la lecture »
+  observé. Arrêt réel du processus, relance : brouillon présent et SHA-256 du fichier
+  inchangé. Aucun binaire audio copié sur le PC ni envoyé au backend/fournisseur.
+- Second clip court : compteur visible à 2 s, arrêt explicite « Arrêter et conserver »,
+  durée finale 2 s / 40 Kio. Annulation confirmée d’un troisième clip : seul ce clip
+  est supprimé et le microphone arrêté ; les deux précédents restent présents.
+- Thèmes sombre et clair inspectés avec le helper limité à l’application ; réglage
+  propre à MemoPousse restauré ensuite, aucun thème global modifié. Boutons visibles
+  mesurés 96–104 px de hauteur à densité 2, soit 48–52 dp. Aucun libellé coupé observé.
+- Serveur non configuré : message compréhensible, audio local conservé, aucun upload
+  autorisé. Défilement permet d’atteindre les commandes inférieures.
+- Les deux clips réels identifiés par leurs dates de création sont supprimés avec
+  confirmation via l’interface ; répertoire audio vide après ce nettoyage ciblé.
+
+La validation ci-dessus clôt le blocage physique du 16 novembre. Elle vérifie
+l’enregistrement, le décodage et les commandes de lecture, pas une mesure auditive
+contrôlée de fidélité ni une qualification acoustique de Whisper. L’envoi/transcription
+reste testé avec WAV et fournisseur synthétiques ; ERNIE n’a reçu aucun audio.
+
+### Correction, clavier et restauration du texte
+
+Le banc `--audio --hold` a été exécuté avec fournisseur et WAV synthétiques, puis
+l’écran de transcription inspecté : clavier ouvert, caractères Unicode conservés,
+défilement et bouton d’approbation accessibles au-dessus du clavier. Une correction
+entièrement synthétique a été approuvée par le bouton : détail de la découverte et
+lien de réécoute visibles, une seule création confirmée sur le backend isolé.
+Son UUID réel a été inscrit au registre de nettoyage du banc ; aucun résultat n’a
+été substitué ni aucune assertion de non-régression désactivée.
+
+Un défaut visuel a été reproduit lors d’un retour à l’écran : sélection restaurée
+avant la première émission Room, champ affiché vide malgré la correction persistée.
+Correction : sélectionner à l’arrivée effective du brouillon et initialiser l’éditeur
+sur sa première émission. Réinstallation sans effacement, texte retrouvé et approbation
+UI réussie. Nouveau test JVM de restauration asynchrone : **58 JVM** au total,
+Lint/builds debug et release réussis. Les observations de refus, enregistrement et
+réécoute sont de vrais contrôles sur téléphone, pas uniquement le Context simulé.

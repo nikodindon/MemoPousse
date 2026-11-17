@@ -8,7 +8,7 @@
 | 02 | Extraction/classification structurée, adaptateurs LLM | Implémenté : worker durable, consentements, consultation/correction Android ; 162 backend et 46 JVM, tests synthétiques physiques. Qualification Qwen détaillée en 02B/02C |
 | 02B | Qualification Qwen local/Tailscale | Compatibilité et pilote démontrés ; 18 appels, correctifs langue/doublon ; prompt final 4 cas isolés + 1 combiné, passe homogène restant à faire |
 | 02C | Qualification homogène prompt 3 et généralisation ciblée | 6/6 historiques + 6/6 inédits, assertions/revue Codex ; PR #23 fusionnée après examen humain ; qualification favorable pour pilote supervisé, fiabilité générale/factuelle non garantie |
-| 03 | Audio local, transcription configurable et reprises | Pipeline implémenté ; E2E synthétique et Docker réussis, validation micro visuelle en cours ; acoustique réelle non qualifiée faute de modèle STT |
+| 03 | Audio local, transcription configurable et reprises | Pipeline technique validé ; E2E synthétique et Docker réussis, micro/réécoute inspectés sur Android 15 le 17 novembre ; acoustique réelle non qualifiée faute de modèle STT |
 | 04 | Cartes/quiz, évaluation corrigible, historique | À faire |
 | 05 | Planification locale fiable, FSRS évalué | À faire |
 | 06 | Rappels pédagogiques, silence/vacances/report | À faire |

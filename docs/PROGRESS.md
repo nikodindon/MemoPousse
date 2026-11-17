@@ -1,30 +1,40 @@
-# Sprint 03 — livraison technique audio en validation
+# Sprint 03 — pipeline technique validé ; acoustique STT non qualifiée
 
 Base main `4a013629c8ec3ed93e15cc27f9aff60d8c5c12e8`, branche
 `feat/android-audio-transcription`. Audio privé Android, upload consenti, file SQLite
 STT durable, moteurs LiteLLM/faster-whisper et approbation humaine implémentés.
-Room v3 et SQLite v4 préservent les données existantes. Aucun cloud, téléchargement
+Room v3 et SQLite v4 préservent les données existantes. Aucun téléchargement
 ou nouvel appel Qwen ; prompt extract-3 et infrastructure personnelle inchangés.
+Le 17 novembre, un appel chat ERNIE synthétique explicitement demandé via LiteLLM
+est réussi (openrouter-pool → baidu/ernie-5.5-flash-preview:free, 2,258 s, 286 tokens).
+Aucune note ni audio personnel transmis, aucun cloud automatique activé. Ce contrôle
+ne qualifie pas l’extraction MemoPousse ni la transcription vocale.
 
 Diagnostic LiteLLM L1 réel : 8080 refusé, proxy existant sur 4000, auth 401/200,
 quatre modèles chat/cloud, route audio 422 sur requête incomplète. **Aucun modèle STT
 opérationnel identifié : L2 non exécutée, acoustique réelle non qualifiée.**
 
-203 tests backend (19 live ignorés), Ruff réussis ; 57 tests JVM, Lint/builds debug/release réussis ; 29 tests Room/migrations sur Android15
+203 tests backend (19 live ignorés), Ruff réussis ; 58 tests JVM, Lint/builds debug/release réussis ; 29 tests Room/migrations sur Android15
 réussis. Parcours physique WAV synthétique avec upload, correction, double approbation,
 sync, panne, arrêt réel, reprise automatique et nettoyage ciblé réussi ; notes
 préexistantes vérifiées conservées. Test Docker API + workers IA/STT + faux fournisseurs
-sur réseau interne réussi, ressources de test nettoyées. Vérification visuelle du
-microphone en attente de déverrouillage physique lors de cette rédaction.
+sur réseau interne réussi, ressources de test nettoyées.
+Le 17 novembre : dialogue réel de permission, refus, enregistrement natif, compteur,
+arrêt explicite et au passage en arrière-plan, réécoute, persistance après force-stop,
+annulation confirmée, thèmes clair/sombre et nettoyage ciblé inspectés sur téléphone.
+Aucun audio réel envoyé ; aucune qualification acoustique Whisper revendiquée.
 
 Rapports : [audio](AUDIO_PIPELINE.md), [LiteLLM](LITELLM_INTEGRATION.md),
 [Whisper](WHISPER_QUALIFICATION.md), [appareil](ANDROID_VALIDATION.md).
 Correction protégée contre les rafraîchissements tardifs : cinq tests de concurrence
-de saisie locale ajoutés, 57 JVM au total.
+de saisie locale ajoutés, 58 JVM au total.
 
-PR [#24](https://github.com/nikodindon/MemoPousse/pull/24) publiée en brouillon ;
-CI finale suivie après le correctif de durée d’upload/annulation. Pas de fusion avant
-la validation visuelle du microphone sur téléphone déverrouillé.
+Livraison via [PR #24](https://github.com/nikodindon/MemoPousse/pull/24).
+Les six checks du head abaf971 sont verts ; la CI du complément de validation est
+vérifiée sur la PR avant fusion. Le champ de correction et l’approbation ont été
+inspectés avec un fournisseur synthétique ; le défaut de restauration avant émission
+Room trouvé pendant ce contrôle est corrigé et couvert par le 58e test JVM.
+Voir l’état de publication et les résultats CI à jour sur la PR.
 
 Sprint 02C **clos**, PR #23 fusionnée après accord du propriétaire :
 **« Qualification favorable pour un pilote supervisé ; fiabilité générale et exactitude
