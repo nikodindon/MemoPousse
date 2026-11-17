@@ -438,3 +438,41 @@ sur sa première émission. Réinstallation sans effacement, texte retrouvé et 
 UI réussie. Nouveau test JVM de restauration asynchrone : **58 JVM** au total,
 Lint/builds debug et release réussis. Les observations de refus, enregistrement et
 réécoute sont de vrais contrôles sur téléphone, pas uniquement le Context simulé.
+
+## Sprint 03B — 17 novembre 2026 : vraies inférences Whisper, voix importée
+
+RMX3834 Android 15, serial 0N14A15I24100733. APK debug et APK de test recompilés et
+installés avec `adb -s SERIAL install -r`, jamais désinstallés ni données vidées.
+59 JVM ; Lint debug/release, assembleDebug/Release et assembleDebugAndroidTest réussis.
+Instrumentation directe générale : **30 exécutés avec succès, 4 opt-in ignorés**
+(runner affiche OK (34 tests), pas 34 tests actifs). Dont nouvelle vérification de
+langue japonaise dans l'approbation Room ; aucune migration Android ajoutée (Room v3).
+Les deux bancs Whisper ci-dessous exécutent leurs phases séparément.
+
+Deux parcours `scripts/test-whisper-adb.py --profile FAST|MEDIUM --import-fixture
+--authorized --root ...` réussis : setup / import / offline / restart / finish / cleanup.
+Fichier TTS vocal A1 importé (WAV 4,344 s, hash au rapport), **pas enregistré au micro**.
+Le mode microphone a été tenté sans appel Whisper : une attente UI a été corrigée,
+puis le garde-fou a constaté volume média nul avant capture. Aucun réglage global
+modifié, aucune interaction de déverrouillage contournée. La demande d'intervention
+physique n'ayant pas reçu de réponse, aucune nouvelle voix naturelle n'est qualifiée.
+
+Brouillon local et consentement vers backend loopback isolé, panne avant upload,
+arrêt réel du processus et réouverture, persistance du fichier/file, rétablissement,
+vrais Small/MEDIUM CPU INT8, résultat visible dans champ éditable. ACTION_SET_TEXT
+corrige le texte synthétique, puis clic d'approbation réel et seconde approbation :
+une seule capture Room et une seule création backend. Source audio/hash et texte STT
+brut associés à la correction, listes d'UUID préexistants vérifiées intactes.
+Suppression uniquement des fixtures, config/jeton temporaires oubliés, tunnel ADB
+retiré, processus/base/stockage backend isolés supprimés. Aucun ancien contenu envoyé.
+
+FAST 13,010 s et langue cs erronée, MEDIUM 20,141 s et mots « poules / wacker » :
+**pipeline technique réussi, fidélité acoustique non réussie**. Ne pas confondre le
+texte corrigé avec la sortie du modèle. Locale UI non imposée à l'upload ; langue
+détectée conservée, mais mauvaise détection cs non corrigée par simple édition française.
+Cette limite et les omissions nécessitent un suivi avant usage multilingue quotidien.
+
+[Corpus, paramètres, mesures et limites](WHISPER_SMALL_MEDIUM_BENCHMARK.md).
+Pas de test Android Whisper en CI ordinaire, pas de capture privée ni génération IA.
+Les validations microphone/réécoute du Sprint 03 sont conservées séparément ; elles
+ne prouvent pas le parcours microphone → vraie transcription de 03B.

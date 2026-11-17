@@ -20,14 +20,23 @@ qu’après approbation explicite. Worker STT durable séparé, adaptateurs Lite
 et faster-whisper facultatif sans téléchargement implicite. Captures texte et sync
 fonctionnent toujours sans STT.
 
+**Sprint 03B : qualification acoustique partielle.** Small/Medium réellement testés
+CPU INT8 ; deux parcours Android avec TTS vocal importé et vraie inférence réussis
+techniquement, mais erreurs de sens, comparaison FAST incomplète et nouvelle voix
+humaine non qualifiée. 24/24 tentatives consommées, aucun cloud/LLM. 59 JVM et 30 tests
+instrumentés actifs réussis ; Lint/builds debug/release réussis. **Pas de validation
+quotidienne générale ni de fusion revendiquée** : voir le
+[rapport Small/Medium](docs/WHISPER_SMALL_MEDIUM_BENCHMARK.md).
+
+Historique Sprint 03 (avant qualification acoustique 03B) :
 Validation technique : 58 JVM, 29 tests Room sur Android 15 ; parcours physique WAV
 synthétique → API/worker → correction → capture/sync, panne et arrêt réel du processus
 réussis. Docker isolé API + workers IA/STT + faux fournisseurs réussi. Les contrôles
 visuels du microphone sont détaillés dans [ANDROID_VALIDATION](docs/ANDROID_VALIDATION.md).
 
-**Acoustique réelle non qualifiée** : LiteLLM répond sur 4000 plutôt que 8080,
+**Limite du Sprint 03 initial** : LiteLLM répond sur 4000 plutôt que 8080,
 quatre alias chat/cloud et aucun modèle STT déclaré. Route audio présente, sans
-transcription réelle effectuée. Aucun modèle Whisper téléchargé ni nouvel appel Qwen. Un contrôle chat ERNIE
+transcription réelle effectuée. Aucun modèle Whisper alors chargé ni nouvel appel Qwen. Un contrôle chat ERNIE
 synthétique explicitement autorisé a réussi le 17 novembre ; aucune note/audio personnel
 transmis et aucun cloud automatique activé. [Audio](docs/AUDIO_PIPELINE.md) · [LiteLLM](docs/LITELLM_INTEGRATION.md) ·
 [Qualification Whisper](docs/WHISPER_QUALIFICATION.md).

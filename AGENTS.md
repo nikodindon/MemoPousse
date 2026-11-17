@@ -165,3 +165,21 @@ autorisé pour une question synthétique (réussi). Ce n’est pas un accord gé
 pour transmettre notes/audio au cloud ni une qualification STT. Aucun budget Qwen
 n’est rouvert. Validation physique micro/réécoute maintenant effectuée ; voir le
 bilan daté dans ANDROID_VALIDATION avant de répéter des essais sur les données du propriétaire.
+
+## Sprint 03B — état courant prioritaire
+
+La PR #23 est fusionnée après accord du propriétaire : les consignes historiques de
+maintien en brouillon de 02C sont closes. Budget Qwen toujours épuisé, extract-3 inchangé.
+Sprint 03 est fusionné (#24, main/06baa72). 03B autorise uniquement Small/Medium locaux,
+**24 tentatives STT maintenant consommées** (erreurs comprises). Ne pas réinitialiser
+le registre ni relancer sans budget explicite. Aucun Qwen, ERNIE, cloud ou changement
+Tailscale/LiteLLM. Lire WHISPER_SMALL_MEDIUM_BENCHMARK avant toute suite.
+
+SQLite v5 ajoute la provenance publique STT ; Room reste v3. Modèle complet local
+obligatoire : model.bin/config.json/tokenizer.json, aucune tentative de téléchargement.
+Standard pytest/CI sans Whisper ni modèle ; bancs réels strictement opt-in hors CI.
+Ne pas considérer une synthèse TTS importée comme un nouvel enregistrement microphone.
+Deux E2E réels Small/Medium importés réussis, acoustique négative/partielle ; conserver
+la PR ouverte tant que les critères majeurs manquent. Pas de Sprint 04 autorisé.
+Les notes antérieures restent intactes ; aucune modification globale de volume/thème,
+aucun pm clear, uninstall ni connectedDebugAndroidTest sur l'app du propriétaire.

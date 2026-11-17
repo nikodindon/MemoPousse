@@ -1,3 +1,42 @@
+# Sprint 03B — qualification réelle partielle, 17 novembre 2026
+
+Base main `06baa72`, branche `feat/whisper-real-qualification`. Small et Medium
+multilingues réellement chargés, CPU INT8, modèles Systran déjà en cache (révisions et
+hashes vérifiés), environnement Whisper isolé et hors ligne. Aucun poids téléchargé,
+aucun Qwen, ERNIE, cloud, modification Tailscale ou service personnel.
+
+**24/24 tentatives consommées**, huit erreurs initiales conservées dans le registre
+privé. PyAV 19 incompatible corrigé par épinglage 16.1.0. MEDIUM : huit résultats,
+quatre sémantiquement corrects ; FAST : trois résultats valides, un correct et cinq
+cas restant non qualifiés. Français/négation/mélange de langues problématiques ;
+japonais synthétique correct sur un seul cas par profil. Comparaison incomplète,
+aucune fiabilité générale ni voix humaine naturelle qualifiée.
+
+Deux parcours Android 15 avec fichier vocal TTS importé et **vrais** Small/Medium :
+upload hors ligne, arrêt processus, reprise, résultat éditable, correction et double
+approbation sans doublon, sync, source conservée puis nettoyage ciblé réussis.
+Nouvel enregistrement microphone bloqué par volume média nul ; aucun réglage global
+modifié, aucune validation micro acoustique revendiquée. Les notes préexistantes sont
+vérifiées conservées et n'ont pas été envoyées. Worker tué pendant inférence : enfant
+arrêté, lease réellement expiré puis reprise, idempotence et tombstone vérifiés.
+L'essai de 52 s omet presque tout son contenu : réussite technique, échec acoustique.
+
+Profils administratifs configurables et provenance immuable, migration SQLite 4→5
+additive ; Room reste v3. Android n'impose plus sa langue d'interface à l'audio et
+conserve la langue détectée. Limite : une détection fausse doit encore pouvoir être
+corrigée explicitement après correction du texte. Aucun profil n'est choisi par défaut
+pour un brouillon déjà consenti. Aucun changement silencieux de destination.
+
+Le bilan détaillé et les mesures sont dans
+[WHISPER_SMALL_MEDIUM_BENCHMARK](WHISPER_SMALL_MEDIUM_BENCHMARK.md).
+**Sprint non entièrement validé : PR à garder ouverte**, même avec CI verte, pour
+voix naturelles, comparaison FAST complète, langue et omissions. Pas de Sprint 04.
+223 tests backend déterministes réussis, 19 live ignorés ; Ruff réussi. 59 JVM,
+30 tests instrumentés actifs (4 opt-in ignorés), Lint/builds debug/release réussis.
+Docker isolé API + workers/faux fournisseurs réussi. Les journaux/corpus synthétiques
+sont sauvegardés sous artifacts/qualification/whisper-03b, ignorés, jamais publiés.
+Les résultats CI sont vérifiés sur la PR ; ils ne qualifient pas l'acoustique. L'historique Sprint 03 ci-dessous reste une preuve distincte.
+
 # Sprint 03 — pipeline technique validé ; acoustique STT non qualifiée
 
 Base main `4a013629c8ec3ed93e15cc27f9aff60d8c5c12e8`, branche

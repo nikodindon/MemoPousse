@@ -1,30 +1,40 @@
-# Qualification Whisper — Sprint 03
+# Qualification Whisper — état Sprint 03B
 
-16 novembre 2026 : **transcription acoustique réelle non qualifiée**.
+17 novembre 2026 : **inférence locale réelle démontrée, qualification acoustique
+incomplète et défavorable à une validation quotidienne générale**.
 
-Le proxy LiteLLM personnel a été interrogé sans génération : quatre alias chat/cloud,
-aucun modèle STT opérationnel identifié. La route audio existe et rejette un multipart
-incomplet en 422 ; cela ne prouve pas qu’elle puisse transcrire un fichier.
-Aucun cloud, téléchargement de modèle ou nouvel appel Qwen effectué.
+Small et Medium multilingues Systran effectivement chargés en CPU INT8 dans un
+venv isolé. Corpus vocal TTS local français/japonais fixé avant essai, sans voix
+privée ni cloud. Budget 24/24 consommé, erreurs comprises. MEDIUM produit huit
+résultats (quatre fidèles au sens), FAST seulement trois résultats valides (un fidèle).
+Il manque cinq résultats FAST : aucune comparaison globale équilibrée revendiquée.
 
-L’adaptateur faster-whisper est facultatif (`pip install './backend[whisper]'`) et
-requiert un répertoire local contenant `model.bin`, monté en lecture seule pour le
-worker. `MEMOPOUSSE_STT_ENGINE=faster_whisper`, `MODEL` est l’identifiant administré,
-`MODEL_PATH` le chemin existant ; CPU/int8 par défaut, CUDA uniquement par choix explicite.
-`local_files_only=True` interdit le téléchargement implicite. La dépendance et le modèle
-n’ont pas été installés/chargés pour simuler une qualification.
+Les deux réussissent l'unique japonais synthétique, mais échouent sur une négation
+française et altèrent plusieurs mots/sens. MEDIUM ne démontre aucun gain sur les
+trois cas communs ; plus lent et jusqu'à 3335 Mio RSS. Silence/bruit synthétique
+sans parole sur MEDIUM : texte vide. Ambiance réelle, faible voix et notes naturelles
+longues restent non qualifiées. WER/CER et revue sémantique détaillés dans le
+[rapport reproductible](WHISPER_SMALL_MEDIUM_BENCHMARK.md).
 
-La CI utilise un faux fournisseur explicitement réservé aux tests. WAV de tonalité,
-silence numérique, transport multipart, persistance, reprise et approbation humaine
-sont testés. Aucun de ces tests ne mesure taux d’erreur de mots, accents, bruit,
-français/japonais ou hallucinations sur silence réel.
+API/file/worker Small réels : interruption en pleine génération, expiration réelle
+du lease et reprise réussies. Deux parcours sur Android 15 avec audio TTS importé,
+vrais modèles, correction, approbation atomique, sync et nettoyage ciblé réussis.
+Ce n'est pas un nouvel enregistrement microphone ni une qualification de voix humaine :
+le banc haut-parleur/micro est bloqué par volume média nul, sans modifier le téléphone.
+La fidélité brute de ces deux transcriptions échoue malgré le succès technique.
 
-Étape suivante : configurer un modèle STT réel autohébergé ou autoriser explicitement
-une route cloud identifiée, puis fixer petit budget et corpus vocal synthétique.
-Mesurer fidélité, silence, noms propres, langues, latence et erreurs, avec revue humaine.
-Une transcription reste toujours un brouillon jusqu’à approbation, même après qualification.
+## Installation et protections
 
-Le 17 novembre : microphone, réécoute et persistance des enregistrements réels
-inspectés sur Android 15, sans aucun envoi de ces clips. Un test chat ERNIE via
-LiteLLM a été explicitement autorisé et réussi ; il ne qualifie ni le décodage vocal
-par ce modèle ni `/audio/transcriptions`. La limite acoustique ci-dessus reste entière.
+`pip install './backend[whisper]'` installe les versions qualifiées : faster-whisper
+1.2.1, CTranslate2 4.9.0, **PyAV 16.1.0**. PyAV 19 a provoqué des erreurs de décodage ;
+les tentatives échouées restent comptées. FFmpeg/FFprobe sont nécessaires.
+Le runtime requiert un répertoire local complet (model.bin, config.json, tokenizer.json),
+`local_files_only=True`, aucun téléchargement implicite. Ne jamais committer les poids.
+Le label de profil ne télécharge ni ne sélectionne un modèle automatiquement.
+Voir [configuration](AUDIO_PIPELINE.md#profils-administratifs-03b).
+
+Le budget initial est épuisé. Ne pas relancer les bancs réels sans nouveau budget,
+ni Qwen/ERNIE/cloud. Les tests standard utilisent des doubles sans modèle installé.
+Une transcription reste un brouillon jusqu'à approbation, source toujours conservée.
+PR ouverte tant que les défauts/limites majeurs ne sont pas qualifiés. Aucun modèle
+STT LiteLLM n'a été identifié, les alias chat/cloud ne sont pas des moteurs Whisper.

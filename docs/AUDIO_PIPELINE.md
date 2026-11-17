@@ -81,3 +81,63 @@ antérieurs restent intacts. Pour sauvegarder, arrêter API/workers, copier la b
 le répertoire audio ensemble, avec permissions privées ; restaurer ce même ensemble.
 Ne pas restaurer une ancienne base sans ses tombstones pour reprendre un client actif.
 La clé Keystore Android ne se reconstruit pas depuis une simple copie de préférences.
+
+## Profils administratifs 03B
+
+SQLite 4→5 ajoute `stt_configurations` : instantané public des paramètres lié à
+l'empreinte du fournisseur, sans chemin privé ni secret. Captures/révisions/tombstones
+et travaux existants conservés ; provenance historique absente retournée `{}`, jamais
+inventée. `/api/v1/stt/config` et le statut audio ajoutent `parameters` (compatibilité
+additive). Un changement de paramètres/fingerprint suspend un ancien travail avec
+PROVIDER_CHANGED ; il faut un nouvel accord, pas de reprise silencieuse sur autre modèle.
+Room reste v3, aucun audio binaire dans SQLite.
+
+Exemples d'administration, **pas activation automatique ni profils acoustiquement validés** :
+
+```dotenv
+MEMOPOUSSE_STT_ENABLED=true
+MEMOPOUSSE_STT_ENGINE=faster_whisper
+MEMOPOUSSE_STT_KIND=self_hosted
+MEMOPOUSSE_STT_PROFILE=FAST
+MEMOPOUSSE_STT_MODEL=Systran/faster-whisper-small
+MEMOPOUSSE_STT_MODEL_REVISION=536b0662742c02347bc0e980a01041f333bce120
+MEMOPOUSSE_STT_MODEL_PATH=/models/small
+MEMOPOUSSE_STT_DEVICE=cpu
+MEMOPOUSSE_STT_COMPUTE_TYPE=int8
+MEMOPOUSSE_STT_BEAM_SIZE=1
+MEMOPOUSSE_STT_CPU_THREADS=2
+MEMOPOUSSE_STT_VAD=true
+MEMOPOUSSE_STT_TIMEOUT=180
+```
+
+MEDIUM : PROFILE=MEDIUM, MODEL=Systran/faster-whisper-medium,
+MODEL_REVISION=08e178d48790749d25932bbc082711ddcfdfbc4f, MODEL_PATH=/models/medium,
+BEAM_SIZE=5 ; autres options identiques. Bornes : beam 1–5, threads 1–8, VAD booléen,
+timeout self_hosted 1–1200 s. FAST est un label administratif, aucun modèle nommé fast.
+Les labels n'appliquent pas de paramètres cachés : configurer modèle/beam explicitement.
+Compose transmet ces options ; monter uniquement le modèle concerné en lecture seule.
+L'image standard ne télécharge pas Whisper : créer une variante installant l'extra
+`[whisper]` si nécessaire. Les tests Docker restent avec faux fournisseur, non avec
+ces poids. Ne pas pointer le worker vers un localhost hôte supposé depuis un conteneur.
+
+Provenance : profil, modèle/révision déclarée, device, compute, beam, threads, VAD,
+tâche transcribe, contexte précédent désactivé. La révision est déclarée par l'admin ;
+le banc vérifie les poids, le runtime ne certifie pas un cache modifié par l'opérateur.
+Langue auto par défaut ; `X-Audio-Language: fr` ou `ja` seulement sur choix explicite.
+Android ne transmet plus sa locale UI comme langue imposée et reprend la détection
+retournée. Une mauvaise détection reste à confirmer/corriger manuellement à terme.
+Pas de nouvelle interface de profils Android ni changement d'un brouillon consenti.
+
+Le moteur mesure charge/décodage/inférence/total sans logger le contenu ; ces mesures
+servent au banc. Le processus neuf par travail, timeout et PDEATHSIG sont préservés.
+Le cache interne d'une instance sert seulement au diagnostic chaud isolé, pas de
+modèle résident en production. `tokenizer.json` est requis pour interdire le fallback
+réseau même si local_files_only=True. Le préfiltre n'écarte que le PCM exactement nul,
+pas une parole faible non nulle ; le VAD peut encore omettre une voix faible.
+Le résultat vide reste NO_SPEECH. Voir le [bilan réel](WHISPER_SMALL_MEDIUM_BENCHMARK.md).
+
+Reproduction opt-in : `prepare-whisper-corpus.py --help`, puis
+`whisper_benchmark.py --help`, `test-whisper-recovery.py --help` et
+`test-whisper-adb.py --help`. Les scripts exigent un environnement/modèles locaux,
+`--authorized` et un registre de qualification hors Git ; **ne pas les rejouer sur
+le registre 03B épuisé** ni créer un nouveau registre pour contourner le budget.

@@ -1,3 +1,13 @@
+## En cours — Sprint 03B, 17 novembre 2026 (PR ouverte)
+
+- Profils administratifs Whisper, beam/threads/VAD bornés et provenance par révision ; SQLite 4→5 additive.
+- Runtime offline strict avec tokenizer local obligatoire ; dépendances Whisper/PyAV/CTranslate2 qualifiées épinglées.
+- Parole faible non nulle conservée par le préfiltre ; aucun changement des consentements ou de l'approbation humaine.
+- Langue Android découplée de la locale UI, détection STT conservée ; confirmation manuelle de langue restant à améliorer.
+- Banc TTS vocal local, registre 24 tentatives erreurs comprises, métriques WER/CER/temps/RSS ; aucune voix privée publiée.
+- Small et Medium réels, interruption/reprise du worker et deux parcours Android importés réussis techniquement.
+- Qualification acoustique **incomplète et non validée pour usage quotidien** : erreurs de négation/sens, FAST incomplet, voix naturelle/micro à qualifier. Aucun nouvel appel Qwen/cloud.
+
 # Changements
 
 ## Sprint 03 — complément de validation, 17 novembre 2026
