@@ -607,7 +607,7 @@ def test_migration_v2_is_non_destructive_and_repeatable(tmp_path):
         db.execute("PRAGMA user_version=2")
     for _ in range(2):
         with Store(path).connect() as db:
-            assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+            assert db.execute("PRAGMA user_version").fetchone()[0] == Store.schema_version
             assert tuple(db.execute("SELECT * FROM captures").fetchone()) == (
                 capture_id,
                 SOURCE,

@@ -101,3 +101,24 @@ aucun accord implicite supplémentaire. Le timeout maximal self_hosted devient 1
 (défaut 30, cloud 120), avec lease correspondante et arrêt gracieux worker adapté.
 La qualification Qwen a utilisé uniquement des fixtures autorisées, sans modification
 des services personnels ; [résultats et limites](QWEN_LIVE_QUALIFICATION.md).
+
+## Audio Sprint 03
+
+RECORD_AUDIO demandé uniquement au clic ; arrêt au passage en arrière-plan, aucune
+écoute au lancement. Fichiers privés, pas de binaire SQLite, deux minutes/8 Mio.
+Aucune master key LiteLLM dans Android : Android → backend Bearer → worker STT → moteur.
+Le fournisseur réel, pas le lieu du proxy, détermine le consentement cloud.
+Le changement d’empreinte arrête le travail jusqu’à accord explicite ; aucun envoi des
+anciennes notes. TLS système, pas de redirections ni DNS rebinding. Pas de logs audio,
+transcriptions, payloads ou clés. Le silence détecté ne devient jamais un récit fabriqué.
+
+Upload streaming borné, format inspecté/décodé sous timeout et sans protocole réseau
+ni référence de piste externe. UUID/hash idempotents, chemins générés côté serveur,
+quota 256 Mio, file/budget/concurrence limités. Tombstones persistants, token de lease
+et garde de destination empêchent les réponses tardives. Le nettoyage des orphelins
+ne concerne que les fichiers générés non référencés âgés de plus de 24 h.
+
+La suppression MemoPousse ne garantit pas la suppression des rétentions d’un fournisseur.
+Préférer une clé virtuelle STT limitée et un modèle autohébergé. Faster-whisper exige un
+modèle local explicitement installé et n’utilise CUDA que sur configuration explicite.
+[Guide LiteLLM](LITELLM_INTEGRATION.md) : réseau hôte Docker jamais activé automatiquement.

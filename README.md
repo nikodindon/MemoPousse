@@ -14,17 +14,28 @@ Android consulte les résultats, leur provenance et permet leur correction/rejet
 Les extractions sont **non vérifiées** ; le récit original reste intact.
 La synchronisation 01B et la capture locale continuent sans IA.
 
-Validation backend : 162 tests et test Docker isolé API/worker/faux LLM réussis.
-Android inchangé : 46 JVM, Lint/builds debug/release et parcours physique validés au
-Sprint 02 ; la CI conserve ces non-régressions de compilation/tests JVM.
-Le parcours capture → synchronisation → analyse synthétique → correction → source
-est inspecté visuellement au Sprint 02. Qwen a ensuite été qualifié avec autorisation
-explicite, uniquement sur des fixtures synthétiques : le prompt 3 passe les six cas
-historiques et six cas inédits, dans une campagne homogène de douze appels.
-La revue Codex est favorable à un pilote supervisé, sous réserve de l’examen humain
-du bilan ; aucune fiabilité générale ou vérification factuelle n’est revendiquée.
-[Qualification finale Qwen — PR en brouillon](docs/QWEN_FINAL_QUALIFICATION.md).
-[Validation et limites](docs/ANDROID_VALIDATION.md) · [publication/CI](docs/PROGRESS.md).
+**Sprint 03 :** capture vocale privée (AAC/M4A, deux minutes), réécoute, upload consenti,
+transcription différée et correction humaine. Une transcription ne crée une découverte
+qu’après approbation explicite. Worker STT durable séparé, adaptateurs LiteLLM multipart
+et faster-whisper facultatif sans téléchargement implicite. Captures texte et sync
+fonctionnent toujours sans STT.
+
+Validation technique : 58 JVM, 29 tests Room sur Android 15 ; parcours physique WAV
+synthétique → API/worker → correction → capture/sync, panne et arrêt réel du processus
+réussis. Docker isolé API + workers IA/STT + faux fournisseurs réussi. Les contrôles
+visuels du microphone sont détaillés dans [ANDROID_VALIDATION](docs/ANDROID_VALIDATION.md).
+
+**Acoustique réelle non qualifiée** : LiteLLM répond sur 4000 plutôt que 8080,
+quatre alias chat/cloud et aucun modèle STT déclaré. Route audio présente, sans
+transcription réelle effectuée. Aucun modèle Whisper téléchargé ni nouvel appel Qwen. Un contrôle chat ERNIE
+synthétique explicitement autorisé a réussi le 17 novembre ; aucune note/audio personnel
+transmis et aucun cloud automatique activé. [Audio](docs/AUDIO_PIPELINE.md) · [LiteLLM](docs/LITELLM_INTEGRATION.md) ·
+[Qualification Whisper](docs/WHISPER_QUALIFICATION.md).
+
+Sprint 02C clos après examen humain, PR #23 fusionnée : **« Qualification favorable
+pour un pilote supervisé ; fiabilité générale et exactitude factuelle non garanties. »**
+Prompt `memopousse-extract-3` conservé. Les faits restent non vérifiés.
+[Qualification Qwen](docs/QWEN_FINAL_QUALIFICATION.md) · [publication/CI](docs/PROGRESS.md).
 
 ## Backend
 
@@ -133,3 +144,12 @@ et sauvegardes](docs/AI_PIPELINE.md). Aucun modèle lourd n’est installé par 
 
 Licence [Apache-2.0](LICENSE). Le dépôt doit rester privé tant que le propriétaire
 n'a pas explicitement autorisé son ouverture.
+
+## Transcription facultative
+
+Installer FFmpeg sur l’hôte (déjà inclus dans l’image). Fournir un vrai identifiant
+STT et sa destination via les variables `.env.example` ; secrets dans un fichier
+protégé monté en lecture seule, jamais dans l’APK. Lancer `docker compose --profile stt
+up -d` uniquement après configuration explicite. Le profil `ai` reste indépendant.
+Ne pas appliquer cette commande à une infrastructure personnelle pendant un simple test.
+Voir les règles de réseau conteneur/hôte et consentement dans le guide LiteLLM.

@@ -24,9 +24,18 @@ class CaptureRepository(val database: CaptureDatabase, private val schedule: () 
     }
 
     override suspend fun save(text: String, language: String): String {
+        return saveWithId(UUID.randomUUID().toString(), text, language)
+    }
+
+    suspend fun saveWithId(id: String, text: String, language: String): String {
         require(CaptureRules.isValid(text))
-        val id = UUID.randomUUID().toString()
+        UUID.fromString(id)
         database.withTransaction {
+            val existing = dao.find(id)
+            if (existing != null) {
+                require(!existing.deleted && existing.originalText == text && existing.language == language)
+                return@withTransaction
+            }
             val config = dao.config()
             val destination = config?.takeIf { it.enabled }?.url.orEmpty()
             val capture = RawCapture(id, text, System.currentTimeMillis(), language,

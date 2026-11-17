@@ -15,13 +15,29 @@ x-ai-environment: &ai-environment
   MEMOPOUSSE_AI_PRIVATE_GATEWAY: ${MEMOPOUSSE_AI_PRIVATE_GATEWAY:-false}
   MEMOPOUSSE_AI_JSON_MODE: ${MEMOPOUSSE_AI_JSON_MODE:-false}
 
+x-stt-environment: &stt-environment
+  MEMOPOUSSE_STT_ENABLED: ${MEMOPOUSSE_STT_ENABLED:-false}
+  MEMOPOUSSE_STT_ENGINE: ${MEMOPOUSSE_STT_ENGINE:-disabled}
+  MEMOPOUSSE_STT_KIND: ${MEMOPOUSSE_STT_KIND:-self_hosted}
+  MEMOPOUSSE_STT_URL: ${MEMOPOUSSE_STT_URL:-}
+  MEMOPOUSSE_STT_MODEL: ${MEMOPOUSSE_STT_MODEL:-}
+  MEMOPOUSSE_STT_KEY_FILE: ${MEMOPOUSSE_STT_KEY_FILE:-}
+  MEMOPOUSSE_STT_TIMEOUT: ${MEMOPOUSSE_STT_TIMEOUT:-120}
+  MEMOPOUSSE_STT_PRIVATE_GATEWAY: ${MEMOPOUSSE_STT_PRIVATE_GATEWAY:-false}
+  MEMOPOUSSE_STT_MODEL_PATH: ${MEMOPOUSSE_STT_MODEL_PATH:-}
+  MEMOPOUSSE_STT_DEVICE: ${MEMOPOUSSE_STT_DEVICE:-cpu}
+  MEMOPOUSSE_STT_COMPUTE_TYPE: ${MEMOPOUSSE_STT_COMPUTE_TYPE:-int8}
+  MEMOPOUSSE_STT_DAILY_LIMIT: ${MEMOPOUSSE_STT_DAILY_LIMIT:-100}
+  MEMOPOUSSE_STT_QUEUE_LIMIT: ${MEMOPOUSSE_STT_QUEUE_LIMIT:-100}
+  MEMOPOUSSE_STT_MAX_ATTEMPTS: ${MEMOPOUSSE_STT_MAX_ATTEMPTS:-2}
+
 services:
   backend:
     build: ./backend
     ports:
       - "127.0.0.1:8098:8000"
     environment:
-      <<: *ai-environment
+      <<: [*ai-environment, *stt-environment]
       MEMOPOUSSE_API_TOKEN: ${MEMOPOUSSE_API_TOKEN:?Set a random token of at least 32 characters in .env}
     volumes:
       - memo-data:/data
@@ -38,7 +54,7 @@ services:
     build: ./backend
     command: [python, -m, app.ai_worker]
     environment:
-      <<: *ai-environment
+      <<: [*ai-environment, *stt-environment]
       MEMOPOUSSE_API_TOKEN: ${MEMOPOUSSE_API_TOKEN:?Set a random token of at least 32 characters in .env}
     volumes:
       - memo-data:/data
@@ -55,5 +71,28 @@ services:
       interval: 30s
       timeout: 5s
       start_period: 10s
+  stt-worker:
+    profiles: [stt]
+    build: ./backend
+    command: [python, -m, app.stt_worker]
+    environment:
+      <<: *stt-environment
+      MEMOPOUSSE_API_TOKEN: ${MEMOPOUSSE_API_TOKEN:?Set a random token of at least 32 characters in .env}
+    volumes:
+      - memo-data:/data
+    restart: unless-stopped
+    stop_grace_period: 1230s
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    # Local heartbeat only: never calls a model.
+    healthcheck:
+      test: [CMD, python, -m, app.stt_health]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+
 volumes:
   memo-data:

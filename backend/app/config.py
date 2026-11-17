@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from app.ai.config import AISettings
+from app.stt.config import STTSettings
 
 
 @dataclass(frozen=True)
@@ -13,6 +14,7 @@ class Settings:
     database_path: Path = Path("data/memopousse.sqlite3")
 
     ai: AISettings = field(default_factory=AISettings)
+    stt: STTSettings = field(default_factory=STTSettings)
 
     def __post_init__(self):
         if len(self.api_token) < 32 or self.api_token.isspace():
@@ -22,6 +24,7 @@ class Settings:
     def from_environment(cls):
         return cls(
             ai=AISettings.from_environment(),
+            stt=STTSettings.from_environment(),
             api_token=(
                 Path(os.environ["MEMOPOUSSE_API_TOKEN_FILE"]).read_text().strip()
                 if os.environ.get("MEMOPOUSSE_API_TOKEN_FILE")

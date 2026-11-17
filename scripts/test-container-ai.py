@@ -27,6 +27,12 @@ def main():
             "MEMOPOUSSE_API_TOKEN": secrets.token_urlsafe(48),
             "MEMOPOUSSE_API_TOKEN_FILE": "",
             "MEMOPOUSSE_DATABASE_PATH": "/data/memopousse.sqlite3",
+            "MEMOPOUSSE_STT_ENABLED": "true",
+            "MEMOPOUSSE_STT_ENGINE": "litellm",
+            "MEMOPOUSSE_STT_KIND": "self_hosted",
+            "MEMOPOUSSE_STT_URL": "http://fake-stt:8081/v1",
+            "MEMOPOUSSE_STT_MODEL": "synthetic-stt",
+            "MEMOPOUSSE_STT_TIMEOUT": "15",
             "MEMOPOUSSE_AI_ENABLED": "true",
             "MEMOPOUSSE_AI_KIND": "self_hosted",
             "MEMOPOUSSE_AI_URL": "http://fake:8080/v1",
@@ -255,8 +261,39 @@ if result['state']=='SUCCEEDED':
             )
             assert command(["docker", "wait", prefix + "-worker"]) == "0"
             command(["docker", "exec", api, "python", "-m", "app.ai_health"])
+            run(prefix + "-fake-stt", ["--network-alias", "fake-stt", "--mount",
+                f"type=bind,source={ROOT / 'backend/tests/fake_stt.py'},target=/fixtures/fake_stt.py,readonly"],
+                ["python", "/fixtures/fake_stt.py", "--host", "0.0.0.0", "--port", "8081"])
+            audio_id = command(["docker", "exec", api, "python", "-c", client + """
+import io,wave,math,hashlib
+buffer=io.BytesIO()
+with wave.open(buffer,'wb') as w:
+    w.setparams((1,2,16000,0,'NONE','not compressed'))
+    w.writeframes(b''.join(int(8000*math.sin(i*.2)).to_bytes(2,'little',signed=True) for i in range(4000)))
+data=buffer.getvalue()
+config=call('/api/v1/stt/config')
+id=str(uuid.uuid4())
+def upload():
+    req=urllib.request.Request(base+'/api/v1/audio/'+id,data=data,method='POST',headers={
+        'Authorization':'Bearer '+os.environ['MEMOPOUSSE_API_TOKEN'],'Content-Type':'audio/wav',
+        'X-Audio-SHA256':hashlib.sha256(data).hexdigest(),'X-STT-Provider':config['provider_fingerprint'],
+        'X-STT-Consent':'true','X-Audio-Language':'fr'})
+    with urllib.request.urlopen(req,timeout=10) as r: return r.status
+assert upload()==201 and upload()==200
+print(id)
+"""])
+            run(prefix + "-stt", ["--env-file", str(env_file), "--mount",
+                f"type=volume,source={volume},target=/data"],
+                ["python", "-m", "app.stt_worker", "--once"])
+            assert command(["docker", "wait", prefix + "-stt"]) == "0"
+            command(["docker", "exec", api, "python", "-c", client + f"""
+r=call('/api/v1/audio/{audio_id}')
+assert r['state']=='READY' and r['text']=='MP03. Les poulpes ont trois cœurs.'
+assert r['model']=='synthetic-stt' and r['attempts']==1
+call('/api/v1/audio/{audio_id}',method='DELETE')
+"""])
             passed = True
-            message = "PASS: Docker API + separate worker + synthetic OpenAI provider; one model call, validated provenance, non-root/read-only/internal network."
+            message = "PASS: Docker API + separate worker + synthetic OpenAI provider; one AI call and one STT call, validated provenance, non-root/read-only/internal network."
         finally:
             cleanup_errors = []
             for name in reversed(names):

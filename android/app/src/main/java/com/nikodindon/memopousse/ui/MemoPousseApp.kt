@@ -1,5 +1,6 @@
 package com.nikodindon.memopousse.ui
 
+import com.nikodindon.memopousse.audio.AudioScreen
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,6 +48,8 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
     val savedId by model.savedId.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf("home") }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var audioFocus by rememberSaveable { mutableStateOf<String?>(null) }
+    val audios by app.audios.all.collectAsStateWithLifecycle(initialValue = emptyList())
     var showAnalysis by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
@@ -113,7 +116,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             topBar = {
                 TopAppBar(title = { Text(stringResource(if (screen == "capture") R.string.capture else R.string.app_name)) },
                     navigationIcon = {
-                        if (selectedId != null || screen in listOf("capture", "ai_settings")) {
+                        if (selectedId != null || screen in listOf("capture", "ai_settings", "audio")) {
                             TextButton(enabled = !saving, onClick = ::goBack) {
                                 Text(stringResource(R.string.back))
                             }
@@ -138,6 +141,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             val contentModifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             when {
                 selected != null && showAnalysis -> CaptureAnalysisScreen(app, selected, { showAnalysis = false }, contentModifier)
+                screen == "audio" -> AudioScreen(app, locale, audioFocus, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier)
                 screen == "ai_settings" -> AiSettingsScreen(app, contentModifier)
                 selected != null -> {
                     LazyColumn(modifier = contentModifier, contentPadding = PaddingValues(24.dp),
@@ -145,6 +149,9 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                         item { Text(stringResource(R.string.original), style = MaterialTheme.typography.headlineSmall) }
                         item { Text(dateLabel(selected), style = MaterialTheme.typography.labelLarge) }
                         item { Text(selected.originalText, style = MaterialTheme.typography.bodyLarge) }
+                        if (audios.any { it.captureId == selected.id && it.state == "APPROVED" }) item {
+                            OutlinedButton(onClick = { audioFocus = selected.id; selectedId = null; screen = "audio" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.audio_source)) }
+                        }
                         val canAnalyse = selected.syncState == "SYNCED" && selected.serverUrl == server?.url && server?.enabled == true
                         item { OutlinedButton(enabled = canAnalyse, onClick = { showAnalysis = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.ai_results_title))
@@ -156,6 +163,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                 screen == "capture" -> {
                     LazyColumn(modifier = contentModifier, contentPadding = PaddingValues(24.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        item { OutlinedButton(onClick = { audioFocus = null; screen = "audio" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.audio_title)) } }
                         item { Text(stringResource(R.string.capture_help), style = MaterialTheme.typography.bodyLarge) }
                         item {
                             OutlinedTextField(value = draft, onValueChange = model::updateDraft,
@@ -202,6 +210,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                                 Text(stringResource(R.string.offline))
                             }
                             item { Button(onClick = { screen = "capture" }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.add)) } }
+                            item { OutlinedButton(onClick = { audioFocus = null; screen = "audio" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.audio_title)) } }
                             item { Text(stringResource(R.string.recent), style = MaterialTheme.typography.titleLarge) }
                         } else {
                             item { OutlinedTextField(value = search, onValueChange = { search = it },

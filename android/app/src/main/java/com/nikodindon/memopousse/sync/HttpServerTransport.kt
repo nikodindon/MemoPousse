@@ -1,6 +1,7 @@
 package com.nikodindon.memopousse.sync
 
 import java.io.IOException
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.net.ssl.SSLException
@@ -15,12 +16,20 @@ class HttpServerTransport(
     private val timeoutMs: Int = 10_000,
     private val maxResponseBytes: Int = 262_144,
 ) {
-    fun exchange(credentials: Credentials, path: String, method: String = "GET", body: String? = null): ServerReply {
+    fun exchange(credentials: Credentials, path: String, method: String = "GET", body: String? = null, headers: Map<String, String> = emptyMap()): ServerReply =
+        request(credentials, path, method, body, null, null, headers)
+
+    fun upload(credentials: Credentials, path: String, file: File, mime: String, headers: Map<String, String>): ServerReply =
+        request(credentials, path, "POST", null, file, mime, headers)
+
+    private fun request(credentials: Credentials, path: String, method: String, body: String?, file: File?, mime: String?, headers: Map<String, String>): ServerReply {
         val origin = try { SyncPolicy.normalizeUrl(credentials.url, debug) }
             catch (_: Exception) { throw ServerRequestFailure(SyncFailure.URL) }
         if (origin != credentials.url || !SyncPolicy.validToken(credentials.token)) throw ServerRequestFailure(SyncFailure.AUTH)
         if (!path.startsWith("/") || path.startsWith("//") || '\r' in path || '\n' in path ||
             method !in listOf("GET", "POST", "PUT", "PATCH", "DELETE")) throw ServerRequestFailure(SyncFailure.URL)
+        if (headers.any { (k, v) -> !k.startsWith("X-") || '\r' in k || '\n' in k || '\r' in v || '\n' in v })
+            throw ServerRequestFailure(SyncFailure.INCOMPATIBLE)
         var connection: HttpURLConnection? = null
         try {
             connection = URL(origin + path).openConnection() as HttpURLConnection
@@ -31,6 +40,15 @@ class HttpServerTransport(
             connection.requestMethod = method
             connection.setRequestProperty("Authorization", "Bearer ${credentials.token}")
             connection.setRequestProperty("Accept", "application/json")
+            headers.forEach { (k, v) -> connection.setRequestProperty(k, v) }
+            if (file != null) {
+                if (file.length() !in 12..8L*1024*1024 || mime !in listOf("audio/mp4", "audio/wav"))
+                    throw ServerRequestFailure(SyncFailure.INCOMPATIBLE)
+                connection.doOutput = true
+                connection.setFixedLengthStreamingMode(file.length())
+                connection.setRequestProperty("Content-Type", mime)
+                connection.outputStream.use { output -> file.inputStream().use { it.copyTo(output, 65536) } }
+            }
             if (body != null) {
                 connection.doOutput = true
                 val bytes = body.toByteArray(Charsets.UTF_8)

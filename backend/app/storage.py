@@ -5,10 +5,11 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from app.ai.schema import migrate
+from app.stt.schema import migrate as migrate_stt
 
 
 class Store:
-    schema_version = 3
+    schema_version = 4
 
     def __init__(self, path: Path):
         self.path = path
@@ -42,7 +43,8 @@ class Store:
                 )
             """)
             migrate(connection)
-            connection.execute("PRAGMA user_version=3")
+            migrate_stt(connection)
+            connection.execute("PRAGMA user_version=4")
 
     @contextmanager
     def connect(self):
