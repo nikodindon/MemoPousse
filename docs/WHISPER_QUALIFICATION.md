@@ -38,3 +38,16 @@ ni Qwen/ERNIE/cloud. Les tests standard utilisent des doubles sans modèle insta
 Une transcription reste un brouillon jusqu'à approbation, source toujours conservée.
 PR ouverte tant que les défauts/limites majeurs ne sont pas qualifiés. Aucun modèle
 STT LiteLLM n'a été identifié, les alias chat/cloud ne sont pas des moteurs Whisper.
+
+## Préparation 03C — 17 novembre 2026, aucune nouvelle inférence
+
+Voir [diagnostic acoustique 03C](WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Huit WAV historiques intacts et décodages PCM/PyAV/FFmpeg identiques ; pas de clipping.
+Intelligibilité TTS non certifiée sans écoute humaine ; aucune conclusion générale sur
+Whisper. Auto/fr/ja explicites avant envoi, langue détectée séparée de la correction
+et capture approuvée protégée. Migration Room 3→4 additive, backend SQLite v5 inchangé.
+Chronologie et métriques de segments préparées sans changer les paramètres d'inférence.
+Corpus humain seulement proposé : consentement, voix japonaise et fichiers manquants.
+Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
+Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
+humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.

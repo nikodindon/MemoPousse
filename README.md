@@ -23,7 +23,7 @@ fonctionnent toujours sans STT.
 **Sprint 03B : qualification acoustique partielle.** Small/Medium réellement testés
 CPU INT8 ; deux parcours Android avec TTS vocal importé et vraie inférence réussis
 techniquement, mais erreurs de sens, comparaison FAST incomplète et nouvelle voix
-humaine non qualifiée. 24/24 tentatives consommées, aucun cloud/LLM. 59 JVM et 30 tests
+humaine non qualifiée. 24/24 tentatives consommées, aucun cloud/LLM. 59 JVM et 31 tests
 instrumentés actifs réussis ; Lint/builds debug/release réussis. **Pas de validation
 quotidienne générale ni de fusion revendiquée** : voir le
 [rapport Small/Medium](docs/WHISPER_SMALL_MEDIUM_BENCHMARK.md).
@@ -162,3 +162,16 @@ protégé monté en lecture seule, jamais dans l’APK. Lancer `docker compose -
 up -d` uniquement après configuration explicite. Le profil `ai` reste indépendant.
 Ne pas appliquer cette commande à une infrastructure personnelle pendant un simple test.
 Voir les règles de réseau conteneur/hôte et consentement dans le guide LiteLLM.
+
+## Préparation 03C — 17 novembre 2026, aucune nouvelle inférence
+
+Voir [diagnostic acoustique 03C](docs/WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Huit WAV historiques intacts et décodages PCM/PyAV/FFmpeg identiques ; pas de clipping.
+Intelligibilité TTS non certifiée sans écoute humaine ; aucune conclusion générale sur
+Whisper. Auto/fr/ja explicites avant envoi, langue détectée séparée de la correction
+et capture approuvée protégée. Migration Room 3→4 additive, backend SQLite v5 inchangé.
+Chronologie et métriques de segments préparées sans changer les paramètres d'inférence.
+Corpus humain seulement proposé : consentement, voix japonaise et fichiers manquants.
+Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
+Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
+humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.

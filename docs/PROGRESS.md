@@ -1,3 +1,15 @@
+# Sprint 03C — préparation sans nouvelle inférence
+
+Audit historique et corrections de langue en cours sur la branche existante de PR #25.
+Décodeurs concordants sur les huit WAV, clipping nul ; écoute humaine toujours attendue,
+aucun diagnostic de mauvaise qualité intrinsèque de Whisper. Références 03B inchangées.
+Choix Auto/fr/ja, correction indépendante de la détection et migration Room 3→4 ;
+SQLite v5 inchangé. Corpus naturel proposé mais aucun enregistrement sans accord.
+225 tests backend sans modèle réussis, 19 live ignorés ; 60 JVM et 34 tests instrumentés actifs réussis (3 opt-in ignorés), Lint/builds
+debug/release réussis ; CI suivie avant publication. [Rapport de préparation](WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Budget 03C 20 **non autorisé**, registre vide ; budget 03B définitivement 24/24.
+Aucun appel Whisper/Qwen/cloud ni nouvelle capture microphone ; PR reste brouillon.
+
 # Sprint 03B — qualification réelle partielle, 17 novembre 2026
 
 Base main `06baa72`, branche `feat/whisper-real-qualification`. Small et Medium
@@ -32,7 +44,7 @@ Le bilan détaillé et les mesures sont dans
 **Sprint non entièrement validé : PR à garder ouverte**, même avec CI verte, pour
 voix naturelles, comparaison FAST complète, langue et omissions. Pas de Sprint 04.
 223 tests backend déterministes réussis, 19 live ignorés ; Ruff réussi. 59 JVM,
-30 tests instrumentés actifs (4 opt-in ignorés), Lint/builds debug/release réussis.
+31 tests instrumentés actifs (3 opt-in ignorés), Lint/builds debug/release réussis.
 Docker isolé API + workers/faux fournisseurs réussi. Les journaux/corpus synthétiques
 sont sauvegardés sous artifacts/qualification/whisper-03b, ignorés, jamais publiés.
 Les résultats CI sont vérifiés sur la PR ; ils ne qualifient pas l'acoustique. L'historique Sprint 03 ci-dessous reste une preuve distincte.
@@ -342,3 +354,10 @@ Publication de clôture : [PR #18](https://github.com/nikodindon/MemoPousse/pull
 commit applicatif 19243b3, cible main. La fusion est conditionnée aux checks
 Android/backend/container verts ; consulter la PR pour leur état et le commit
 de fusion. Aucun artefact, capture d’écran ou jeton n’est committé.
+
+Le banc `scripts/test-sync-adb.py --audio SERIAL` passe aussi en 03C avec fournisseur
+STT **simulé** : online/audio_online, offline/audio_offline, restart/audio_restart,
+resume/audio_resume et cleanup. API réelle isolée, approbation/capture/sync, reprise,
+idempotence et tombstones vérifiés. Notes préexistantes conservées ; fixtures seules
+nettoyées, serveur/jeton/tunnel temporaires retirés. Aucun modèle Whisper ou Qwen
+appelé : ce succès vérifie le logiciel, pas la fidélité acoustique.

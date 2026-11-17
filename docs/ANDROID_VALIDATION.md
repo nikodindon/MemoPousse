@@ -444,7 +444,7 @@ réécoute sont de vrais contrôles sur téléphone, pas uniquement le Context s
 RMX3834 Android 15, serial 0N14A15I24100733. APK debug et APK de test recompilés et
 installés avec `adb -s SERIAL install -r`, jamais désinstallés ni données vidées.
 59 JVM ; Lint debug/release, assembleDebug/Release et assembleDebugAndroidTest réussis.
-Instrumentation directe générale : **30 exécutés avec succès, 4 opt-in ignorés**
+Instrumentation directe générale : **31 exécutés avec succès, 3 opt-in ignorés**
 (runner affiche OK (34 tests), pas 34 tests actifs). Dont nouvelle vérification de
 langue japonaise dans l'approbation Room ; aucune migration Android ajoutée (Room v3).
 Les deux bancs Whisper ci-dessous exécutent leurs phases séparément.
@@ -476,3 +476,30 @@ Cette limite et les omissions nécessitent un suivi avant usage multilingue quot
 Pas de test Android Whisper en CI ordinaire, pas de capture privée ni génération IA.
 Les validations microphone/réécoute du Sprint 03 sont conservées séparément ; elles
 ne prouvent pas le parcours microphone → vraie transcription de 03B.
+
+## Préparation 03C — 17 novembre 2026, aucune nouvelle inférence
+
+Voir [diagnostic acoustique 03C](WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Huit WAV historiques intacts et décodages PCM/PyAV/FFmpeg identiques ; pas de clipping.
+Intelligibilité TTS non certifiée sans écoute humaine ; aucune conclusion générale sur
+Whisper. Auto/fr/ja explicites avant envoi, langue détectée séparée de la correction
+et capture approuvée protégée. Migration Room 3→4 additive, backend SQLite v5 inchangé.
+Chronologie et métriques de segments préparées sans changer les paramètres d'inférence.
+Corpus humain seulement proposé : consentement, voix japonaise et fichiers manquants.
+Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
+Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
+humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.
+
+Validation déterministe 03C : 60 JVM, 34 tests instrumentés actifs + 3 ignorés
+(runner OK (37 tests)), Lint/builds debug/release et APK de tests réussis.
+Installation -r sans effacement ; aucun enregistrement humain ni appel Whisper.
+Les tests Room vérifient 3→4, conservation du brut/correction, verrouillage de la
+langue demandée après envoi, correction persistante après réponse tardive et
+immutabilité de la capture approuvée. Ce résultat ne constitue pas une écoute humaine.
+
+Le banc `scripts/test-sync-adb.py --audio SERIAL` passe aussi en 03C avec fournisseur
+STT **simulé** : online/audio_online, offline/audio_offline, restart/audio_restart,
+resume/audio_resume et cleanup. API réelle isolée, approbation/capture/sync, reprise,
+idempotence et tombstones vérifiés. Notes préexistantes conservées ; fixtures seules
+nettoyées, serveur/jeton/tunnel temporaires retirés. Aucun modèle Whisper ou Qwen
+appelé : ce succès vérifie le logiciel, pas la fidélité acoustique.
