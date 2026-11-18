@@ -1,3 +1,34 @@
+## Clôture 03B/03C — examen du propriétaire terminé
+
+**« Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »**
+
+Le propriétaire approuve la fusion de PR #25 après revue. HEAD examiné :
+`2c2fbd69b614be992d308b646ca9fafcebe832cd`, six checks CI verts observés. Ce complément
+documentaire est contrôlé à son propre HEAD avant fusion ; résultat de publication,
+SHA de fusion et CI main consultables sur [PR #25](https://github.com/nikodindon/MemoPousse/pull/25).
+Aucun changement du moteur, de ses paramètres ou des garanties de contrôle humain.
+
+Revue de clôture : Room 3→4 ajoute seulement trois colonnes, sans destruction ;
+`migrationV3PreservesAudioAndUnknownLanguageProvenance` et migration 2→4 vérifient les
+données conservées. SQLite 4→5 ajoute `stt_configurations` avec CREATE IF NOT EXISTS ;
+`test_configuration_snapshot_survives_admin_change_and_migration_v4` vérifie la reprise
+répétée et l'absence de provenance inventée. Tests de consentement lié au backend,
+correction résistante aux réponses tardives, approbation atomique/idempotente et
+outbox conservés. Six checks backend/Android/container requis au HEAD final.
+
+H2 : une capture Room/API au même UUID, texte corrigé identique, SYNCED, outbox vide,
+raw STT et source audio conservés. Petit corpus : Medium améliore H1/H4 ; Small plus
+rapide mais erreurs de sens, les deux nécessitent relecture/correction. Français
+imposé, pas de preuve indépendante sur détection auto, bruit, autres voix ou langues.
+Japonais/TTS suspendus ; aucune garantie factuelle ou acoustique générale ajoutée.
+
+Journaux 03B 24/24 et 03C **8/20** conservés, aucune nouvelle transcription ou requête
+Qwen/cloud. Les douze autres appels ne sont pas librement réaffectés. Les quatre
+originaux et copies privées sont préservés, exclus de Git, aucune suppression
+approuvée. Ne pas commencer le Sprint 04 ; attendre une décision distincte.
+
+## Historique de qualification conservé, antérieur à cet accord de fusion
+
 ## 03C-FR-v2 — huit comparaisons sur voix naturelle, 18 novembre 2026
 
 [Rapport français](WHISPER_03C_FRENCH_VOICE.md). Quatre clips enregistrés et écoutés

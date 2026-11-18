@@ -1,3 +1,10 @@
+## Clôture 03B/03C — accord du propriétaire
+
+- « Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »
+- Fusion de PR #25 autorisée après examen et vérification du HEAD final, migrations additives et six checks CI.
+- Journaux 24 tentatives 03B et 8/20 03C conservés ; quatre audios privés préservés, aucun nouvel appel modèle.
+- Aucun démarrage du Sprint 04 ; limites de voix/langue/bruit et correction humaine maintenues.
+
 ## Vérification finale Android 03C-FR — 18 novembre 2026
 
 - Approbation humaine H2 vérifiée : une capture Room et backend, texte corrigé identique et UUID stable.

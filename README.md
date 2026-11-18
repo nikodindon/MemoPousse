@@ -2,6 +2,11 @@
 
 **Chaque découverte mérite de rester.** / *Every discovery deserves to stay.*
 
+**« Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »**
+
+Clôture vocale approuvée après examen du propriétaire ; détails et publication dans
+[PR #25](https://github.com/nikodindon/MemoPousse/pull/25).
+
 MemoPousse est un compagnon de curiosité Android, local-first, privé et
 autohébergeable. Capture, liste, recherche, détail, suppression confirmée et export
 JSON fonctionnent localement. La synchronisation facultative envoie les nouvelles
@@ -25,7 +30,7 @@ Small 7,35 % / Medium 2,45 %, temps moyens 20,8 s / 67,4 s sur i5 CPU INT8.
 Medium améliore les passages importants de H1/H4 ; correction humaine toujours requise.
 H2 a traversé la vraie API/worker, puis correction et approbation humaines : une
 capture Room/API synchronisée, source audio et transcription brute conservées.
-[Bilan et limites](docs/WHISPER_03C_FRENCH_VOICE.md). PR #25 brouillon pour examen,
+[Bilan et limites](docs/WHISPER_03C_FRENCH_VOICE.md). examen du propriétaire favorable à la fusion,
 pas de fiabilité générale garantie.
 
 Historique — **Sprint 03B : qualification acoustique partielle.** Small/Medium réellement testés
