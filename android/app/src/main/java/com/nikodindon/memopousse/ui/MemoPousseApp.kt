@@ -1,6 +1,12 @@
 package com.nikodindon.memopousse.ui
 
 import com.nikodindon.memopousse.audio.AudioScreen
+import com.nikodindon.memopousse.review.ReviewArea
+import com.nikodindon.memopousse.review.ReviewViewModel
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,6 +44,9 @@ import kotlinx.coroutines.withContext
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPousseApplication) {
+    val reviewModel: ReviewViewModel = viewModel(factory = viewModelFactory {
+        initializer { ReviewViewModel(app.reviews, createSavedStateHandle()) }
+    })
     val server by app.captures.config.collectAsStateWithLifecycle(initialValue = null)
     val notes by model.notes.collectAsStateWithLifecycle()
     val draft by model.draft.collectAsStateWithLifecycle()
@@ -116,7 +125,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             topBar = {
                 TopAppBar(title = { Text(stringResource(if (screen == "capture") R.string.capture else R.string.app_name)) },
                     navigationIcon = {
-                        if (selectedId != null || screen in listOf("capture", "ai_settings", "audio")) {
+                        if (selectedId != null || screen in listOf("capture", "ai_settings", "audio", "review")) {
                             TextButton(enabled = !saving, onClick = ::goBack) {
                                 Text(stringResource(R.string.back))
                             }
@@ -141,6 +150,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             val contentModifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             when {
                 selected != null && showAnalysis -> CaptureAnalysisScreen(app, selected, { showAnalysis = false }, contentModifier)
+                screen == "review" -> ReviewArea(reviewModel, notes, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier)
                 screen == "audio" -> AudioScreen(app, locale, audioFocus, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier)
                 screen == "ai_settings" -> AiSettingsScreen(app, contentModifier)
                 selected != null -> {
@@ -152,6 +162,9 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                         if (audios.any { it.captureId == selected.id && it.state == "APPROVED" }) item {
                             OutlinedButton(onClick = { audioFocus = selected.id; selectedId = null; screen = "audio" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.audio_source)) }
                         }
+                        item { OutlinedButton(onClick = {
+                            reviewModel.beginEditor(selected.id); selectedId = null; screen = "review"
+                        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.review_create)) } }
                         val canAnalyse = selected.syncState == "SYNCED" && selected.serverUrl == server?.url && server?.enabled == true
                         item { OutlinedButton(enabled = canAnalyse, onClick = { showAnalysis = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.ai_results_title))
@@ -211,8 +224,10 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                             }
                             item { Button(onClick = { screen = "capture" }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.add)) } }
                             item { OutlinedButton(onClick = { audioFocus = null; screen = "audio" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.audio_title)) } }
+                            item { OutlinedButton(onClick = { reviewModel.list(); screen = "review" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.review_title)) } }
                             item { Text(stringResource(R.string.recent), style = MaterialTheme.typography.titleLarge) }
                         } else {
+                            item { OutlinedButton(onClick = { reviewModel.list(); screen = "review" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.review_cards)) } }
                             item { OutlinedTextField(value = search, onValueChange = { search = it },
                                 modifier = Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.search)) }, singleLine = true) }
                         }

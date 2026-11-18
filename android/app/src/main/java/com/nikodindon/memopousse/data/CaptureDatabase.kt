@@ -1,6 +1,7 @@
 package com.nikodindon.memopousse.data
 
 import androidx.room.*
+import com.nikodindon.memopousse.review.*
 import com.nikodindon.memopousse.audio.AudioDraft
 import com.nikodindon.memopousse.audio.AudioDao
 import androidx.room.migration.Migration
@@ -54,7 +55,13 @@ interface CaptureDao {
     suspend fun find(id: String): RawCapture?
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(capture: RawCapture)
-    @Update suspend fun update(capture: RawCapture)
+    @Update suspend fun updateRow(capture: RawCapture)
+    @Query("DELETE FROM review_cards WHERE captureId=:id")
+    suspend fun deleteDependentCards(id: String)
+    @Transaction suspend fun update(capture: RawCapture) {
+        if (capture.deleted) deleteDependentCards(capture.id)
+        updateRow(capture)
+    }
     @Query("DELETE FROM captures WHERE id=:id")
     suspend fun delete(id: String)
     @Query("SELECT * FROM captures WHERE deleted=0 AND serverUrl=''")
@@ -77,12 +84,45 @@ interface CaptureDao {
     suspend fun acknowledge(id: String)
 }
 
-@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class], version = 4, exportSchema = true)
+@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class, ReviewCard::class, ReviewSession::class, ReviewStep::class, ReviewEvent::class], version = 5, exportSchema = true)
 abstract class CaptureDatabase : RoomDatabase() {
     abstract fun captures(): CaptureDao
     abstract fun audios(): AudioDao
+    abstract fun reviews(): ReviewDao
 
     companion object {
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""CREATE TABLE IF NOT EXISTS review_cards (
+                    id TEXT NOT NULL PRIMARY KEY, captureId TEXT NOT NULL, question TEXT NOT NULL,
+                    answer TEXT NOT NULL, createdAt INTEGER NOT NULL, modifiedAt INTEGER NOT NULL,
+                    revision INTEGER NOT NULL, origin TEXT NOT NULL,
+                    FOREIGN KEY(captureId) REFERENCES captures(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_cards_captureId ON review_cards(captureId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_cards_createdAt_id ON review_cards(createdAt,id)")
+                db.execSQL("""CREATE TABLE IF NOT EXISTS review_sessions (
+                    id TEXT NOT NULL PRIMARY KEY, createdAt INTEGER NOT NULL, state TEXT NOT NULL, finishedAt INTEGER NOT NULL)""")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_sessions_state ON review_sessions(state)")
+                db.execSQL("""CREATE TABLE IF NOT EXISTS review_steps (
+                    id TEXT NOT NULL PRIMARY KEY, sessionId TEXT NOT NULL, cardId TEXT NOT NULL,
+                    position INTEGER NOT NULL, cardRevision INTEGER NOT NULL, revealed INTEGER NOT NULL, state TEXT NOT NULL,
+                    FOREIGN KEY(cardId) REFERENCES review_cards(id) ON UPDATE NO ACTION ON DELETE CASCADE,
+                    FOREIGN KEY(sessionId) REFERENCES review_sessions(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_steps_cardId ON review_steps(cardId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_review_steps_sessionId_position ON review_steps(sessionId,position)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_review_steps_sessionId_cardId ON review_steps(sessionId,cardId)")
+                db.execSQL("""CREATE TABLE IF NOT EXISTS review_events (
+                    id TEXT NOT NULL PRIMARY KEY, cardId TEXT NOT NULL, sessionId TEXT NOT NULL,
+                    cardRevision INTEGER NOT NULL, occurredAt INTEGER NOT NULL, sequence INTEGER NOT NULL, rating INTEGER NOT NULL,
+                    question TEXT NOT NULL, answer TEXT NOT NULL,
+                    FOREIGN KEY(cardId) REFERENCES review_cards(id) ON UPDATE NO ACTION ON DELETE CASCADE,
+                    FOREIGN KEY(sessionId) REFERENCES review_sessions(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_events_cardId_sequence ON review_events(cardId,sequence)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_events_sessionId ON review_events(sessionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_events_occurredAt ON review_events(occurredAt)")
+            }
+        }
+
         val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE audio_drafts ADD COLUMN requestedLanguage TEXT NOT NULL DEFAULT ''")

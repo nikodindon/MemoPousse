@@ -10,8 +10,9 @@ import com.nikodindon.memopousse.data.CaptureRepository
 
 class MemoPousseApplication : Application() {
     val database by lazy {
-        Room.databaseBuilder(this, CaptureDatabase::class.java, "memopousse.db").addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3, CaptureDatabase.MIGRATION_3_4).build()
+        Room.databaseBuilder(this, CaptureDatabase::class.java, "memopousse.db").addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3, CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5).build()
     }
+    val reviews by lazy { com.nikodindon.memopousse.review.ReviewRepository(database) }
     private val audioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val audios by lazy { AudioRepository(captures, java.io.File(filesDir, "audio")) { AudioScheduler.enqueue(this) } }
     val voiceRecorder by lazy { VoiceRecorder(this, audios, audioScope) }
