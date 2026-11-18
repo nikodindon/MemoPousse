@@ -23,9 +23,10 @@ fonctionnent toujours sans STT.
 **Sprint 03C : vraie voix française, comparaison de quatre clips.** WER regroupé
 Small 7,35 % / Medium 2,45 %, temps moyens 20,8 s / 67,4 s sur i5 CPU INT8.
 Medium améliore les passages importants de H1/H4 ; correction humaine toujours requise.
-H2 a traversé la vraie API/worker et rejoint Android ; approbation humaine finale
-encore attendue. [Bilan et limites](docs/WHISPER_03C_FRENCH_VOICE.md). PR #25 brouillon,
-pas de fiabilité générale garantie ni clôture complète du parcours vocal.
+H2 a traversé la vraie API/worker, puis correction et approbation humaines : une
+capture Room/API synchronisée, source audio et transcription brute conservées.
+[Bilan et limites](docs/WHISPER_03C_FRENCH_VOICE.md). PR #25 brouillon pour examen,
+pas de fiabilité générale garantie.
 
 Historique — **Sprint 03B : qualification acoustique partielle.** Small/Medium réellement testés
 CPU INT8 ; deux parcours Android avec TTS vocal importé et vraie inférence réussis

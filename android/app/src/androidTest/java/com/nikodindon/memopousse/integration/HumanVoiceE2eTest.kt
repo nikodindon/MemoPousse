@@ -44,10 +44,33 @@ class HumanVoiceE2eTest {
                 val result=JSONObject().put("state",draft.state).put("audio_id",id)
                     .put("raw",draft.receivedText).put("edited",draft.editedText)
                     .put("language",draft.language).put("capture_id",draft.captureId)
+                fun count(sql: String, args: Array<Any> = emptyArray()): Long =
+                    app.database.openHelper.readableDatabase.query(sql,args).use { cursor ->
+                        check(cursor.moveToFirst()); cursor.getLong(0)
+                    }
+                result.put("captures_total",count("SELECT count(*) FROM captures WHERE deleted=0"))
+                    .put("audio_drafts_total",count("SELECT count(*) FROM audio_drafts WHERE deleted=0"))
+                    .put("capture_row_count",count("SELECT count(*) FROM captures WHERE id=?",arrayOf(draft.captureId)))
+                    .put("audio_reference_count",count("SELECT count(*) FROM audio_drafts WHERE captureId=?",arrayOf(draft.captureId)))
+                    .put("audio_sha256",draft.sha256)
+                    .put("actual_audio_sha256",VoiceRecorder.sha256(app.audios.file(draft)))
+                    .put("requested_language",draft.requestedLanguage)
+                    .put("detected_language",draft.detectedLanguage)
+                    .put("provider_fingerprint",draft.providerFingerprint)
+                    .put("provider_model",draft.providerModel)
+                    .put("provider_kind",draft.providerKind)
+                    .put("provider_url",draft.providerUrl)
+                    .put("server_url",draft.serverUrl)
                 app.captures.dao.find(draft.captureId)?.let {
+                    assertEquals("APPROVED",draft.state)
                     result.put("capture_exists",true).put("sync_state",it.syncState)
+                        .put("capture_text",it.originalText).put("capture_language",it.language)
+                        .put("remote_revision",it.remoteRevision)
                     assertEquals(draft.captureId,app.audios.approve(id,draft.editedText))
                     assertEquals(draft.receivedText,app.audios.dao.find(id)!!.receivedText)
+                    assertEquals(it.originalText,app.captures.dao.find(draft.captureId)!!.originalText)
+                    result.put("idempotent_approval",true)
+                        .put("outbox_pending",app.captures.dao.operation(draft.captureId)!=null)
                 }
                 File(app.filesDir,"human-fr2-status.json").writeText(result.toString())
             }

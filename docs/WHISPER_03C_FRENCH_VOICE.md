@@ -227,12 +227,12 @@ réel, une seule réservation (troisième des huit), résultat READY durable pui
 dans Room et affiché dans le champ éditable H2. ADB reverse, aucun cloud. Les trois
 autres brouillons restent locaux sans autorisation d'envoi.
 
-**Correction et approbation humaines H2 encore attendues au présent bilan.** Le champ
-est affiché et le propriétaire a été invité à corriger écholocation et approuver.
-Aucune capture canonique reçue sur le backend au dernier contrôle ; ne pas revendiquer
-capture unique/sync finale sans cette action. Backend test temporairement disponible,
-données/audio conservés ; aucun nettoyage des voix autorisé ni effectué. L'appel ASR
-est déjà dépensé et ne sera pas répété pour vérifier la suite.
+**Correction et approbation humaines H2 désormais vérifiées.** Le propriétaire a
+corrigé puis approuvé sur le téléphone. L'API temporaire avait expiré : redémarrage
+**HTTP seulement**, même port/base/jeton, sans worker ni chargement Whisper, puis
+vérification ciblée Room/API/SQLite. Les preuves ci-dessous clôturent le parcours
+technique ; elles ne transforment pas huit exemples en fiabilité générale. Aucun
+nettoyage de voix autorisé ni effectué, aucun nouvel appel ASR.
 
 ### Recommandation, limites et réponses
 
@@ -247,8 +247,8 @@ est déjà dépensé et ne sera pas répété pour vérifier la suite.
    Small aussi sur la structure, avec deux substitutions de sens importantes. La
    vitesse seule ou les neuf segments ne prouvent jamais une transcription fidèle.
 5. **Pilote vocal ?** Résultats acoustiques favorables à un **pilote français supervisé**,
-   sans fiabilité générale garantie ; clôture du parcours réel encore conditionnée à
-   correction/approbation/sync H2. PR maintenue brouillon jusqu'à l'examen du propriétaire.
+   sans fiabilité générale garantie ; correction/approbation/sync H2 et capture unique
+   désormais vérifiées. PR maintenue brouillon jusqu'à l'examen du propriétaire.
 
 Pour les notes rapides : Small avec écoute et correction systématiques ; pour priorité
 fidélité et récit long : Medium, en acceptant environ 111 s pour le récit de 43 s sur
@@ -257,3 +257,65 @@ profil recommandé pour import sans contrôle humain. Un seul locuteur, quatre c
 pièce calme ; pas de bruit, autres accents, deux minutes, japonais ou multi-appareils
 qualifiés. Le silence 03B n'est pas requalifié par cette campagne. Pas de nouveaux
 appels pour optimiser temps/lexique sans affectation autorisée ; pas de Sprint 04.
+
+## Preuves du parcours Android complet après approbation humaine
+
+Contrôle effectué le 2026-11-18T13:21:49.141625+00:00 (UTC). Téléphone 0N14A16I24104423,
+application debug de la session. Aucune réinstallation destructive ni lecture d'une
+ancienne note : initialement zéro découverte et zéro audio dans cette application.
+Les contrôles lisent l'UUID H2 explicitement autorisé et des comptes SQL, pas le contenu
+d'autres notes. Les autres applications et le téléphone historique ne sont pas touchés.
+
+| Preuve | Valeur observée |
+|---|---|
+| UUID audio H2 | `9267d6ae-ae68-4f7b-9eab-965ab832448c` |
+| UUID capture | `052c3c0d-0d0a-4861-b94d-7f24c8d80b89` |
+| Room capture active / ligne au même UUID | 1 / 1 |
+| Association audio→capture | 1 |
+| Room brouillons audio conservés | 4 |
+| État audio / synchronisation | APPROVED / SYNCED |
+| Outbox pour cette capture | absente, envoi acquitté |
+| Backend captures / audios / exécutions STT H2 | 1 / 1 / 1 |
+| Révision distante et locale connue | 1 / 1 |
+| Approbation répétée | même UUID, même texte, aucun doublon |
+| Modèle / moteur | Systran/faster-whisper-small / faster_whisper |
+| Révision du modèle | `536b0662742c02347bc0e980a01041f333bce120` |
+| Paramètres | FAST, CPU INT8, threads 2, beam 1, VAD actif, tâche transcribe, contexte précédent désactivé |
+| Empreinte fournisseur Room/API | `284d528a362e46221295acc803cc5927e3dfc5718946f993f3c83accf2a71a86` |
+| SHA-256 texte corrigé UTF-8 | `4636cba148fbc7244ff5b8511b452d59e60928a88dd138f3eb4cbd182b175044` |
+
+Texte approuvé, strictement identique dans `editedText`, `RawCapture.originalText`
+et les champs API `original_text` / `text` (accents et ponctuation préservés) :
+
+> Contrairement à une idée reçue, les chauves souris ne sont pas aveugles. Elles peuvent voir, même si elles utilisent aussi l'écholocation.
+
+Le texte STT initial contenant « éco-localisation » est toujours conservé séparément
+dans Room et sur l'audio backend ; la correction ne l'a pas remplacé. Langue demandée,
+langue retournée et langue de la capture : fr. La valeur retournée n'est toujours pas
+revendiquée comme détection indépendante sous langue forcée.
+
+| Clip | UUID audio inchangé | SHA-256 original téléphone = copie = empreinte figée |
+|---|---|---|
+| H1 | `31f63258-7a0d-4a8f-b7a1-834f2107760e` | `2db359f83466a2d1e7e39885adebc581db70c6f8b7fd9dfebe3e55dc04d2ac1a` |
+| H2 | `9267d6ae-ae68-4f7b-9eab-965ab832448c` | `d6f94fbcaa8ee32664c19bdf8f60bb05949692501c3d5560af49a65d9a4cb158` |
+| H3 | `f2d43d66-4f81-4f4c-9c12-676dbc73d275` | `63f7037732024b2b49a0e8625936fd9ad6e9dc90f64e19e3ea5b0729f892a240` |
+| H4 | `d76b129b-98bb-4e25-aafc-3376b2b85f24` | `5674a1a2b67f3ff5e7e83e7d49db62b9abab20f9f5d0d1089b1832721df6be68` |
+
+Les quatre fichiers sont présents après les contrôles. L'empreinte du corpus figé
+reste identique à l'approbation ; ni référence ni fichier source modifié après sortie
+Whisper. H1/H3/H4 n'ont pas été envoyés par Android ; seules leurs copies explicitement
+approuvées ont servi aux comparaisons locales déjà comptées. H2 seul a traversé l'API.
+
+Budget : **8/20 inchangé**, sous-plafond français **8/8 épuisé**. SHA-256 du journal
+avant et après toute cette vérification : `1afeb6f7c2c728ca3fe8d890a68c2a70b78378de9055e5f6bd724fc5d5a49a88`.
+Le registre 03B demeure à 24/24 et identique à sa copie conservée. Une seule exécution
+STT backend pour H2, aucune nouvelle réservation ni reprise d'inférence. L'environnement
+HTTP de contrôle ne possède pas faster-whisper ; aucune commande worker exécutée.
+
+Instrumentation ciblée : phase status réussie, retrait des seuls paramètres du serveur
+de test puis nouvelle phase status réussie. Les deux snapshots Room sont identiques,
+confirmant capture unique, texte, provenance et quatre audios inchangés après répétition
+idempotente et restauration des paramètres initiaux. Tunnel retiré et API de contrôle
+arrêtée après état SYNCED ; base/backend audio conservés privés pour examen. Aucun audio,
+aucune capture approuvée supprimés. Preuves JSON/logs 0600 sous le dossier ignoré de
+qualification ; aucun secret ni binaire voix publié. PR #25 reste brouillon, sans fusion.

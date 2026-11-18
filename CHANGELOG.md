@@ -1,3 +1,10 @@
+## Vérification finale Android 03C-FR — 18 novembre 2026
+
+- Approbation humaine H2 vérifiée : une capture Room et backend, texte corrigé identique et UUID stable.
+- État SYNCED, outbox vide, deuxième approbation idempotente ; brut STT, provenance et quatre audios préservés.
+- Aucun nouvel appel Whisper : 8/20, empreinte du journal inchangée. API de contrôle seule, sans worker.
+- Paramètres/tunnel/API temporaires retirés sans suppression de voix ni capture ; PR #25 reste brouillon, sans fusion.
+
 ## Fiabilité CI — qualification française
 
 - Vérifier FFmpeg/FFprobe préinstallés avant apt ; conserver installation conditionnelle et vérification des versions.

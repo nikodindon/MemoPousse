@@ -1,4 +1,4 @@
-# État 03C-FR-v2 — comparatif réel terminé, validation humaine Android attendue
+# État 03C-FR-v2 — comparatif et parcours Android complet vérifiés
 
 ## 03C-FR-v2 — huit comparaisons sur voix naturelle, 18 novembre 2026
 
@@ -13,11 +13,13 @@ manquante repérée, mais sommeil/souhait altérés par Small et corrects dans M
 Une faible erreur de mots ne garantit pas la fidélité du sens. Pas de comparaison
 auto/fr indépendante ni de généralisation au bruit, à d'autres voix ou langues.
 
-Pipeline H2 : véritable upload Android vers API isolée, worker Small réel compté comme
-troisième essai, résultat reçu/affiché dans Room. Correction et approbation humaines
-encore attendues ; aucune création canonique/sync finale revendiquée à ce stade.
-Les quatre originaux et copies voix sont conservés jusqu'à accord explicite de nettoyage.
-Acoustique favorable à un pilote français **supervisé**, parcours final encore ouvert.
+Pipeline H2 complet vérifié : véritable upload Android, worker Small réel compté
+comme troisième essai, réception Room, correction/approbation par le propriétaire,
+une seule capture Room/API au même UUID et texte identique, SYNCED et outbox vide.
+Transcription brute, audio et provenance préservés, approbation répétée idempotente.
+Les quatre originaux et copies voix restent conservés jusqu'à accord explicite de
+nettoyage. Paramètres/tunnel/API temporaires retirés après contrôle, sans effacer les
+données. Acoustique et parcours favorables à un pilote français **supervisé**.
 PR #25 reste brouillon, aucune fusion, aucun appel cloud/Qwen/LiteLLM ni Sprint 04.
 
 227 tests backend sans modèle réussis (19 live ignorés), Ruff réussi ; 60 JVM, Lint
