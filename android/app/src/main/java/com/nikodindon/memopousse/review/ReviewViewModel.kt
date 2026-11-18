@@ -77,6 +77,7 @@ class ReviewViewModel(val repository: ReviewRepository, private val saved: Saved
     fun query(value: String) { saved["reviewSearch"] = value.take(ReviewRules.MAX_QUESTION); limit.value = 50 }
     fun more() { limit.value += 50 }
     fun open(id: String) { saved["reviewCard"] = id; saved["reviewRoute"] = "detail"; limit.value = 50 }
+    fun statistics() { saved["reviewRoute"] = "statistics" }
     fun list() { saved["reviewRoute"] = "list"; _error.value = false }
     fun beginEditor(source: String) {
         saved["reviewSource"] = source

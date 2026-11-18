@@ -240,4 +240,5 @@
     <string name="review_old_content">This assessment concerns an earlier content revision.</string>
     <string name="review_delete_title">Delete this card?</string>
     <string name="review_delete_help">The card and its entire local history will be deleted. The original discovery is preserved.</string>
+    <string name="review_statistics_title">Progress</string>
 </resources>

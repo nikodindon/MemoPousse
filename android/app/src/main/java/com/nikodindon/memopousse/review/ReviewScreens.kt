@@ -67,6 +67,13 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
         when (route) {
+            "statistics" -> {
+                item { Text(stringResource(R.string.review_statistics_title), style = MaterialTheme.typography.headlineSmall) }
+                item { Text(stringResource(R.string.review_statistics, stats.total, stats.neverReviewed, stats.events, stats.today, stats.difficult, stats.positive)) }
+                item { Text(stringResource(R.string.review_metric_limit)) }
+                if (active != null) item { Action(R.string.review_resume, !busy) { model.resume(active!!.id) } }
+                else item { Action(R.string.review_start_difficult, !busy && stats.difficult > 0) { model.start(true) } }
+            }
             "editor" -> {
                 val source = sources.find { it.id == sourceId }
                 item { Text(stringResource(R.string.review_editor), style = MaterialTheme.typography.headlineSmall) }
@@ -134,11 +141,9 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
             else -> {
                 item { Text(stringResource(R.string.review_cards), style = MaterialTheme.typography.headlineSmall) }
                 item { Text(stringResource(R.string.review_local)) }
-                item { Text(stringResource(R.string.review_statistics, stats.total, stats.neverReviewed, stats.events, stats.today, stats.difficult, stats.positive)) }
-                item { Text(stringResource(R.string.review_metric_limit), style = MaterialTheme.typography.bodySmall) }
                 if (active != null) item { Action(R.string.review_resume, !busy) { model.resume(active!!.id) } }
-                item { Action(R.string.review_start, !busy && stats.total > 0) { model.start(false) } }
-                item { Action(R.string.review_start_difficult, !busy && stats.difficult > 0) { model.start(true) } }
+                else item { Action(R.string.review_start, !busy && stats.total > 0) { model.start(false) } }
+                item { Action(R.string.review_statistics_title, !busy, model::statistics) }
                 item { Action(R.string.review_create, !busy) { chooseSource = !chooseSource } }
                 if (chooseSource) {
                     item { Text(stringResource(R.string.review_choose_source)) }

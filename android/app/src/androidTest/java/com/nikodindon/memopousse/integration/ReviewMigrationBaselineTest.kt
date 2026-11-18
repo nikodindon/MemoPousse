@@ -49,6 +49,20 @@ class ReviewMigrationBaselineTest {
                 assertEquals(4, db.version)
                 check(!prefs.contains("fingerprints")) { "Do not overwrite a prior migration baseline" }
                 assertTrue(prefs.edit().putString("fingerprints", fingerprints(db)).commit())
+            } else if (phase == "after-pipeline") {
+                assertEquals(5, db.version)
+                val original = JSONObject(checkNotNull(prefs.getString("fingerprints", null)))
+                val current = JSONObject(fingerprints(db))
+                for (key in listOf("captures", "sync_outbox", "audio_drafts", "audioFiles")) {
+                    assertTrue("Legacy $key must remain identical after synthetic pipeline tests", original.get(key).toString() == current.get(key).toString())
+                }
+                // The isolated sync test explicitly forgets its credentials and renews its epoch.
+                db.rawQuery("SELECT url,encryptedToken,enabled,lastSuccess,lastError FROM sync_config", null).use { c ->
+                    if (c.moveToFirst()) {
+                        assertEquals("", c.getString(0)); assertEquals("", c.getString(1)); assertEquals(0, c.getInt(2))
+                        assertEquals(0L, c.getLong(3)); assertEquals("", c.getString(4))
+                    }
+                }
             } else if (phase == "after") {
                 assertEquals(5, db.version)
                 val original = checkNotNull(prefs.getString("fingerprints", null))

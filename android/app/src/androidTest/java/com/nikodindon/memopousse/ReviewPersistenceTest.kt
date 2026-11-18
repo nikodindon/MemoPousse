@@ -292,6 +292,12 @@ class ReviewPersistenceTest {
                     old.rawQuery("SELECT * FROM captures WHERE id=?", arrayOf(values.getAsString("id"))).use { c ->
                         c.moveToFirst(); snapshots += c.columnNames.associateWith { c.getString(c.getColumnIndexOrThrow(it)) } + ("__table" to table)
                     }
+                    values.put("id", uuid()); values.put("syncState", "SYNCED")
+                    values.put("serverUrl", "https://example.test"); values.put("remoteRevision", 7)
+                    old.insertOrThrow(table, null, values)
+                    old.rawQuery("SELECT * FROM captures WHERE id=?", arrayOf(values.getAsString("id"))).use { c ->
+                        c.moveToFirst(); snapshots += c.columnNames.associateWith { c.getString(c.getColumnIndexOrThrow(it)) } + ("__table" to table)
+                    }
                 }
             }
             val setup = schema.getJSONArray("setupQueries")

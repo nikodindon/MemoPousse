@@ -14,6 +14,8 @@ import com.nikodindon.memopousse.ui.CaptureViewModel
 import com.nikodindon.memopousse.ui.MemoPousseApp
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityWindowInfo
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -111,7 +113,7 @@ class ReviewPhoneTest {
         val phase = InstrumentationRegistry.getArguments().getString("review_phase")
         assumeTrue("Explicit review_phase required", phase != null)
         val service = automation.serviceInfo
-        service.flags = service.flags or AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
+        service.flags = service.flags or AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         automation.serviceInfo = service
         if (phase == "prepare") {
             check(!prefs.contains("source")) { "Preserve the existing test registry before another run" }
@@ -162,6 +164,10 @@ class ReviewPhoneTest {
                 }
                 openCards()
                 screenshot("list")
+                click(R.string.review_statistics_title)
+                await(label(R.string.review_metric_limit))
+                screenshot("statistics")
+                click(R.string.review_all_cards)
                 click(seek(firstQuestion))
                 await(firstAnswer)
                 screenshot("detail")
@@ -171,7 +177,15 @@ class ReviewPhoneTest {
                 val field = visible().filter { it.isEditable }.minBy {
                     kotlin.math.abs(android.graphics.Rect().also(it::getBoundsInScreen).top - bounds.top)
                 }
-                click(field)
+                val fieldBounds = android.graphics.Rect().also(field::getBoundsInScreen)
+                val time = SystemClock.uptimeMillis()
+                for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                    val event = MotionEvent.obtain(time, SystemClock.uptimeMillis(), action, fieldBounds.exactCenterX(), fieldBounds.exactCenterY(), 0)
+                    try { assertTrue(automation.injectInputEvent(event, true)) } finally { event.recycle() }
+                }
+                val keyboardDeadline = SystemClock.uptimeMillis() + 5000
+                while (automation.windows.none { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } && SystemClock.uptimeMillis() < keyboardDeadline) SystemClock.sleep(100)
+                assertTrue("Real keyboard must be visible", automation.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD })
                 set(R.string.review_question, firstQuestion)
                 seek(label(R.string.save))
                 screenshot("editor-keyboard")
@@ -201,6 +215,9 @@ class ReviewPhoneTest {
                     click(R.string.review_all_cards)
                 }
                 assertEquals(2, app.reviews.dao.count("").first())
+                click(R.string.review_statistics_title)
+                await(label(R.string.review_metric_limit))
+                click(R.string.review_all_cards)
                 click(R.string.review_start)
                 await(firstQuestion)
                 assertNull("Answer must be absent from accessibility tree before reveal", find(firstAnswer))

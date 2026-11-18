@@ -240,4 +240,5 @@
     <string name="review_old_content">Cette autoévaluation porte sur une ancienne version du contenu.</string>
     <string name="review_delete_title">Supprimer cette carte ?</string>
     <string name="review_delete_help">La carte et tout son historique local seront supprimés. La découverte originale est conservée.</string>
+    <string name="review_statistics_title">Progression</string>
 </resources>
