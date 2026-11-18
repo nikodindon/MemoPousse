@@ -261,3 +261,33 @@ L'autorisation de fusion du propriétaire remplace les consignes historiques de
 maintien en brouillon de cette PR. Marquer prête puis fusionner seulement sur HEAD
 final inchangé et checks verts ; jamais force-push. Conserver les fichiers ignorés
 lors du passage à main ; aucune purge Git clean, données ou cache.
+
+## Instruction courante — Sprint 04A explicitement autorisé
+
+Les interdictions historiques de commencer 04 sont levées uniquement pour les cartes
+manuelles/quiz/historique locaux. Branche feat/04a-local-review-cards depuis daa4a5c.
+Lire REVIEW_CARDS et ADR 0005. Room v5 : migration 4→5 additive, chemin 1→5 conservé.
+Backend SQLite v5/API inchangés. Aucun appel IA/STT/cloud ni modèle téléchargé.
+Cartes et événements ne sont jamais exportés ou synchronisés automatiquement.
+Capture supprimée : cartes/étapes/événements retirés dans la même transaction, même
+avant acquittement du tombstone. Édition optimiste, événements append-only avec
+révision et contenu évalués, UUID d'étape pour idempotence ; correction humaine intacte.
+Pas de FSRS, date future, rappels ou génération IA. Quatre audios/journaux privés
+préservés ; budgets 03B 24/24 et 03C 8/20 inchangés. PR à examiner par le propriétaire,
+aucune fusion automatique. Téléphone attendu 0N14A16I24104423 ; confirmer toute
+substitution avant manipulation. Instrumentation directe, jamais uninstall/pm clear.
+
+### Livraison 04A pour examen — PR #26, aucune fusion automatique
+
+Room 5, SQLite backend 5 ; tests 65 JVM, 55 instrumentés actifs + 6 opt-in ignorés,
+227 backend + 19 live ignorés, builds/Lint debug/release réussis. Lire PROGRESS et
+ANDROID_VALIDATION pour preuves physiques, SHA APK et limites. Migration réelle de
+la base propriétaire vérifiée par empreintes **sur le téléphone**, sans copie des
+contenus privés. Quatre audios conservés ; aucun budget de modèle consommé.
+Liste/Progression séparées après inspection ; clair/sombre et texte 130 % limités à
+l'app, vrai clavier et boutons accessibles. Banc sync/audio avec fake STT réussi,
+config/tunnel temporaires retirés ; seuls UUID 04A enregistrés nettoyés. Ne pas
+réinitialiser les preuves de migration ou journaux privés ; pas de transfert de base
+ou audio personnel pour un diagnostic quand des empreintes sur appareil suffisent.
+La PR #26 reste en brouillon pour le propriétaire, aucun ready/merge automatique.
+FSRS, génération IA, planification et synchronisation de cartes restent reportés.

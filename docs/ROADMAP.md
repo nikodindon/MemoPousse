@@ -11,7 +11,8 @@
 | 03 | Audio local, transcription configurable et reprises | Pipeline technique validé ; E2E synthétique et Docker réussis, micro/réécoute inspectés sur Android 15 le 17 novembre ; acoustique réelle non qualifiée faute de modèle STT |
 | 03B | Qualification acoustique Small/Medium | Clos avec résultats TTS partiels documentés ; suivi français accepté en 03C, aucune validation générale ou japonaise |
 | 03C-FR | Qualification voix naturelle française | Clos pour pilote supervisé après examen du propriétaire ; huit essais, correction humaine H2, capture unique et sync vérifiées ; publication via PR #25 |
-| 04 | Cartes/quiz, évaluation corrigible, historique | À faire |
+| 04A | Cartes manuelles, quiz et historique locaux | Implémenté et testé sur Android 15 ; Room v5, PR #26 en brouillon pour examen, sans fusion automatique |
+| 04B | Propositions de cartes IA avec acceptation humaine | Reporté, aucun appel autorisé |
 | 05 | Planification locale fiable, FSRS évalué | À faire |
 | 06 | Rappels pédagogiques, silence/vacances/report | À faire |
 | 07 | Exploration facultative, relations, ressources vérifiées | À faire |

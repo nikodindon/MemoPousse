@@ -1,3 +1,81 @@
+# Sprint 04A — cartes locales livrées pour examen, 18 novembre 2026
+
+Base main `daa4a5c06b663079e644dcf39c3f1d2bb63925dd`, branche
+`feat/04a-local-review-cards`, [PR #26](https://github.com/nikodindon/MemoPousse/pull/26)
+en brouillon, sans fusion automatique. Android 0.5.0/code 5, Room v5 ; backend SQLite
+v5/API inchangés. Les anciens états ci-dessous constituent l'historique des sprints.
+L'autorisation 04A lève l'ancien point d'arrêt après 03C uniquement pour la pédagogie
+manuelle locale, pas pour des générations, FSRS ou les sprints suivants.
+
+## Implémenté
+
+Quatre tables : cartes, sessions, étapes, événements. UUID distincts des captures,
+question/réponse manuelles bornées, origine MANUAL et révision optimiste. Migration
+Room 4→5 additive, chaîne 1→5 et schéma 5.json conservés. Aucune ancienne carte créée
+automatiquement, aucun ancien contenu modifié ou export pédagogique ajouté.
+
+Depuis une découverte : Créer une carte ; depuis Accueil/Mémoire : Réviser/Mes cartes.
+Liste recherchable et bornée, source sélectionnable en lecture seule, édition,
+suppression confirmée et historique avec révision/instantané du contenu évalué.
+Quiz avec réponse cachée, révélation explicite, quatre autoévaluations, résumé,
+session durable et reprise. UUID d'étape = UUID d'événement : premier choix gagne,
+transaction événement/étape/fin, pas d'évaluation rétroactive. Progression séparée
+pour conserver les cartes visibles ; derniers choix difficiles/positifs uniquement
+sur le contenu actuel. Aucune mesure scientifique de mémoire ni planification.
+
+Suppression logique de source : cartes/étapes/événements retirés dans la même
+transaction avant le tombstone distant. Clés étrangères pour la suppression physique,
+protection contre les accusés tardifs. Édition concurrente refusée, historiques
+conservés, étapes de l'ancien contenu exclues ; brouillon orphelin retiré, mais saisie
+conservée après un échec SQL tant que la source existe.
+[Contrats et limites](REVIEW_CARDS.md) · [ADR 0005](DECISIONS/0005-local-review-cards-and-events.md).
+
+## Preuves de validation
+
+- 65 tests JVM réussis (60 historiques + 5 nouveaux), 227 backend réussis et 19 live
+  ignorés ; Ruff backend et script ADB réussis. Aucun modèle requis.
+- Lint debug/release et builds debug/release/AndroidTest réussis, aucune baseline
+  ajoutée ni erreur bloquante ; 16 avertissements de versions/pluriels existants.
+- Android 15 RMX3834, `0N14A16I24104423` : 55 instrumentés actifs réussis (34 historiques
+  + 21 nouveaux), 6 scénarios opt-in ignorés ; runner OK (61 tests). Les phases opt-in
+  de migration/UI/thèmes ci-dessous sont des exécutions séparées.
+- 21 Room revérifiés après enrichissement de la migration : capture LOCAL_ONLY,
+  capture SYNCED et capture PENDING/outbox, audios et configuration conservés ;
+  migrations réelles 4→5 et 1→5, rollback, révisions, Unicode, 1 000 cartes et sessions.
+- Migration réelle de la base propriétaire : empreintes calculées uniquement sur
+  appareil identiques avant/après pour captures/outbox/configuration/audios/fichiers.
+- Parcours physique complet : deux cartes, révélation, double clic, recréation
+  d'Activity, vrai force-stop/reprise, résumé, édition avec ancienne révision,
+  suppression carte puis source, nettoyage ciblé et anciennes données inchangées.
+- Inspection visuelle réelle en clair et sombre, police 130 % dans la composition
+  de test ; aucun réglage global changé. Clavier réellement ouvert par appui, boutons
+  Enregistrer/Annuler accessibles au-dessus de l'IME ; cibles mesurées >=48dp.
+- Banc sync/audio existant avec vrai backend et **fournisseur simulé** : online,
+  audio_online, offline, audio_offline, restart, audio_restart, resume, audio_resume,
+  cleanup réussis. WorkManager, correction/approbation, idempotence et tombstones
+  toujours opérationnels. Ce n'est pas une nouvelle qualification acoustique.
+- Comparaison finale des anciennes captures/outbox/audios/fichiers après tous les
+  tests : identique ; configuration synthétique oubliée (epoch renouvelée), aucun
+  jeton/URL actif ni tunnel ADB restant. Quatre voix privées et journaux intacts :
+  03B 24/24 et 03C 8/20. Aucun appel Whisper/Qwen/cloud.
+
+APK debug installé = build final, SHA-256
+`c94c3c8a6ec61c9b9eb6cada10012c7653ff8729a0c0c2e56fccb33add151aff`.
+Les six checks du HEAD final (push + PR, backend/Android/container) sont suivis dans
+la PR #26 ; la CI ne lance ni téléphone ni modèle. Android est le seul composant
+applicatif changé ; pas de nouvelle modification Docker personnelle.
+
+## Limites et prochain examen
+
+Un téléphone Android 15, pas de reboot physique ni d'audit TalkBack exhaustif.
+Sauvegarde/synchronisation/export des cartes non implémentés ; effacer l'app ferait
+perdre cet historique. Recherche SQLite sans collation Unicode complète. Pas d'IA,
+FSRS, dates futures, rappels ou vérification factuelle. L'autoévaluation ne démontre
+pas une mémorisation. Le propriétaire examine la PR avant toute fusion ; aucun
+Sprint 04B/05 commencé. [Détail physique](ANDROID_VALIDATION.md).
+
+---
+
 ## Clôture 03B/03C — examen du propriétaire terminé
 
 **« Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »**

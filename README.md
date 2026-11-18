@@ -59,6 +59,16 @@ pour un pilote supervisé ; fiabilité générale et exactitude factuelle non ga
 Prompt `memopousse-extract-3` conservé. Les faits restent non vérifiés.
 [Qualification Qwen](docs/QWEN_FINAL_QUALIFICATION.md) · [publication/CI](docs/PROGRESS.md).
 
+## Cartes locales — Sprint 04A
+
+Depuis une découverte, **Créer une carte de révision** permet de saisir une question
+et sa réponse sans modifier la source. **Réviser** depuis Accueil ouvre les cartes,
+le quiz avec révélation explicite, l'historique et les indicateurs de difficulté.
+Tout reste sur le téléphone, hors ligne, sans IA ni planificateur. Une autoévaluation
+ne prouve pas une mémorisation. [Fonctionnement et limites](docs/REVIEW_CARDS.md).
+Migration Room 4→5 additive ; backend inchangé. Validation et statut de livraison :
+[PROGRESS](docs/PROGRESS.md), examen en PR avant fusion.
+
 ## Backend
 
 Python 3.12 ou supérieur. Depuis la racine :

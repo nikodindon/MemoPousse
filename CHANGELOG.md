@@ -1,3 +1,15 @@
+## Sprint 04A — cartes locales, proposées en PR #26
+
+- Room v5 : cartes manuelles, sessions/étapes persistantes, événements d'autoévaluation
+  avec révision et instantané du contenu. Migration additive 4→5 et chemin 1→5.
+- Création/édition depuis une découverte, recherche, source, historique et suppression
+  confirmée. Réponses masquées, révélation explicite, quatre niveaux déclaratifs,
+  résumé, reprise et idempotence des évaluations.
+- Suppression transactionnelle des cartes/historiques avec une source tombstonée ;
+  protection des éditions concurrentes et des anciennes évaluations.
+- Indicateurs locaux sans IA, réseau, FSRS ou planification. Backend/exports inchangés.
+- Validation et limitations matérielles détaillées dans ANDROID_VALIDATION/PROGRESS.
+
 ## Clôture 03B/03C — accord du propriétaire
 
 - « Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »
