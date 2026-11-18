@@ -1,3 +1,34 @@
+# État 03C-FR-v2 — comparatif réel terminé, validation humaine Android attendue
+
+## 03C-FR-v2 — huit comparaisons sur voix naturelle, 18 novembre 2026
+
+[Rapport français](WHISPER_03C_FRENCH_VOICE.md). Quatre clips enregistrés et écoutés
+par le propriétaire dans MemoPousse, mêmes fichiers Small/Medium, CPU INT8/fr explicite.
+Huit appels sur huit consommés, sans retry, 8/20 au registre 03C ; ancien 03B 24/24 intact.
+TTS/japonais suspendus explicitement, aucun budget réaffecté ni voix privée publiée.
+WER regroupé : Small 7,35 % contre Medium 2,45 % ; temps moyens 20,8 s / 67,4 s,
+pics RSS 827 / 2217 Mio. Medium meilleur sur H1 et H4, pas de gain de sens sur H2/H3.
+Négation H2 conservée dans les deux, écholocation à corriger ; H4 sans phrase entière
+manquante repérée, mais sommeil/souhait altérés par Small et corrects dans Medium.
+Une faible erreur de mots ne garantit pas la fidélité du sens. Pas de comparaison
+auto/fr indépendante ni de généralisation au bruit, à d'autres voix ou langues.
+
+Pipeline H2 : véritable upload Android vers API isolée, worker Small réel compté comme
+troisième essai, résultat reçu/affiché dans Room. Correction et approbation humaines
+encore attendues ; aucune création canonique/sync finale revendiquée à ce stade.
+Les quatre originaux et copies voix sont conservés jusqu'à accord explicite de nettoyage.
+Acoustique favorable à un pilote français **supervisé**, parcours final encore ouvert.
+PR #25 reste brouillon, aucune fusion, aucun appel cloud/Qwen/LiteLLM ni Sprint 04.
+
+227 tests backend sans modèle réussis (19 live ignorés), Ruff réussi ; 60 JVM, Lint
+et builds debug/release réussis. Instrumentation humaine setup sur UUID H2 réussie ;
+les précédents 34 tests instrumentés actifs restent une preuve historique distincte.
+Six checks verts observés sur 0240d98 (code du banc), rapport courant publié ensuite
+et nouveaux checks suivis sur la PR. Aucun lancement connecté destructif ni perte
+d'ancienne donnée. Ne pas relancer les huit cas : leur sous-budget est épuisé.
+
+## Historique
+
 # Sprint 03C — préparation sans nouvelle inférence
 
 Audit historique et corrections de langue en cours sur la branche existante de PR #25.

@@ -1,3 +1,11 @@
+## 03C-FR-v2 — 18 novembre 2026, PR #25 non fusionnée
+
+- Protocole révisé et empreintes d'approbation liés au corpus français du propriétaire ; anciens journaux conservés.
+- Huit transcriptions locales réelles sur quatre enregistrements microphone ; aucune réserve consommée ni cloud.
+- WER regroupé Small 7,35 % / Medium 2,45 % ; temps moyens 20,8 / 67,4 s ; erreurs de sens documentées.
+- Upload Android H2, API/worker Small réel et réception Room réussis ; correction/approbation humaines encore attendues.
+- Aucun audio supprimé ou publié ; sous-budget français épuisé, PR maintenue brouillon pour examen final.
+
 ## Suivi 03C — budget accordé, aucun appel exécuté
 
 - Autorisation distincte de 20 appels locaux enregistrée hors Git, sans modifier les journaux 03B.

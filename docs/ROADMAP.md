@@ -10,6 +10,7 @@
 | 02C | Qualification homogène prompt 3 et généralisation ciblée | 6/6 historiques + 6/6 inédits, assertions/revue Codex ; PR #23 fusionnée après examen humain ; qualification favorable pour pilote supervisé, fiabilité générale/factuelle non garantie |
 | 03 | Audio local, transcription configurable et reprises | Pipeline technique validé ; E2E synthétique et Docker réussis, micro/réécoute inspectés sur Android 15 le 17 novembre ; acoustique réelle non qualifiée faute de modèle STT |
 | 03B | Qualification acoustique Small/Medium | Partielle : vrais modèles et deux E2E Android importés ; échecs sémantiques, FAST incomplet, voix humaine/micro à qualifier ; PR ouverte |
+| 03C-FR | Qualification voix naturelle française | Huit essais sur quatre fichiers identiques terminés ; Medium meilleur H1/H4, négations conservées ; correction/approbation Android H2 attendues, PR #25 brouillon |
 | 04 | Cartes/quiz, évaluation corrigible, historique | À faire |
 | 05 | Planification locale fiable, FSRS évalué | À faire |
 | 06 | Rappels pédagogiques, silence/vacances/report | À faire |
