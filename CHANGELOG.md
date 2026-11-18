@@ -1,3 +1,46 @@
+## Clôture 03B/03C — accord du propriétaire
+
+- « Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »
+- Fusion de PR #25 autorisée après examen et vérification du HEAD final, migrations additives et six checks CI.
+- Journaux 24 tentatives 03B et 8/20 03C conservés ; quatre audios privés préservés, aucun nouvel appel modèle.
+- Aucun démarrage du Sprint 04 ; limites de voix/langue/bruit et correction humaine maintenues.
+
+## Vérification finale Android 03C-FR — 18 novembre 2026
+
+- Approbation humaine H2 vérifiée : une capture Room et backend, texte corrigé identique et UUID stable.
+- État SYNCED, outbox vide, deuxième approbation idempotente ; brut STT, provenance et quatre audios préservés.
+- Aucun nouvel appel Whisper : 8/20, empreinte du journal inchangée. API de contrôle seule, sans worker.
+- Paramètres/tunnel/API temporaires retirés sans suppression de voix ni capture ; PR #25 reste brouillon, sans fusion.
+
+## Fiabilité CI — qualification française
+
+- Vérifier FFmpeg/FFprobe préinstallés avant apt ; conserver installation conditionnelle et vérification des versions.
+- Borner retries/timeouts réseau apt, sans retirer Ruff, pytest, Lint ou builds. Deux jobs précédents bloqués à apt, pas à un test applicatif.
+
+## 03C-FR-v2 — 18 novembre 2026, PR #25 non fusionnée
+
+- Protocole révisé et empreintes d'approbation liés au corpus français du propriétaire ; anciens journaux conservés.
+- Huit transcriptions locales réelles sur quatre enregistrements microphone ; aucune réserve consommée ni cloud.
+- WER regroupé Small 7,35 % / Medium 2,45 % ; temps moyens 20,8 / 67,4 s ; erreurs de sens documentées.
+- Upload Android H2, API/worker Small réel et réception Room réussis ; correction/approbation humaines encore attendues.
+- Aucun audio supprimé ou publié ; sous-budget français épuisé, PR maintenue brouillon pour examen final.
+
+## Suivi 03C — budget accordé, aucun appel exécuté
+
+- Autorisation distincte de 20 appels locaux enregistrée hors Git, sans modifier les journaux 03B.
+- Aucun clip éligible faute de revue auditive ; voix et consentements humains absents.
+- 0/20 consommé, aucune nouvelle mesure acoustique ; PR #25 reste brouillon.
+
+## En cours — Sprint 03B, 17 novembre 2026 (PR ouverte)
+
+- Profils administratifs Whisper, beam/threads/VAD bornés et provenance par révision ; SQLite 4→5 additive.
+- Runtime offline strict avec tokenizer local obligatoire ; dépendances Whisper/PyAV/CTranslate2 qualifiées épinglées.
+- Parole faible non nulle conservée par le préfiltre ; aucun changement des consentements ou de l'approbation humaine.
+- Langue Android découplée de la locale UI, détection STT conservée ; confirmation manuelle de langue restant à améliorer.
+- Banc TTS vocal local, registre 24 tentatives erreurs comprises, métriques WER/CER/temps/RSS ; aucune voix privée publiée.
+- Small et Medium réels, interruption/reprise du worker et deux parcours Android importés réussis techniquement.
+- Qualification acoustique **incomplète et non validée pour usage quotidien** : erreurs de négation/sens, FAST incomplet, voix naturelle/micro à qualifier. Aucun nouvel appel Qwen/cloud.
+
 # Changements
 
 ## Sprint 03 — complément de validation, 17 novembre 2026
@@ -104,3 +147,16 @@
 - Tests Python, JUnit et instrumentés Room ; CI, Docker et documentation.
 - Compilation APK et publication GitHub bloquées dans l'environnement initial.
 - IA, audio, révisions, notifications et synchronisation restent à développer.
+
+## Préparation 03C — 17 novembre 2026, aucune nouvelle inférence
+
+Voir [diagnostic acoustique 03C](docs/WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Huit WAV historiques intacts et décodages PCM/PyAV/FFmpeg identiques ; pas de clipping.
+Intelligibilité TTS non certifiée sans écoute humaine ; aucune conclusion générale sur
+Whisper. Auto/fr/ja explicites avant envoi, langue détectée séparée de la correction
+et capture approuvée protégée. Migration Room 3→4 additive, backend SQLite v5 inchangé.
+Chronologie et métriques de segments préparées sans changer les paramètres d'inférence.
+Corpus humain seulement proposé : consentement, voix japonaise et fichiers manquants.
+Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
+Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
+humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.

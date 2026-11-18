@@ -2,6 +2,11 @@
 
 **Chaque découverte mérite de rester.** / *Every discovery deserves to stay.*
 
+**« Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »**
+
+Clôture vocale approuvée après examen du propriétaire ; détails et publication dans
+[PR #25](https://github.com/nikodindon/MemoPousse/pull/25).
+
 MemoPousse est un compagnon de curiosité Android, local-first, privé et
 autohébergeable. Capture, liste, recherche, détail, suppression confirmée et export
 JSON fonctionnent localement. La synchronisation facultative envoie les nouvelles
@@ -20,14 +25,31 @@ qu’après approbation explicite. Worker STT durable séparé, adaptateurs Lite
 et faster-whisper facultatif sans téléchargement implicite. Captures texte et sync
 fonctionnent toujours sans STT.
 
+**Sprint 03C : vraie voix française, comparaison de quatre clips.** WER regroupé
+Small 7,35 % / Medium 2,45 %, temps moyens 20,8 s / 67,4 s sur i5 CPU INT8.
+Medium améliore les passages importants de H1/H4 ; correction humaine toujours requise.
+H2 a traversé la vraie API/worker, puis correction et approbation humaines : une
+capture Room/API synchronisée, source audio et transcription brute conservées.
+[Bilan et limites](docs/WHISPER_03C_FRENCH_VOICE.md). examen du propriétaire favorable à la fusion,
+pas de fiabilité générale garantie.
+
+Historique — **Sprint 03B : qualification acoustique partielle.** Small/Medium réellement testés
+CPU INT8 ; deux parcours Android avec TTS vocal importé et vraie inférence réussis
+techniquement, mais erreurs de sens, comparaison FAST incomplète et nouvelle voix
+humaine non qualifiée. 24/24 tentatives consommées, aucun cloud/LLM. 59 JVM et 31 tests
+instrumentés actifs réussis ; Lint/builds debug/release réussis. **Pas de validation
+quotidienne générale ni de fusion revendiquée** : voir le
+[rapport Small/Medium](docs/WHISPER_SMALL_MEDIUM_BENCHMARK.md).
+
+Historique Sprint 03 (avant qualification acoustique 03B) :
 Validation technique : 58 JVM, 29 tests Room sur Android 15 ; parcours physique WAV
 synthétique → API/worker → correction → capture/sync, panne et arrêt réel du processus
 réussis. Docker isolé API + workers IA/STT + faux fournisseurs réussi. Les contrôles
 visuels du microphone sont détaillés dans [ANDROID_VALIDATION](docs/ANDROID_VALIDATION.md).
 
-**Acoustique réelle non qualifiée** : LiteLLM répond sur 4000 plutôt que 8080,
+**Limite du Sprint 03 initial** : LiteLLM répond sur 4000 plutôt que 8080,
 quatre alias chat/cloud et aucun modèle STT déclaré. Route audio présente, sans
-transcription réelle effectuée. Aucun modèle Whisper téléchargé ni nouvel appel Qwen. Un contrôle chat ERNIE
+transcription réelle effectuée. Aucun modèle Whisper alors chargé ni nouvel appel Qwen. Un contrôle chat ERNIE
 synthétique explicitement autorisé a réussi le 17 novembre ; aucune note/audio personnel
 transmis et aucun cloud automatique activé. [Audio](docs/AUDIO_PIPELINE.md) · [LiteLLM](docs/LITELLM_INTEGRATION.md) ·
 [Qualification Whisper](docs/WHISPER_QUALIFICATION.md).
@@ -153,3 +175,16 @@ protégé monté en lecture seule, jamais dans l’APK. Lancer `docker compose -
 up -d` uniquement après configuration explicite. Le profil `ai` reste indépendant.
 Ne pas appliquer cette commande à une infrastructure personnelle pendant un simple test.
 Voir les règles de réseau conteneur/hôte et consentement dans le guide LiteLLM.
+
+## Préparation 03C — 17 novembre 2026, aucune nouvelle inférence
+
+Voir [diagnostic acoustique 03C](docs/WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Huit WAV historiques intacts et décodages PCM/PyAV/FFmpeg identiques ; pas de clipping.
+Intelligibilité TTS non certifiée sans écoute humaine ; aucune conclusion générale sur
+Whisper. Auto/fr/ja explicites avant envoi, langue détectée séparée de la correction
+et capture approuvée protégée. Migration Room 3→4 additive, backend SQLite v5 inchangé.
+Chronologie et métriques de segments préparées sans changer les paramètres d'inférence.
+Corpus humain seulement proposé : consentement, voix japonaise et fichiers manquants.
+Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
+Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
+humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.

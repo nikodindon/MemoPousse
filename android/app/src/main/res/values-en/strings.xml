@@ -186,4 +186,11 @@
     <string name="audio_state_action">Action required — audio kept</string>
     <string name="audio_cancel_recording">Cancel recording</string>
     <string name="audio_cancel_help">Stop the microphone and delete this unsent recording?</string>
+    <string name="audio_language_request">Transcription language</string>
+    <string name="audio_language_auto">Detect automatically</string>
+    <string name="audio_language_fr">French</string>
+    <string name="audio_language_ja">Japanese</string>
+    <string name="audio_detected_language">Engine-detected language: %1$s</string>
+    <string name="audio_language_correction">Language of the text to approve: %1$s</string>
+    <string name="audio_language_help">Changing the language does not run transcription again or change an approved discovery.</string>
 </resources>

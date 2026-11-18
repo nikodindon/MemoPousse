@@ -438,3 +438,90 @@ sur sa première émission. Réinstallation sans effacement, texte retrouvé et 
 UI réussie. Nouveau test JVM de restauration asynchrone : **58 JVM** au total,
 Lint/builds debug et release réussis. Les observations de refus, enregistrement et
 réécoute sont de vrais contrôles sur téléphone, pas uniquement le Context simulé.
+
+## Sprint 03B — 17 novembre 2026 : vraies inférences Whisper, voix importée
+
+RMX3834 Android 15, serial 0N14A15I24100733. APK debug et APK de test recompilés et
+installés avec `adb -s SERIAL install -r`, jamais désinstallés ni données vidées.
+59 JVM ; Lint debug/release, assembleDebug/Release et assembleDebugAndroidTest réussis.
+Instrumentation directe générale : **31 exécutés avec succès, 3 opt-in ignorés**
+(runner affiche OK (34 tests), pas 34 tests actifs). Dont nouvelle vérification de
+langue japonaise dans l'approbation Room ; aucune migration Android ajoutée (Room v3).
+Les deux bancs Whisper ci-dessous exécutent leurs phases séparément.
+
+Deux parcours `scripts/test-whisper-adb.py --profile FAST|MEDIUM --import-fixture
+--authorized --root ...` réussis : setup / import / offline / restart / finish / cleanup.
+Fichier TTS vocal A1 importé (WAV 4,344 s, hash au rapport), **pas enregistré au micro**.
+Le mode microphone a été tenté sans appel Whisper : une attente UI a été corrigée,
+puis le garde-fou a constaté volume média nul avant capture. Aucun réglage global
+modifié, aucune interaction de déverrouillage contournée. La demande d'intervention
+physique n'ayant pas reçu de réponse, aucune nouvelle voix naturelle n'est qualifiée.
+
+Brouillon local et consentement vers backend loopback isolé, panne avant upload,
+arrêt réel du processus et réouverture, persistance du fichier/file, rétablissement,
+vrais Small/MEDIUM CPU INT8, résultat visible dans champ éditable. ACTION_SET_TEXT
+corrige le texte synthétique, puis clic d'approbation réel et seconde approbation :
+une seule capture Room et une seule création backend. Source audio/hash et texte STT
+brut associés à la correction, listes d'UUID préexistants vérifiées intactes.
+Suppression uniquement des fixtures, config/jeton temporaires oubliés, tunnel ADB
+retiré, processus/base/stockage backend isolés supprimés. Aucun ancien contenu envoyé.
+
+FAST 13,010 s et langue cs erronée, MEDIUM 20,141 s et mots « poules / wacker » :
+**pipeline technique réussi, fidélité acoustique non réussie**. Ne pas confondre le
+texte corrigé avec la sortie du modèle. Locale UI non imposée à l'upload ; langue
+détectée conservée, mais mauvaise détection cs non corrigée par simple édition française.
+Cette limite et les omissions nécessitent un suivi avant usage multilingue quotidien.
+
+[Corpus, paramètres, mesures et limites](WHISPER_SMALL_MEDIUM_BENCHMARK.md).
+Pas de test Android Whisper en CI ordinaire, pas de capture privée ni génération IA.
+Les validations microphone/réécoute du Sprint 03 sont conservées séparément ; elles
+ne prouvent pas le parcours microphone → vraie transcription de 03B.
+
+## Préparation 03C — 17 novembre 2026, aucune nouvelle inférence
+
+Voir [diagnostic acoustique 03C](WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Huit WAV historiques intacts et décodages PCM/PyAV/FFmpeg identiques ; pas de clipping.
+Intelligibilité TTS non certifiée sans écoute humaine ; aucune conclusion générale sur
+Whisper. Auto/fr/ja explicites avant envoi, langue détectée séparée de la correction
+et capture approuvée protégée. Migration Room 3→4 additive, backend SQLite v5 inchangé.
+Chronologie et métriques de segments préparées sans changer les paramètres d'inférence.
+Corpus humain seulement proposé : consentement, voix japonaise et fichiers manquants.
+Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
+Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
+humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.
+
+Validation déterministe 03C : 60 JVM, 34 tests instrumentés actifs + 3 ignorés
+(runner OK (37 tests)), Lint/builds debug/release et APK de tests réussis.
+Installation -r sans effacement ; aucun enregistrement humain ni appel Whisper.
+Les tests Room vérifient 3→4, conservation du brut/correction, verrouillage de la
+langue demandée après envoi, correction persistante après réponse tardive et
+immutabilité de la capture approuvée. Ce résultat ne constitue pas une écoute humaine.
+
+Le banc `scripts/test-sync-adb.py --audio SERIAL` passe aussi en 03C avec fournisseur
+STT **simulé** : online/audio_online, offline/audio_offline, restart/audio_restart,
+resume/audio_resume et cleanup. API réelle isolée, approbation/capture/sync, reprise,
+idempotence et tombstones vérifiés. Notes préexistantes conservées ; fixtures seules
+nettoyées, serveur/jeton/tunnel temporaires retirés. Aucun modèle Whisper ou Qwen
+appelé : ce succès vérifie le logiciel, pas la fidélité acoustique.
+
+## 03C-FR-v2 — huit comparaisons sur voix naturelle, 18 novembre 2026
+
+[Rapport français](WHISPER_03C_FRENCH_VOICE.md). Quatre clips enregistrés et écoutés
+par le propriétaire dans MemoPousse, mêmes fichiers Small/Medium, CPU INT8/fr explicite.
+Huit appels sur huit consommés, sans retry, 8/20 au registre 03C ; ancien 03B 24/24 intact.
+TTS/japonais suspendus explicitement, aucun budget réaffecté ni voix privée publiée.
+WER regroupé : Small 7,35 % contre Medium 2,45 % ; temps moyens 20,8 s / 67,4 s,
+pics RSS 827 / 2217 Mio. Medium meilleur sur H1 et H4, pas de gain de sens sur H2/H3.
+Négation H2 conservée dans les deux, écholocation à corriger ; H4 sans phrase entière
+manquante repérée, mais sommeil/souhait altérés par Small et corrects dans Medium.
+Une faible erreur de mots ne garantit pas la fidélité du sens. Pas de comparaison
+auto/fr indépendante ni de généralisation au bruit, à d'autres voix ou langues.
+
+Pipeline H2 complet vérifié : véritable upload Android, worker Small réel compté
+comme troisième essai, réception Room, correction/approbation par le propriétaire,
+une seule capture Room/API au même UUID et texte identique, SYNCED et outbox vide.
+Transcription brute, audio et provenance préservés, approbation répétée idempotente.
+Les quatre originaux et copies voix restent conservés jusqu'à accord explicite de
+nettoyage. Paramètres/tunnel/API temporaires retirés après contrôle, sans effacer les
+données. Acoustique et parcours favorables à un pilote français **supervisé**.
+PR #25 reste brouillon, aucune fusion, aucun appel cloud/Qwen/LiteLLM ni Sprint 04.

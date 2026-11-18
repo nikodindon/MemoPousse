@@ -93,3 +93,18 @@ L’API écrit en streaming, puis un worker STT séparé réserve, décode et ap
 supervisé sans verrou réseau. La suppression clôt la possibilité de publication.
 Les secrets du moteur restent sur le backend. [ADR 0004](DECISIONS/0004-audio-consent-transcription.md),
 [pipeline et limites](AUDIO_PIPELINE.md). Les workers IA et STT sont facultatifs et indépendants.
+
+## Qualification Whisper 03B
+
+SQLite **v5** ajoute seulement `stt_configurations`, snapshot immuable des paramètres
+publics par empreinte. Room v3 et protocole sync inchangés. Profil administratif,
+révision, beam/threads/VAD entrent dans l'empreinte ; paramètres retournés dans config
+et statut, anciens snapshots inconnus explicitement vides. Changer la configuration
+ne réaffecte pas une tâche en attente sans nouvel accord. Langue audio découplée de
+la locale Android, détection conservée sans importer de modifications de captures.
+
+faster-whisper 1.2.1 / CTranslate2 4.9.0 / PyAV 16.1.0 testés CPU INT8 ; modèle complet
+strictement local, enfant neuf supervisé par travail, aucun verrou durant inférence.
+Les timings internes ne contiennent aucun texte. Le cache d'instance ne rend pas le
+worker résident. [Comparaison réelle et limitations](WHISPER_SMALL_MEDIUM_BENCHMARK.md) :
+Small/Medium fonctionnent, mais qualification acoustique quotidienne non acquise.

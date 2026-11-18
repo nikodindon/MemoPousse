@@ -101,6 +101,13 @@ fun AudioScreen(app: MemoPousseApplication, language: String, focusCapture: Stri
                 item { OutlinedButton(enabled = selected.size > 0 && active == null, onClick = {
                     if (playing) model.recorder.stopPlayback() else model.recorder.play(selected)
                 }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(if (playing) R.string.audio_stop_playback else R.string.audio_play)) } }
+                if (selected.state == "LOCAL" && selected.serverUrl.isEmpty()) {
+                    item { Text(stringResource(R.string.audio_language_request)) }
+                    item { AudioLanguageChoices(selected.requestedLanguage, true, !busy) { model.selectLanguage(selected.id, it) } }
+                }
+                if (selected.detectedLanguage.isNotEmpty()) item {
+                    Text(stringResource(R.string.audio_detected_language, selected.detectedLanguage))
+                }
                 if (selected.state in listOf("LOCAL", "ERROR", "ACTION_REQUIRED", "AUTH_REQUIRED", "RETRY_WAIT")) {
                     item { OutlinedButton(enabled = !busy && active == null, onClick = model::loadConfiguration, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.audio_check_service)) } }
                     if (config != null) {
@@ -122,6 +129,9 @@ fun AudioScreen(app: MemoPousseApplication, language: String, focusCapture: Stri
                 }
                 if (selected.state == "TRANSCRIBED") {
                     item { Text(stringResource(R.string.audio_review_help)) }
+                    item { Text(stringResource(R.string.audio_language_correction, selected.language)) }
+                    item { AudioLanguageChoices(selected.language, false, !busy) { model.selectLanguage(selected.id, it) } }
+                    item { Text(stringResource(R.string.audio_language_help)) }
                     item { OutlinedTextField(value = text, onValueChange = { if (it.length <= CaptureRules.MAX_LENGTH) model.edit(selected.id, it) },
                         label = { Text(stringResource(R.string.audio_transcript)) }, minLines = 5, modifier = Modifier.fillMaxWidth()) }
                     item { Button(enabled = !busy && CaptureRules.isValid(text), onClick = { model.approve(selected.id, onCapture) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(stringResource(R.string.audio_approve)) } }
@@ -157,4 +167,19 @@ fun audioStateLabel(state: String): Int = when (state) {
     "TRANSCRIBED" -> R.string.audio_state_transcribed
     "APPROVED" -> R.string.audio_state_approved
     else -> R.string.audio_state_action
+}
+
+@Composable
+private fun AudioLanguageChoices(value: String, allowAuto: Boolean, enabled: Boolean, choose: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val choices = if (allowAuto) listOf("", "fr", "ja") else listOf("fr", "ja")
+        choices.forEach { code ->
+            FilterChip(selected = value == code, enabled = enabled, onClick = { choose(code) },
+                label = { Text(stringResource(when (code) {
+                    "fr" -> R.string.audio_language_fr
+                    "ja" -> R.string.audio_language_ja
+                    else -> R.string.audio_language_auto
+                })) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
+        }
+    }
 }

@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import time
@@ -34,6 +35,7 @@ class AudioStore:
         s = self.settings
         return {
             "protocol_version": 1,
+            "parameters": s.parameters(),
             "available": s.available,
             "engine": s.engine,
             "kind": s.kind,
@@ -83,6 +85,10 @@ class AudioStore:
                 > 256 * 1024 * 1024
             ):
                 raise Problem(507, "AUDIO_STORAGE_LIMIT")
+            db.execute(
+                "INSERT OR IGNORE INTO stt_configurations VALUES (?,?)",
+                (fp, json.dumps(self.settings.parameters(), sort_keys=True)),
+            )
             name = id + "-" + sha + ".audio"
             os.replace(path, self.root / name)
             directory = os.open(self.root, os.O_DIRECTORY)
@@ -140,6 +146,11 @@ class AudioStore:
                 "updated_at",
             ]
             result = {k: row[k] for k in keys}
+            parameters = db.execute(
+                "SELECT parameters_json FROM stt_configurations WHERE fingerprint=?",
+                (row["provider_fingerprint"],),
+            ).fetchone()
+            result["parameters"] = json.loads(parameters[0]) if parameters else {}
             if row["provider_fingerprint"] != self.settings.fingerprint and row["state"] not in {
                 "READY",
                 "NO_SPEECH",
@@ -171,6 +182,10 @@ class AudioStore:
                 raise Problem(409, "STT_RUNNING")
             if row["attempts"] >= 4 or now - row["updated_at"] < 60:
                 raise Problem(429, "STT_LIMIT_OR_COOLDOWN")
+            db.execute(
+                "INSERT OR IGNORE INTO stt_configurations VALUES (?,?)",
+                (fp, json.dumps(self.settings.parameters(), sort_keys=True)),
+            )
             db.execute(
                 """UPDATE audio_drafts SET provider_fingerprint=?,provider_kind=?,provider_url=?,
                        model=?,engine=?,cloud_consent=?,

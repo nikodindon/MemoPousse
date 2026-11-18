@@ -165,3 +165,99 @@ autorisé pour une question synthétique (réussi). Ce n’est pas un accord gé
 pour transmettre notes/audio au cloud ni une qualification STT. Aucun budget Qwen
 n’est rouvert. Validation physique micro/réécoute maintenant effectuée ; voir le
 bilan daté dans ANDROID_VALIDATION avant de répéter des essais sur les données du propriétaire.
+
+## Sprint 03B — état courant prioritaire
+
+La PR #23 est fusionnée après accord du propriétaire : les consignes historiques de
+maintien en brouillon de 02C sont closes. Budget Qwen toujours épuisé, extract-3 inchangé.
+Sprint 03 est fusionné (#24, main/06baa72). 03B autorise uniquement Small/Medium locaux,
+**24 tentatives STT maintenant consommées** (erreurs comprises). Ne pas réinitialiser
+le registre ni relancer sans budget explicite. Aucun Qwen, ERNIE, cloud ou changement
+Tailscale/LiteLLM. Lire WHISPER_SMALL_MEDIUM_BENCHMARK avant toute suite.
+
+SQLite v5 ajoute la provenance publique STT ; Room reste v3. Modèle complet local
+obligatoire : model.bin/config.json/tokenizer.json, aucune tentative de téléchargement.
+Standard pytest/CI sans Whisper ni modèle ; bancs réels strictement opt-in hors CI.
+Ne pas considérer une synthèse TTS importée comme un nouvel enregistrement microphone.
+Deux E2E réels Small/Medium importés réussis, acoustique négative/partielle ; conserver
+la PR ouverte tant que les critères majeurs manquent. Pas de Sprint 04 autorisé.
+Les notes antérieures restent intactes ; aucune modification globale de volume/thème,
+aucun pm clear, uninstall ni connectedDebugAndroidTest sur l'app du propriétaire.
+
+## Préparation 03C — 17 novembre 2026, aucune nouvelle inférence
+
+Voir [diagnostic acoustique 03C](docs/WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Huit WAV historiques intacts et décodages PCM/PyAV/FFmpeg identiques ; pas de clipping.
+Intelligibilité TTS non certifiée sans écoute humaine ; aucune conclusion générale sur
+Whisper. Auto/fr/ja explicites avant envoi, langue détectée séparée de la correction
+et capture approuvée protégée. Migration Room 3→4 additive, backend SQLite v5 inchangé.
+Chronologie et métriques de segments préparées sans changer les paramètres d'inférence.
+Corpus humain seulement proposé : consentement, voix japonaise et fichiers manquants.
+Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
+Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
+humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.
+
+## Budget 03C désormais autorisé — ne pas confondre budget et prérequis
+
+Vingt appels Small/Medium CPU INT8 autorisés : 5 compléments, 8 voix humaines,
+3 diagnostics, 4 réserves justifiées. Approval privé créé, 0/20 consommé. Ancien 03B
+24/24 inchangé. Aucun cas n'a de validation d'écoute ; aucun fichier/consentement
+humain reçu. Ne pas lever les flags acoustiques faute de réponse. Attendre la revue
+aurale et les accords de locuteurs ; ne pas redemander le budget déjà accordé.
+Vérifier la RAM avant chaque Medium. PR #25 brouillon sans fusion. Aucun Qwen/cloud.
+
+## 03C-FR-v2 — huit comparaisons sur voix naturelle, 18 novembre 2026
+
+[Rapport français](docs/WHISPER_03C_FRENCH_VOICE.md). Quatre clips enregistrés et écoutés
+par le propriétaire dans MemoPousse, mêmes fichiers Small/Medium, CPU INT8/fr explicite.
+Huit appels sur huit consommés, sans retry, 8/20 au registre 03C ; ancien 03B 24/24 intact.
+TTS/japonais suspendus explicitement, aucun budget réaffecté ni voix privée publiée.
+WER regroupé : Small 7,35 % contre Medium 2,45 % ; temps moyens 20,8 s / 67,4 s,
+pics RSS 827 / 2217 Mio. Medium meilleur sur H1 et H4, pas de gain de sens sur H2/H3.
+Négation H2 conservée dans les deux, écholocation à corriger ; H4 sans phrase entière
+manquante repérée, mais sommeil/souhait altérés par Small et corrects dans Medium.
+Une faible erreur de mots ne garantit pas la fidélité du sens. Pas de comparaison
+auto/fr indépendante ni de généralisation au bruit, à d'autres voix ou langues.
+
+Pipeline H2 complet vérifié : véritable upload Android, worker Small réel compté
+comme troisième essai, réception Room, correction/approbation par le propriétaire,
+une seule capture Room/API au même UUID et texte identique, SYNCED et outbox vide.
+Transcription brute, audio et provenance préservés, approbation répétée idempotente.
+Les quatre originaux et copies voix restent conservés jusqu'à accord explicite de
+nettoyage. Paramètres/tunnel/API temporaires retirés après contrôle, sans effacer les
+données. Acoustique et parcours favorables à un pilote français **supervisé**.
+PR #25 reste brouillon, aucune fusion, aucun appel cloud/Qwen/LiteLLM ni Sprint 04.
+
+## Instruction courante prioritaire — clôture 03B/03C — examen du propriétaire terminé
+
+**« Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »**
+
+Le propriétaire approuve la fusion de PR #25 après revue. HEAD examiné :
+`2c2fbd69b614be992d308b646ca9fafcebe832cd`, six checks CI verts observés. Ce complément
+documentaire est contrôlé à son propre HEAD avant fusion ; résultat de publication,
+SHA de fusion et CI main consultables sur [PR #25](https://github.com/nikodindon/MemoPousse/pull/25).
+Aucun changement du moteur, de ses paramètres ou des garanties de contrôle humain.
+
+Revue de clôture : Room 3→4 ajoute seulement trois colonnes, sans destruction ;
+`migrationV3PreservesAudioAndUnknownLanguageProvenance` et migration 2→4 vérifient les
+données conservées. SQLite 4→5 ajoute `stt_configurations` avec CREATE IF NOT EXISTS ;
+`test_configuration_snapshot_survives_admin_change_and_migration_v4` vérifie la reprise
+répétée et l'absence de provenance inventée. Tests de consentement lié au backend,
+correction résistante aux réponses tardives, approbation atomique/idempotente et
+outbox conservés. Six checks backend/Android/container requis au HEAD final.
+
+H2 : une capture Room/API au même UUID, texte corrigé identique, SYNCED, outbox vide,
+raw STT et source audio conservés. Petit corpus : Medium améliore H1/H4 ; Small plus
+rapide mais erreurs de sens, les deux nécessitent relecture/correction. Français
+imposé, pas de preuve indépendante sur détection auto, bruit, autres voix ou langues.
+Japonais/TTS suspendus ; aucune garantie factuelle ou acoustique générale ajoutée.
+
+Journaux 03B 24/24 et 03C **8/20** conservés, aucune nouvelle transcription ou requête
+Qwen/cloud. Les douze autres appels ne sont pas librement réaffectés. Les quatre
+originaux et copies privées sont préservés, exclus de Git, aucune suppression
+approuvée. Ne pas commencer le Sprint 04 ; attendre une décision distincte.
+
+L'autorisation de fusion du propriétaire remplace les consignes historiques de
+maintien en brouillon de cette PR. Marquer prête puis fusionner seulement sur HEAD
+final inchangé et checks verts ; jamais force-push. Conserver les fichiers ignorés
+lors du passage à main ; aucune purge Git clean, données ou cache.

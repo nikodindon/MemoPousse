@@ -30,6 +30,20 @@ class AudioRepository(val captures: CaptureRepository, val root: File, private v
                 dao.update(draft.copy(editedText = text, editRevision = draft.editRevision + 1))
         }
     }
+    suspend fun selectLanguage(id: String, value: String) {
+        require(value in listOf("", "fr", "ja"))
+        database.withTransaction {
+            val draft = dao.find(id) ?: error("MISSING")
+            require(!draft.deleted)
+            when {
+                draft.state == "LOCAL" && draft.serverUrl.isEmpty() ->
+                    dao.update(draft.copy(requestedLanguage = value))
+                draft.state == "TRANSCRIBED" && value.isNotEmpty() ->
+                    dao.update(draft.copy(language = value, languageCorrected = true))
+                else -> error("LANGUAGE_LOCKED")
+            }
+        }
+    }
     suspend fun authorize(id: String, config: SttConfiguration, cloud: Boolean) {
         require(config.available && (config.kind != "cloud" || cloud))
         database.withTransaction {
@@ -81,6 +95,8 @@ class AudioRepository(val captures: CaptureRepository, val root: File, private v
                 else -> "REMOTE_WAIT"
             }
             dao.update(draft.copy(state = local, remoteState = reply.state,
+                language = if (!draft.languageCorrected && reply.state == "READY" && reply.detectedLanguage.matches(Regex("[a-z]{2,3}"))) reply.detectedLanguage else draft.language,
+                detectedLanguage = if (draft.detectedLanguage.isEmpty()) reply.detectedLanguage else draft.detectedLanguage,
                 retryRequested = if (reply.state == "READY") false else draft.retryRequested,
                 providerFingerprint = if (reply.state == "READY") reply.fingerprint else draft.providerFingerprint,
                 providerModel = if (reply.state == "READY") reply.model else draft.providerModel,

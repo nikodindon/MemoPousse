@@ -81,3 +81,98 @@ antérieurs restent intacts. Pour sauvegarder, arrêter API/workers, copier la b
 le répertoire audio ensemble, avec permissions privées ; restaurer ce même ensemble.
 Ne pas restaurer une ancienne base sans ses tombstones pour reprendre un client actif.
 La clé Keystore Android ne se reconstruit pas depuis une simple copie de préférences.
+
+## Profils administratifs 03B
+
+SQLite 4→5 ajoute `stt_configurations` : instantané public des paramètres lié à
+l'empreinte du fournisseur, sans chemin privé ni secret. Captures/révisions/tombstones
+et travaux existants conservés ; provenance historique absente retournée `{}`, jamais
+inventée. `/api/v1/stt/config` et le statut audio ajoutent `parameters` (compatibilité
+additive). Un changement de paramètres/fingerprint suspend un ancien travail avec
+PROVIDER_CHANGED ; il faut un nouvel accord, pas de reprise silencieuse sur autre modèle.
+Room reste v3, aucun audio binaire dans SQLite.
+
+Exemples d'administration, **pas activation automatique ni profils acoustiquement validés** :
+
+```dotenv
+MEMOPOUSSE_STT_ENABLED=true
+MEMOPOUSSE_STT_ENGINE=faster_whisper
+MEMOPOUSSE_STT_KIND=self_hosted
+MEMOPOUSSE_STT_PROFILE=FAST
+MEMOPOUSSE_STT_MODEL=Systran/faster-whisper-small
+MEMOPOUSSE_STT_MODEL_REVISION=536b0662742c02347bc0e980a01041f333bce120
+MEMOPOUSSE_STT_MODEL_PATH=/models/small
+MEMOPOUSSE_STT_DEVICE=cpu
+MEMOPOUSSE_STT_COMPUTE_TYPE=int8
+MEMOPOUSSE_STT_BEAM_SIZE=1
+MEMOPOUSSE_STT_CPU_THREADS=2
+MEMOPOUSSE_STT_VAD=true
+MEMOPOUSSE_STT_TIMEOUT=180
+```
+
+MEDIUM : PROFILE=MEDIUM, MODEL=Systran/faster-whisper-medium,
+MODEL_REVISION=08e178d48790749d25932bbc082711ddcfdfbc4f, MODEL_PATH=/models/medium,
+BEAM_SIZE=5 ; autres options identiques. Bornes : beam 1–5, threads 1–8, VAD booléen,
+timeout self_hosted 1–1200 s. FAST est un label administratif, aucun modèle nommé fast.
+Les labels n'appliquent pas de paramètres cachés : configurer modèle/beam explicitement.
+Compose transmet ces options ; monter uniquement le modèle concerné en lecture seule.
+L'image standard ne télécharge pas Whisper : créer une variante installant l'extra
+`[whisper]` si nécessaire. Les tests Docker restent avec faux fournisseur, non avec
+ces poids. Ne pas pointer le worker vers un localhost hôte supposé depuis un conteneur.
+
+Provenance : profil, modèle/révision déclarée, device, compute, beam, threads, VAD,
+tâche transcribe, contexte précédent désactivé. La révision est déclarée par l'admin ;
+le banc vérifie les poids, le runtime ne certifie pas un cache modifié par l'opérateur.
+Langue auto par défaut ; `X-Audio-Language: fr` ou `ja` seulement sur choix explicite.
+Android ne transmet plus sa locale UI comme langue imposée et reprend la détection
+retournée. Une mauvaise détection reste à confirmer/corriger manuellement à terme.
+Pas de nouvelle interface de profils Android ni changement d'un brouillon consenti.
+
+Le moteur mesure charge/décodage/inférence/total sans logger le contenu ; ces mesures
+servent au banc. Le processus neuf par travail, timeout et PDEATHSIG sont préservés.
+Le cache interne d'une instance sert seulement au diagnostic chaud isolé, pas de
+modèle résident en production. `tokenizer.json` est requis pour interdire le fallback
+réseau même si local_files_only=True. Le préfiltre n'écarte que le PCM exactement nul,
+pas une parole faible non nulle ; le VAD peut encore omettre une voix faible.
+Le résultat vide reste NO_SPEECH. Voir le [bilan réel](WHISPER_SMALL_MEDIUM_BENCHMARK.md).
+
+Reproduction opt-in : `prepare-whisper-corpus.py --help`, puis
+`whisper_benchmark.py --help`, `test-whisper-recovery.py --help` et
+`test-whisper-adb.py --help`. Les scripts exigent un environnement/modèles locaux,
+`--authorized` et un registre de qualification hors Git ; **ne pas les rejouer sur
+le registre 03B épuisé** ni créer un nouveau registre pour contourner le budget.
+
+## Préparation 03C — 17 novembre 2026, aucune nouvelle inférence
+
+Voir [diagnostic acoustique 03C](WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Huit WAV historiques intacts et décodages PCM/PyAV/FFmpeg identiques ; pas de clipping.
+Intelligibilité TTS non certifiée sans écoute humaine ; aucune conclusion générale sur
+Whisper. Auto/fr/ja explicites avant envoi, langue détectée séparée de la correction
+et capture approuvée protégée. Migration Room 3→4 additive, backend SQLite v5 inchangé.
+Chronologie et métriques de segments préparées sans changer les paramètres d'inférence.
+Corpus humain seulement proposé : consentement, voix japonaise et fichiers manquants.
+Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
+Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
+humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.
+
+## 03C-FR-v2 — huit comparaisons sur voix naturelle, 18 novembre 2026
+
+[Rapport français](WHISPER_03C_FRENCH_VOICE.md). Quatre clips enregistrés et écoutés
+par le propriétaire dans MemoPousse, mêmes fichiers Small/Medium, CPU INT8/fr explicite.
+Huit appels sur huit consommés, sans retry, 8/20 au registre 03C ; ancien 03B 24/24 intact.
+TTS/japonais suspendus explicitement, aucun budget réaffecté ni voix privée publiée.
+WER regroupé : Small 7,35 % contre Medium 2,45 % ; temps moyens 20,8 s / 67,4 s,
+pics RSS 827 / 2217 Mio. Medium meilleur sur H1 et H4, pas de gain de sens sur H2/H3.
+Négation H2 conservée dans les deux, écholocation à corriger ; H4 sans phrase entière
+manquante repérée, mais sommeil/souhait altérés par Small et corrects dans Medium.
+Une faible erreur de mots ne garantit pas la fidélité du sens. Pas de comparaison
+auto/fr indépendante ni de généralisation au bruit, à d'autres voix ou langues.
+
+Pipeline H2 complet vérifié : véritable upload Android, worker Small réel compté
+comme troisième essai, réception Room, correction/approbation par le propriétaire,
+une seule capture Room/API au même UUID et texte identique, SYNCED et outbox vide.
+Transcription brute, audio et provenance préservés, approbation répétée idempotente.
+Les quatre originaux et copies voix restent conservés jusqu'à accord explicite de
+nettoyage. Paramètres/tunnel/API temporaires retirés après contrôle, sans effacer les
+données. Acoustique et parcours favorables à un pilote français **supervisé**.
+PR #25 reste brouillon, aucune fusion, aucun appel cloud/Qwen/LiteLLM ni Sprint 04.

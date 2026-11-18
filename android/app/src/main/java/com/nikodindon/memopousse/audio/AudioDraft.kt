@@ -31,6 +31,9 @@ data class AudioDraft(
     val nextAttemptAt: Long = 0,
     val errorCode: String = "",
     val deleted: Boolean = false,
+    @ColumnInfo(defaultValue = "''") val requestedLanguage: String = "",
+    @ColumnInfo(defaultValue = "''") val detectedLanguage: String = "",
+    @ColumnInfo(defaultValue = "0") val languageCorrected: Boolean = false,
 )
 
 @Dao

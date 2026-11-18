@@ -3,7 +3,7 @@
 ## Implémenté
 
 - Accès réseau Android uniquement pour le serveur personnel explicitement configuré
-  et activé ; aucun micro ni permission stockage large.
+  et activé ; micro explicite au premier plan, aucune permission stockage large.
 - Room dans l'espace privé de l'app, allowBackup=false et règles XML explicites
   excluant tous les domaines cloud/transfert appareil (Android 12+) et backup ancien.
 - Export à l'initiative de l'utilisateur, suppression locale confirmée.
@@ -122,3 +122,21 @@ La suppression MemoPousse ne garantit pas la suppression des rétentions d’un 
 Préférer une clé virtuelle STT limitée et un modèle autohébergé. Faster-whisper exige un
 modèle local explicitement installé et n’utilise CUDA que sur configuration explicite.
 [Guide LiteLLM](LITELLM_INTEGRATION.md) : réseau hôte Docker jamais activé automatiquement.
+
+## Whisper local 03B
+
+Poids Small/Medium préexistants utilisés en lecture, révisions et SHA-256 contrôlés,
+aucun GPU occupé ni service Qwen/LiteLLM touché. Runtime hors ligne : model.bin,
+config.json et tokenizer.json locaux obligatoires avant import du moteur. Cela ferme
+le fallback tokenizer distant de faster-whisper malgré local_files_only=True.
+Modèles, corpus vocal, bases, registres et sorties restent hors Git. Aucun audio privé,
+cloud, appel Qwen ou ERNIE dans cette campagne. Une défaillance acoustique ne crée
+jamais une capture : correction et approbation humaines restent indispensables.
+
+Migration SQLite v5 additive, paramètres publics sans secret ni chemin retournés ;
+changement de profil/révision/paramètres invalide la destination antérieure plutôt que
+réutiliser son consentement. Le préfiltre n'efface pas une voix faible non nulle.
+Budget 24/24 strict, erreurs comprises ; scripts de test opt-in et séquentiels,
+aucune remise à zéro autorisée. Registre privé sous /tmp, donc à conserver avant
+nettoyage du temporaire. Notes personnelles du téléphone vérifiées intactes, ADB -r,
+aucune désinstallation, aucun réglage global ni exposition publique.

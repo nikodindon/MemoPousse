@@ -1,3 +1,120 @@
+## Clôture 03B/03C — examen du propriétaire terminé
+
+**« Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »**
+
+Le propriétaire approuve la fusion de PR #25 après revue. HEAD examiné :
+`2c2fbd69b614be992d308b646ca9fafcebe832cd`, six checks CI verts observés. Ce complément
+documentaire est contrôlé à son propre HEAD avant fusion ; résultat de publication,
+SHA de fusion et CI main consultables sur [PR #25](https://github.com/nikodindon/MemoPousse/pull/25).
+Aucun changement du moteur, de ses paramètres ou des garanties de contrôle humain.
+
+Revue de clôture : Room 3→4 ajoute seulement trois colonnes, sans destruction ;
+`migrationV3PreservesAudioAndUnknownLanguageProvenance` et migration 2→4 vérifient les
+données conservées. SQLite 4→5 ajoute `stt_configurations` avec CREATE IF NOT EXISTS ;
+`test_configuration_snapshot_survives_admin_change_and_migration_v4` vérifie la reprise
+répétée et l'absence de provenance inventée. Tests de consentement lié au backend,
+correction résistante aux réponses tardives, approbation atomique/idempotente et
+outbox conservés. Six checks backend/Android/container requis au HEAD final.
+
+H2 : une capture Room/API au même UUID, texte corrigé identique, SYNCED, outbox vide,
+raw STT et source audio conservés. Petit corpus : Medium améliore H1/H4 ; Small plus
+rapide mais erreurs de sens, les deux nécessitent relecture/correction. Français
+imposé, pas de preuve indépendante sur détection auto, bruit, autres voix ou langues.
+Japonais/TTS suspendus ; aucune garantie factuelle ou acoustique générale ajoutée.
+
+Journaux 03B 24/24 et 03C **8/20** conservés, aucune nouvelle transcription ou requête
+Qwen/cloud. Les douze autres appels ne sont pas librement réaffectés. Les quatre
+originaux et copies privées sont préservés, exclus de Git, aucune suppression
+approuvée. Ne pas commencer le Sprint 04 ; attendre une décision distincte.
+
+## Historique de qualification conservé, antérieur à cet accord de fusion
+
+# État 03C-FR-v2 — comparatif et parcours Android complet vérifiés
+
+## 03C-FR-v2 — huit comparaisons sur voix naturelle, 18 novembre 2026
+
+[Rapport français](WHISPER_03C_FRENCH_VOICE.md). Quatre clips enregistrés et écoutés
+par le propriétaire dans MemoPousse, mêmes fichiers Small/Medium, CPU INT8/fr explicite.
+Huit appels sur huit consommés, sans retry, 8/20 au registre 03C ; ancien 03B 24/24 intact.
+TTS/japonais suspendus explicitement, aucun budget réaffecté ni voix privée publiée.
+WER regroupé : Small 7,35 % contre Medium 2,45 % ; temps moyens 20,8 s / 67,4 s,
+pics RSS 827 / 2217 Mio. Medium meilleur sur H1 et H4, pas de gain de sens sur H2/H3.
+Négation H2 conservée dans les deux, écholocation à corriger ; H4 sans phrase entière
+manquante repérée, mais sommeil/souhait altérés par Small et corrects dans Medium.
+Une faible erreur de mots ne garantit pas la fidélité du sens. Pas de comparaison
+auto/fr indépendante ni de généralisation au bruit, à d'autres voix ou langues.
+
+Pipeline H2 complet vérifié : véritable upload Android, worker Small réel compté
+comme troisième essai, réception Room, correction/approbation par le propriétaire,
+une seule capture Room/API au même UUID et texte identique, SYNCED et outbox vide.
+Transcription brute, audio et provenance préservés, approbation répétée idempotente.
+Les quatre originaux et copies voix restent conservés jusqu'à accord explicite de
+nettoyage. Paramètres/tunnel/API temporaires retirés après contrôle, sans effacer les
+données. Acoustique et parcours favorables à un pilote français **supervisé**.
+PR #25 reste brouillon, aucune fusion, aucun appel cloud/Qwen/LiteLLM ni Sprint 04.
+
+227 tests backend sans modèle réussis (19 live ignorés), Ruff réussi ; 60 JVM, Lint
+et builds debug/release réussis. Instrumentation humaine setup sur UUID H2 réussie ;
+les précédents 34 tests instrumentés actifs restent une preuve historique distincte.
+Six checks verts observés sur 0240d98 (code du banc), rapport courant publié ensuite
+et nouveaux checks suivis sur la PR. Aucun lancement connecté destructif ni perte
+d'ancienne donnée. Ne pas relancer les huit cas : leur sous-budget est épuisé.
+
+## Historique
+
+# Sprint 03C — préparation sans nouvelle inférence
+
+Audit historique et corrections de langue en cours sur la branche existante de PR #25.
+Décodeurs concordants sur les huit WAV, clipping nul ; écoute humaine toujours attendue,
+aucun diagnostic de mauvaise qualité intrinsèque de Whisper. Références 03B inchangées.
+Choix Auto/fr/ja, correction indépendante de la détection et migration Room 3→4 ;
+SQLite v5 inchangé. Corpus naturel proposé mais aucun enregistrement sans accord.
+225 tests backend sans modèle réussis, 19 live ignorés ; 60 JVM et 34 tests instrumentés actifs réussis (3 opt-in ignorés), Lint/builds
+debug/release réussis ; CI suivie avant publication. [Rapport de préparation](WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Budget 03C **20 autorisé**, registre vide (0/20) ; budget 03B définitivement 24/24.
+Écoutes TTS, fichiers et consentements humains manquants : aucun cas actuellement
+éligible, aucune tentative lancée. Voir le précontrôle dans le rapport 03C.
+Aucun appel Whisper/Qwen/cloud ni nouvelle capture microphone ; PR reste brouillon.
+
+# Sprint 03B — qualification réelle partielle, 17 novembre 2026
+
+Base main `06baa72`, branche `feat/whisper-real-qualification`. Small et Medium
+multilingues réellement chargés, CPU INT8, modèles Systran déjà en cache (révisions et
+hashes vérifiés), environnement Whisper isolé et hors ligne. Aucun poids téléchargé,
+aucun Qwen, ERNIE, cloud, modification Tailscale ou service personnel.
+
+**24/24 tentatives consommées**, huit erreurs initiales conservées dans le registre
+privé. PyAV 19 incompatible corrigé par épinglage 16.1.0. MEDIUM : huit résultats,
+quatre sémantiquement corrects ; FAST : trois résultats valides, un correct et cinq
+cas restant non qualifiés. Français/négation/mélange de langues problématiques ;
+japonais synthétique correct sur un seul cas par profil. Comparaison incomplète,
+aucune fiabilité générale ni voix humaine naturelle qualifiée.
+
+Deux parcours Android 15 avec fichier vocal TTS importé et **vrais** Small/Medium :
+upload hors ligne, arrêt processus, reprise, résultat éditable, correction et double
+approbation sans doublon, sync, source conservée puis nettoyage ciblé réussis.
+Nouvel enregistrement microphone bloqué par volume média nul ; aucun réglage global
+modifié, aucune validation micro acoustique revendiquée. Les notes préexistantes sont
+vérifiées conservées et n'ont pas été envoyées. Worker tué pendant inférence : enfant
+arrêté, lease réellement expiré puis reprise, idempotence et tombstone vérifiés.
+L'essai de 52 s omet presque tout son contenu : réussite technique, échec acoustique.
+
+Profils administratifs configurables et provenance immuable, migration SQLite 4→5
+additive ; Room reste v3. Android n'impose plus sa langue d'interface à l'audio et
+conserve la langue détectée. Limite : une détection fausse doit encore pouvoir être
+corrigée explicitement après correction du texte. Aucun profil n'est choisi par défaut
+pour un brouillon déjà consenti. Aucun changement silencieux de destination.
+
+Le bilan détaillé et les mesures sont dans
+[WHISPER_SMALL_MEDIUM_BENCHMARK](WHISPER_SMALL_MEDIUM_BENCHMARK.md).
+**Sprint non entièrement validé : PR à garder ouverte**, même avec CI verte, pour
+voix naturelles, comparaison FAST complète, langue et omissions. Pas de Sprint 04.
+223 tests backend déterministes réussis, 19 live ignorés ; Ruff réussi. 59 JVM,
+31 tests instrumentés actifs (3 opt-in ignorés), Lint/builds debug/release réussis.
+Docker isolé API + workers/faux fournisseurs réussi. Les journaux/corpus synthétiques
+sont sauvegardés sous artifacts/qualification/whisper-03b, ignorés, jamais publiés.
+Les résultats CI sont vérifiés sur la PR ; ils ne qualifient pas l'acoustique. L'historique Sprint 03 ci-dessous reste une preuve distincte.
+
 # Sprint 03 — pipeline technique validé ; acoustique STT non qualifiée
 
 Base main `4a013629c8ec3ed93e15cc27f9aff60d8c5c12e8`, branche
@@ -303,3 +420,10 @@ Publication de clôture : [PR #18](https://github.com/nikodindon/MemoPousse/pull
 commit applicatif 19243b3, cible main. La fusion est conditionnée aux checks
 Android/backend/container verts ; consulter la PR pour leur état et le commit
 de fusion. Aucun artefact, capture d’écran ou jeton n’est committé.
+
+Le banc `scripts/test-sync-adb.py --audio SERIAL` passe aussi en 03C avec fournisseur
+STT **simulé** : online/audio_online, offline/audio_offline, restart/audio_restart,
+resume/audio_resume et cleanup. API réelle isolée, approbation/capture/sync, reprise,
+idempotence et tombstones vérifiés. Notes préexistantes conservées ; fixtures seules
+nettoyées, serveur/jeton/tunnel temporaires retirés. Aucun modèle Whisper ou Qwen
+appelé : ce succès vérifie le logiciel, pas la fidélité acoustique.

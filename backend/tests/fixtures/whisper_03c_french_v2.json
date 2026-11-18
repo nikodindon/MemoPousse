@@ -1,0 +1,134 @@
+{
+  "version": "03C-FR-v2",
+  "supersedes_scope": "French owner voice replaces planned TTS/Japanese for priority campaign; previous protocols and journals preserved",
+  "parent_campaign": "03C",
+  "parent_maximum": 20,
+  "maximum_main_attempts": 8,
+  "profiles": {
+    "FAST": {
+      "model": "Systran/faster-whisper-small",
+      "beam_size": 1
+    },
+    "MEDIUM": {
+      "model": "Systran/faster-whisper-medium",
+      "beam_size": 5
+    }
+  },
+  "fixed": {
+    "engine": "faster_whisper",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 2,
+    "vad": true,
+    "language": "fr",
+    "condition_on_previous_text": false,
+    "task": "transcribe",
+    "temperature_fallback": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0
+    ],
+    "retries": 0,
+    "concurrency": 1
+  },
+  "cases": [
+    {
+      "id": "H1",
+      "prompt": "Aujourd'hui, j'ai appris que les poulpes possèdent trois cœurs. Je trouve cet animal vraiment fascinant.",
+      "duration_target_seconds": [
+        5,
+        10
+      ],
+      "semantic_criteria": [
+        "poulpes",
+        "trois",
+        "cœurs",
+        "sens conservé"
+      ]
+    },
+    {
+      "id": "H2",
+      "prompt": "Contrairement à une idée reçue, les chauves-souris ne sont pas aveugles. Elles peuvent voir, même si elles utilisent aussi l'écholocation.",
+      "duration_target_seconds": [
+        7,
+        12
+      ],
+      "semantic_criteria": [
+        "négation ne sont pas aveugles conservée",
+        "écholocation",
+        "aucune inversion du sens"
+      ]
+    },
+    {
+      "id": "H3",
+      "prompt": "Sur mon ordinateur Linux, j'utilise Docker pour faire tourner plusieurs services. Je m'intéresse aussi aux modèles de langage quantifiés, à Whisper et aux cartes graphiques Nvidia.",
+      "duration_target_seconds": [
+        10,
+        20
+      ],
+      "semantic_criteria": [
+        "Linux",
+        "Docker",
+        "Whisper",
+        "Nvidia",
+        "modèles de langage quantifiés"
+      ]
+    },
+    {
+      "id": "H4",
+      "prompt": "Aujourd'hui, je me suis intéressé à la façon dont notre cerveau mémorise les nouvelles informations. J'ai découvert que répéter quelque chose plusieurs fois ne garantit pas forcément qu'on va le retenir longtemps. Apparemment, il est aussi important de laisser du temps entre les révisions et d'essayer de retrouver soi-même les informations. Je trouve cette idée intéressante, parce que j'ai souvent tendance à relire des choses sans vérifier si je les ai vraiment comprises. J'aimerais comprendre comment fonctionne la mémoire à long terme, et pourquoi certains souvenirs restent très précis pendant des années alors que d'autres disparaissent rapidement. Je me demande également si le sommeil joue un rôle important dans ce processus. Ce serait intéressant de pouvoir utiliser une application pour organiser ces découvertes et les revoir au bon moment.",
+      "duration_target_seconds": [
+        45,
+        60
+      ],
+      "semantic_criteria": [
+        "toutes les idées couvertes",
+        "négations conservées",
+        "intentions et questions préservées",
+        "aucune répétition inventée",
+        "chronologie et omissions examinées"
+      ]
+    }
+  ],
+  "order": [
+    "FR2-H1-FAST",
+    "FR2-H1-MEDIUM",
+    "FR2-H2-FAST",
+    "FR2-H2-MEDIUM",
+    "FR2-H3-FAST",
+    "FR2-H3-MEDIUM",
+    "FR2-H4-FAST",
+    "FR2-H4-MEDIUM"
+  ],
+  "suspended": [
+    "TTS completion",
+    "Japanese",
+    "unassigned diagnostic calls",
+    "all four reserves"
+  ],
+  "preconditions": [
+    "owner starts/stops each recording",
+    "four files approved before any inference",
+    "speaker consent and actual reference recorded per clip",
+    "same original files for Small and Medium",
+    "audio/corpus SHA-256 frozen and bound to approval before inference",
+    "available RAM checked before each Medium",
+    "recordings never deleted without owner confirmation"
+  ],
+  "evaluation": [
+    "WER",
+    "CER",
+    "semantic review separate from technical success",
+    "negation",
+    "omissions",
+    "repetitions",
+    "language requested versus reported",
+    "segments and temporal coverage",
+    "load/inference/total time",
+    "RTF",
+    "peak RAM"
+  ]
+}

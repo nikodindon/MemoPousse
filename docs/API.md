@@ -183,3 +183,15 @@ Le multipart est utilisé **du worker vers le fournisseur**, pas pour l’upload
 507 stockage insuffisant. Les erreurs exposent seulement un code maîtrisé.
 GET n’appelle jamais le fournisseur. Les fichiers sont conservés jusqu’à suppression
 explicite, sous quota ; aucune transcription ne modifie une capture existante.
+
+## Extension additive STT 03B
+
+`GET /api/v1/stt/config` et `GET /api/v1/audio/{uuid}` ajoutent `parameters` : profil,
+modèle/révision, device, compute_type, beam_size, cpu_threads, vad,
+condition_on_previous_text=false et task=transcribe. Instantané lié à l'empreinte
+au consentement, aucun secret/chemin modèle. Les anciennes tâches sans snapshot
+renvoient `{}` ; la provenance inconnue n'est pas inventée. SQLite 4→5 non destructive.
+Un changement de paramètres suspend une ancienne tâche (PROVIDER_CHANGED), pas de
+retargeting implicite. Routes/codes et consentements existants conservés.
+L'upload peut omettre X-Audio-Language pour détection automatique ; `fr`/`ja` uniquement
+si choisis explicitement. Android n'impose plus sa locale UI à Whisper.

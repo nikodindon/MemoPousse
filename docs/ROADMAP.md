@@ -9,6 +9,8 @@
 | 02B | Qualification Qwen local/Tailscale | Compatibilité et pilote démontrés ; 18 appels, correctifs langue/doublon ; prompt final 4 cas isolés + 1 combiné, passe homogène restant à faire |
 | 02C | Qualification homogène prompt 3 et généralisation ciblée | 6/6 historiques + 6/6 inédits, assertions/revue Codex ; PR #23 fusionnée après examen humain ; qualification favorable pour pilote supervisé, fiabilité générale/factuelle non garantie |
 | 03 | Audio local, transcription configurable et reprises | Pipeline technique validé ; E2E synthétique et Docker réussis, micro/réécoute inspectés sur Android 15 le 17 novembre ; acoustique réelle non qualifiée faute de modèle STT |
+| 03B | Qualification acoustique Small/Medium | Clos avec résultats TTS partiels documentés ; suivi français accepté en 03C, aucune validation générale ou japonaise |
+| 03C-FR | Qualification voix naturelle française | Clos pour pilote supervisé après examen du propriétaire ; huit essais, correction humaine H2, capture unique et sync vérifiées ; publication via PR #25 |
 | 04 | Cartes/quiz, évaluation corrigible, historique | À faire |
 | 05 | Planification locale fiable, FSRS évalué | À faire |
 | 06 | Rappels pédagogiques, silence/vacances/report | À faire |
@@ -24,4 +26,17 @@ La lecture des résultats IA du Sprint 02 ne change pas l’autorité des captur
 
 [Résultats Qwen et limites de couverture](QWEN_LIVE_QUALIFICATION.md). Aucune activation automatique de l’IA sur les notes privées.
 
-[Qualification finale 02C](QWEN_FINAL_QUALIFICATION.md) : budget de 12 consommé, aucun appel supplémentaire, Whisper non démarré.
+[Qualification finale 02C](QWEN_FINAL_QUALIFICATION.md) : budget Qwen de 12 consommé, aucun appel supplémentaire ; les essais Whisper distincts sont décrits en 03B.
+
+## Préparation 03C — 17 novembre 2026, aucune nouvelle inférence
+
+Voir [diagnostic acoustique 03C](WHISPER_03C_ACOUSTIC_DIAGNOSIS.md).
+Huit WAV historiques intacts et décodages PCM/PyAV/FFmpeg identiques ; pas de clipping.
+Intelligibilité TTS non certifiée sans écoute humaine ; aucune conclusion générale sur
+Whisper. Auto/fr/ja explicites avant envoi, langue détectée séparée de la correction
+et capture approuvée protégée. Migration Room 3→4 additive, backend SQLite v5 inchangé.
+Chronologie et métriques de segments préparées sans changer les paramètres d'inférence.
+Corpus humain seulement proposé : consentement, voix japonaise et fichiers manquants.
+Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
+Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
+humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.

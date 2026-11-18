@@ -9,7 +9,7 @@ from app.stt.schema import migrate as migrate_stt
 
 
 class Store:
-    schema_version = 4
+    schema_version = 5
 
     def __init__(self, path: Path):
         self.path = path
@@ -44,7 +44,7 @@ class Store:
             """)
             migrate(connection)
             migrate_stt(connection)
-            connection.execute("PRAGMA user_version=4")
+            connection.execute("PRAGMA user_version=5")
 
     @contextmanager
     def connect(self):
