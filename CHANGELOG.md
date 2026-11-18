@@ -1,3 +1,8 @@
+## Fiabilité CI — qualification française
+
+- Vérifier FFmpeg/FFprobe préinstallés avant apt ; conserver installation conditionnelle et vérification des versions.
+- Borner retries/timeouts réseau apt, sans retirer Ruff, pytest, Lint ou builds. Deux jobs précédents bloqués à apt, pas à un test applicatif.
+
 ## 03C-FR-v2 — 18 novembre 2026, PR #25 non fusionnée
 
 - Protocole révisé et empreintes d'approbation liés au corpus français du propriétaire ; anciens journaux conservés.
