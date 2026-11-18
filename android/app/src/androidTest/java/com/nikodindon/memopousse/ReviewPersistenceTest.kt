@@ -2,6 +2,12 @@ package com.nikodindon.memopousse
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.withTransaction
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -190,6 +196,66 @@ class ReviewPersistenceTest {
         assertEquals(1, db.reviews().cards("docker", 50).first().size)
         assertEquals(1, db.reviews().cards("", 1).first().size)
         assertEquals(0, db.reviews().count("absent").first())
+    }
+
+    @Test fun thousandCardsUseBoundedReadsAndUniqueSessionSteps() = runBlocking {
+        val source = source()
+        db.withTransaction {
+            repeat(1000) { index ->
+                db.reviews().insertCard(ReviewCard(uuid(), source, "Question $index", "Answer $index", index.toLong(), index.toLong()))
+            }
+        }
+        assertEquals(1000, db.reviews().count("").first())
+        assertEquals(50, db.reviews().cards("", 50).first().size)
+        assertEquals(111, db.reviews().count("Question 9").first())
+        val session = repo.start(false)
+        assertEquals(1000, db.reviews().progress(session).first().pending)
+        db.openHelper.readableDatabase.query("SELECT COUNT(DISTINCT cardId) FROM review_steps WHERE sessionId=?", arrayOf(session)).use { c ->
+            c.moveToFirst(); assertEquals(1000, c.getInt(0))
+        }
+    }
+
+    @Test fun editorForDeletedSourceClearsSavedExcerpt() = runBlocking {
+        val source = source()
+        lateinit var model: ReviewViewModel
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            model = ReviewViewModel(repo, SavedStateHandle())
+            model.beginEditor(source); model.question("Source excerpt"); model.answer("Unsaved answer")
+        }
+        try {
+            captures.delete(source)
+            withTimeout(5000) { while (!model.error.value) delay(20) }
+            assertEquals("", model.answer.value)
+            assertEquals("list", model.route.value)
+            assertTrue(model.error.value)
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { model.viewModelScope.cancel() }
+        }
+    }
+    @Test fun viewModelKeepsDraftAfterWriteFailureAndDoubleRetryCreatesOnce() = runBlocking {
+        val source = source()
+        lateinit var model: ReviewViewModel
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            model = ReviewViewModel(repo, SavedStateHandle())
+            model.beginEditor(source); model.question("Question 🌱"); model.answer("Answer 日本")
+        }
+        try {
+            db.openHelper.writableDatabase.execSQL("CREATE TRIGGER reject_review_card BEFORE INSERT ON review_cards BEGIN SELECT RAISE(ABORT,'synthetic'); END")
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { model.save() }
+            withTimeout(5000) { while (model.busy.value) delay(20) }
+            assertTrue(model.error.value)
+            assertEquals("Question 🌱", model.question.value)
+            assertEquals("Answer 日本", model.answer.value)
+            assertEquals(0, db.reviews().count("").first())
+            db.openHelper.writableDatabase.execSQL("DROP TRIGGER reject_review_card")
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { model.save(); model.save() }
+            withTimeout(5000) { while (model.busy.value) delay(20) }
+            assertEquals(1, db.reviews().count("").first())
+            assertEquals("detail", model.route.value)
+            assertEquals("", model.question.value)
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { model.viewModelScope.cancel() }
+        }
     }
 
     private fun oldDatabase(version: Int): List<Map<String, String?>> {

@@ -195,11 +195,19 @@ class SyncPersistenceTest {
     }
     @Test fun staleCreateAckCannotClearConcurrentDelete() = runBlocking {
         configure(); val id = repository.save("Race", "fr")
+        val reviews = com.nikodindon.memopousse.review.ReviewRepository(db)
+        val cardId = reviews.create(java.util.UUID.randomUUID().toString(), id, "Race?", "Synthetic")
+        val session = reviews.start(false)
+        val step = db.reviews().next(session)!!
+        reviews.reveal(step.id); reviews.grade(step.id, 3)
         val api = FakeApi().apply { afterSend = { runBlocking { repository.delete(id) } } }
         assertTrue(engine(api).run())
         assertEquals("DELETE", db.captures().operations().single().kind)
         assertTrue(db.captures().find(id)!!.deleted)
+        assertNull(db.reviews().card(cardId))
+        assertTrue(db.reviews().history(cardId, 50).first().isEmpty())
         api.afterSend = null; engine(api).run()
+        assertNull(db.reviews().card(cardId))
         assertFalse(id in api.remote); assertTrue(id in api.deleted)
         assertNull(db.captures().find(id))
     }

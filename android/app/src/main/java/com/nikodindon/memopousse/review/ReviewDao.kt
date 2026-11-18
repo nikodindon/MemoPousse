@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ReviewDao {
+    @Query("SELECT * FROM captures WHERE id=:id AND deleted=0")
+    fun source(id: String): Flow<com.nikodindon.memopousse.data.RawCapture?>
     @Insert suspend fun insertCard(card: ReviewCard)
     @Update suspend fun updateCard(card: ReviewCard)
     @Query("UPDATE review_steps SET state='SKIPPED',revealed=0 WHERE cardId=:id AND state='PENDING'")

@@ -22,19 +22,21 @@ class ReviewViewModel(val repository: ReviewRepository, private val saved: Saved
     val search = saved.getStateFlow("reviewSearch", "")
     private val limit = MutableStateFlow(50)
     val sessionId = saved.getStateFlow("reviewSession", "")
-    val busy = MutableStateFlow(false)
-    val error = MutableStateFlow(false)
+    private val _busy = MutableStateFlow(false)
+    val busy = _busy.asStateFlow()
+    private val _error = MutableStateFlow(false)
+    val error = _error.asStateFlow()
     private val sharing = SharingStarted.WhileSubscribed(5000)
     val cards = combine(search, limit) { query, size -> query to size }.flatMapLatest { (query, size) -> dao.cards(query, size) }
-        .catch { error.value = true }.stateIn(viewModelScope, sharing, emptyList())
-    val count = search.flatMapLatest { dao.count(it) }.catch { error.value = true }.stateIn(viewModelScope, sharing, 0)
-    val card = cardId.flatMapLatest { dao.observeCard(it) }.catch { error.value = true }.stateIn(viewModelScope, sharing, null)
+        .catch { _error.value = true }.stateIn(viewModelScope, sharing, emptyList())
+    val count = search.flatMapLatest { dao.count(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, 0)
+    val card = cardId.flatMapLatest { dao.observeCard(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, null)
     val history = cardId.combine(limit) { id, size -> id to size }.flatMapLatest { (id, size) -> dao.history(id, size) }
-        .catch { error.value = true }.stateIn(viewModelScope, sharing, emptyList())
-    val active = repository.active.catch { error.value = true }.stateIn(viewModelScope, sharing, null)
-    val session = sessionId.flatMapLatest { dao.observeSession(it) }.catch { error.value = true }.stateIn(viewModelScope, sharing, null)
-    val current = sessionId.flatMapLatest { dao.question(it) }.catch { error.value = true }.stateIn(viewModelScope, sharing, null)
-    val progress = sessionId.flatMapLatest { dao.progress(it) }.catch { error.value = true }.stateIn(viewModelScope, sharing, SessionProgress())
+        .catch { _error.value = true }.stateIn(viewModelScope, sharing, emptyList())
+    val active = repository.active.catch { _error.value = true }.stateIn(viewModelScope, sharing, null)
+    val session = sessionId.flatMapLatest { dao.observeSession(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, null)
+    val current = sessionId.flatMapLatest { dao.question(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, null)
+    val progress = sessionId.flatMapLatest { dao.progress(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, SessionProgress())
     // Refresh local-day boundaries while this screen is observed (also handles midnight/timezone changes).
     val statistics = flow {
         while (true) {
@@ -44,23 +46,38 @@ class ReviewViewModel(val repository: ReviewRepository, private val saved: Saved
             kotlinx.coroutines.delay(60000)
         }
     }.distinctUntilChanged().flatMapLatest { (start, end) -> dao.statistics(start, end) }
-        .catch { error.value = true }.stateIn(viewModelScope, sharing, ReviewStatistics())
+        .catch { _error.value = true }.stateIn(viewModelScope, sharing, ReviewStatistics())
+
+    init {
+        viewModelScope.launch {
+            sourceId.flatMapLatest { id ->
+                if (id.isEmpty()) flowOf(id to null) else dao.source(id).map { id to it }
+            }.catch { _error.value = true }.collect { (id, source) ->
+                if (id.isNotEmpty() && sourceId.value == id && source == null) {
+                    saved["reviewQuestion"] = ""
+                    saved["reviewAnswer"] = ""
+                    saved["reviewSource"] = ""
+                    if (route.value == "editor") { saved["reviewRoute"] = "list"; _error.value = true }
+                }
+            }
+        }
+    }
 
     private fun work(block: suspend () -> Unit) {
-        if (busy.value) return
-        busy.value = true
-        error.value = false
+        if (_busy.value) return
+        _busy.value = true
+        _error.value = false
         viewModelScope.launch {
             try { block() }
             catch (e: CancellationException) { throw e }
-            catch (_: Exception) { error.value = true }
-            finally { busy.value = false }
+            catch (_: Exception) { _error.value = true }
+            finally { _busy.value = false }
         }
     }
     fun query(value: String) { saved["reviewSearch"] = value.take(ReviewRules.MAX_QUESTION); limit.value = 50 }
     fun more() { limit.value += 50 }
     fun open(id: String) { saved["reviewCard"] = id; saved["reviewRoute"] = "detail"; limit.value = 50 }
-    fun list() { saved["reviewRoute"] = "list"; error.value = false }
+    fun list() { saved["reviewRoute"] = "list"; _error.value = false }
     fun beginEditor(source: String) {
         saved["reviewSource"] = source
         saved["reviewEditId"] = UUID.randomUUID().toString()
@@ -89,6 +106,8 @@ class ReviewViewModel(val repository: ReviewRepository, private val saved: Saved
         work {
             if (revision == 0L) repository.create(id, source, q, a) else repository.edit(id, revision, q, a)
             open(id)
+            saved["reviewQuestion"] = ""
+            saved["reviewAnswer"] = ""
         }
     }
     fun delete(id: String) = work { repository.delete(id); list() }
