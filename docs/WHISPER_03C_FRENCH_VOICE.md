@@ -51,3 +51,23 @@ Le runner `scripts/whisper-human03c.py` contrôle les deux empreintes, les quatr
 approbations d'écoute, l'ordre, le sous-plafond huit et le registre partagé 03C/20.
 Il enregistre les erreurs comme tentatives dépensées, sans retry. Résultats à venir ;
 ne pas interpréter une sortie techniquement reçue comme fidélité sémantique validée.
+
+## Premiers résultats — comparaison interrompue avant H2
+
+Deux tentatives dépensées sur huit, deux sur vingt au registre partagé 03C ; les
+24 tentatives 03B sont inchangées. H1 Small : 16,737 s, WER 17,65 %, CER 11,63 %,
+« les poules peuvent posséder trois coeurs » au lieu de « les poulpes possèdent trois
+cœurs » : erreur de sens, pas de validation globale. H1 Medium : 50,490 s, WER/CER 0
+après normalisation, espèce et trois cœurs conservés. Un seul clip ne qualifie pas
+la voix quotidienne ni le récit long. Fichiers et sorties complètes gardés privés.
+
+H2 Small est prévu comme troisième réservation via la vraie API/worker et l'upload
+Android, pas comme appel E2E gratuit. Instrumentation opt-in `HumanVoiceE2eTest` :
+configuration locale et consentement au seul UUID H2 réussis. Le téléphone ne déclare
+aucun réseau actif : WorkManager n'a pas lancé l'upload. Après attente, le backend de
+test et son ADB reverse ont été arrêtés ; aucun appel modèle H2, aucune tentative
+consommée pour cette attente réseau. L'audio et le travail Android restent conservés.
+La reprise `--resume` réutilise la même base, le même port/jeton et le même UUID, sans
+recréer ni retranscrire. Une connexion réseau du téléphone est demandée au propriétaire,
+sans changement global par l'agent. Les six autres essais restent à exécuter, dans
+l'ordre figé ; aucun résultat final ni réussite du pilote vocal revendiqué.

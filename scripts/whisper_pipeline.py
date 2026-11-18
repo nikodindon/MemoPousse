@@ -52,6 +52,11 @@ def main():
         "--campaign-03c-case",
         help="Explicit frozen 03C case; requires its separate budget approval",
     )
+    parser.add_argument(
+        "--human-root",
+        type=Path,
+        help="Hash-bound French corpus using the same 03C ledger",
+    )
     args = parser.parse_args()
     if not args.authorized:
         raise SystemExit("Explicit local qualification authorization required")
@@ -89,7 +94,50 @@ def main():
 
         def _transcribe(self, path, language, mime, digest):
             try:
-                if args.campaign_03c_case:
+                if args.human_root:
+                    import importlib.util
+
+                    spec = importlib.util.spec_from_file_location(
+                        "human03c", ROOT / "scripts/whisper-human03c.py"
+                    )
+                    human = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(human)
+                    case, expected_model, approval = human.validate(
+                        args.human_root, args.ledger_root, args.campaign_03c_case
+                    )
+                    if not (
+                        args.once
+                        and digest == case["sha256"]
+                        and language == "fr"
+                        and settings.stt.profile == case["profile"]
+                        and settings.stt.model == expected_model["id"]
+                        and settings.stt.model_revision == expected_model["revision"]
+                        and settings.stt.model_path == expected_model["path"]
+                        and settings.stt.device == "cpu"
+                        and settings.stt.compute_type == "int8"
+                        and settings.stt.cpu_threads == 2
+                        and settings.stt.vad
+                        and settings.stt.beam_size
+                        == (1 if case["profile"] == "FAST" else 5)
+                    ):
+                        raise RuntimeError("Human case does not match worker")
+                    if (
+                        human.available_ram()
+                        < (4 if case["profile"] == "MEDIUM" else 1.5) * 1024**3
+                    ):
+                        raise RuntimeError("Insufficient RAM before model call")
+                    entry = human.parent03c.reserve(args.ledger_root, case)
+                    entry.update(
+                        protocol_sha256=approval["protocol_sha256"],
+                        corpus_sha256=approval["corpus_sha256"],
+                        duration_seconds=case["duration_seconds"],
+                        parameters=settings.stt.parameters(),
+                        model=settings.stt.model,
+                        model_revision=settings.stt.model_revision,
+                        available_ram_bytes=human.available_ram(),
+                        load_average_start=list(os.getloadavg()),
+                    )
+                elif args.campaign_03c_case:
                     import importlib.util
 
                     spec = importlib.util.spec_from_file_location(
@@ -144,6 +192,29 @@ def main():
                     "detected_language": result.language,
                     "metrics": result.metrics,
                 }
+                if args.human_root:
+                    import resource
+
+                    from whisper_benchmark import scores
+
+                    row.update(
+                        status="OUTPUT_RECEIVED",
+                        kind="real_api_worker",
+                        text=result.text,
+                        timings=result.metrics,
+                        call_seconds=result.metrics.get(
+                            "total_seconds", row["elapsed_seconds"]
+                        ),
+                        process_seconds=row["elapsed_seconds"],
+                        max_rss_kib=resource.getrusage(
+                            resource.RUSAGE_CHILDREN
+                        ).ru_maxrss,
+                        rtf=result.metrics.get("total_seconds", row["elapsed_seconds"])
+                        / case["duration_seconds"],
+                        semantic_review="PENDING",
+                        load_average_end=list(os.getloadavg()),
+                    )
+                    row.update(scores(case["reference"], result.text))
                 return result
             except STTError as e:
                 row = {
@@ -159,6 +230,20 @@ def main():
                         f.write(json.dumps(row) + "\n")
                         f.flush()
                         os.fsync(f.fileno())
+                    if args.human_root:
+                        target = args.human_root / "results.jsonl"
+                        with target.open("a") as f:
+                            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                            f.flush()
+                            os.fsync(f.fileno())
+                        target.chmod(0o600)
+                        backup = (
+                            ROOT / "artifacts/qualification/whisper-03c/attempts.jsonl"
+                        )
+                        backup.write_bytes(
+                            (args.ledger_root / "attempts.jsonl").read_bytes()
+                        )
+                        backup.chmod(0o600)
 
     stopped = threading.Event()
     for sig in [signal.SIGTERM, signal.SIGINT]:
