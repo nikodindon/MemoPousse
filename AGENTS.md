@@ -305,3 +305,8 @@ sauvegarde pédagogique est déjà disponible. Ni FSRS, génération IA, synchro
 pédagogique, ni preuve scientifique de mémoire. Aucun appel modèle ou consommation
 des budgets 03B 24/24 et 03C 8/20 ; H2 et quatre audios préservés. Ne pas commencer
 04B/05. Résultats et SHA de fusion consultables sur la PR #26 après contrôles finaux.
+
+
+## Instruction prioritaire Sprint 04B-1 — sauvegarde locale
+
+Sprint explicitement autorisé après fusion #26/main 9477829. Sauvegarde portable JSON v1 des captures visibles et quatre tables pédagogiques, SAF explicite, preview/confirmation et restauration transactionnelle idempotente sans écrasement. Room5 et backend inchangés, captures nouvelles LOCAL_ONLY sans outbox. Aucun média/secret/config réseau/tombstone exporté, aucune transmission. Lire docs/BACKUP_RESTORE.md. Tests sur bases isolées, jamais vider la vraie base. Quatre voix privées/H2 préservées ; budgets 03B24/24 et 03C8/20 inchangés, aucun appel modèle. PR de 04B-1 obligatoirement en brouillon pour examen ; aucune fusion automatique, FSRS ou génération IA.

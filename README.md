@@ -67,10 +67,11 @@ le quiz avec révélation explicite, l'historique et les indicateurs de difficul
 Tout reste sur le téléphone, hors ligne, sans IA ni planificateur. Une autoévaluation
 ne prouve pas une mémorisation. [Fonctionnement et limites](docs/REVIEW_CARDS.md).
 
-**Priorité avant une utilisation intensive : fournir une sauvegarde et un export
-dédiés des cartes et événements de révision, avec restauration vérifiée. Cette
-fonctionnalité n'est pas disponible actuellement.** L'export des captures ne
-protège pas les cartes ni leur historique ; la sauvegarde Android est désactivée.
+**Sauvegarde pédagogique locale (04B-1)** : Paramètres → Sauvegarde et restauration.
+Archive JSON v1 vérifiable des découvertes, cartes, sessions et évaluations ; aperçu,
+confirmation et restauration transactionnelle sans écrasement ni envoi réseau.
+Fichier non chiffré, sans audio, secrets ou configuration serveur.
+Voir [format, récupération et limites](docs/BACKUP_RESTORE.md).
 
 Migration Room 4→5 additive ; backend inchangé. Validation et statut de livraison :
 [PROGRESS](docs/PROGRESS.md), examen en PR avant fusion.

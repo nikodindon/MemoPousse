@@ -152,3 +152,8 @@ pas l'effacement forensique. Édition optimiste, premier choix d'évaluation ide
 historique non réécrit. Tests exclusivement synthétiques dans des bases distinctes
 ou sur UUID explicitement enregistrés. Aucun budget Whisper/Qwen/cloud consommé.
 La conservation privée des quatre voix humaines précédentes reste obligatoire.
+
+
+## Sauvegardes explicites 04B-1
+
+Le JSON pédagogique est non chiffré : SHA-256 détecte une altération accidentelle mais ne garantit ni authenticité ni confidentialité. SAF est choisi explicitement ; un fournisseur cloud peut synchroniser le document, avertissement affiché. Liste blanche excluant secrets, configuration réseau, chemins, médias, outbox, tombstones, STT/IA et budgets. Les textes eux-mêmes restent sensibles. Import strict borné, preview sans mutation, collisions refusées, confirmation puis transaction avec rollback ; aucun réseau activé. Voir [BACKUP_RESTORE](BACKUP_RESTORE.md).

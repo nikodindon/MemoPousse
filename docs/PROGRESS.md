@@ -1,3 +1,68 @@
+# PR #27 — validation physique complémentaire, 19 novembre 2026
+
+ADB autorisé et appareil déverrouillé. Neuf tests Room et parcours SAF réel sur bases
+synthétiques réussis : dix objets avec historique, intégrité, annulations, double
+import, rotation, erreurs et conflits, quiz restauré et nouvelle évaluation unique.
+Revue visuelle clair/sombre à 130 %, clavier et retour ; accessibilité historique
+rejouée. TalkBack complet non effectué, pas de qualification de tous fournisseurs SAF.
+Corrections de tests uniquement (grant URI conservé pendant le parcours, parent de
+fixture retrouvé par UUID) ; aucun changement de production/backend/réseau.
+Suite instrumentée complète : OK (73 tests), 65 actifs et 8 opt-in ignorés ; 81 JVM,
+Lint/builds debug/release réussis. Empreintes personnelles avant/après identiques ;
+inventaire privé des quatre voix/deux journaux intact, nettoyage uniquement des
+fixtures SAF précisément identifiées. Aucun problème de production découvert.
+Voir [ANDROID_VALIDATION](ANDROID_VALIDATION.md) pour preuves et limites, et
+[BACKUP_RESTORE](BACKUP_RESTORE.md) pour le format et la récupération.
+
+Empreintes avant/après sur appareil, inventaire privé et budgets 24/24 et 8/20 à
+conserver. Aucun appel Whisper/Qwen/LiteLLM/cloud. PR #27 obligatoirement en brouillon,
+aucune fusion avant examen du propriétaire. Les blocages antérieurs ci-dessous sont
+l'historique, ils ne doivent pas être présentés comme la situation courante.
+
+---
+
+# Sprint 04B-1 — sauvegarde/restauration, 19 novembre 2026
+
+Branche `feat/04b1-review-backup-restore`, base main `9477829` (04A fusionné).
+Android 0.6.0/code6, Room v5 inchangé ; aucun changement backend/dépendance/réseau.
+PR à conserver **en brouillon**, sans fusion automatique pour examen du propriétaire.
+
+Implémentation : archive portable JSON v1, canonisation/SHA-256, liste blanche,
+validation stricte et bornée, snapshot Room transactionnel, CreateDocument/OpenDocument,
+prévisualisation sans mutation, confirmation et restauration transactionnelle vérifiée.
+UUID/contenus conservés, nouvelles captures LOCAL_ONLY sans outbox ; collision
+incompatible refusée. Sessions actives nouvelles arrêtées, séquences rebasées sans
+réécriture des événements existants. Voir [BACKUP_RESTORE](BACKUP_RESTORE.md).
+
+Preuves acquises : 81 JVM, 8 tests Room de restauration (équivalence, réimport,
+conflits, rollback SQL, suppression connue, concurrence après preview, synchronisation
+et audio préexistants, ordre historique) ; suite sans interface OK (71 tests,
+63 actifs et 8 opt-in ignorés), comprenant migrations historiques 1→5/4→5.
+Lint debug/release et APK debug/release/instrumenté compilés ; backend 227 tests
+réussis, 19 opt-in ignorés ; Ruff check/format réussis. Aucun modèle utilisé.
+Banc physique isolé réussi jusqu'à 10 000 cartes et 20 000 événements, détails chiffrés
+et limites mémoire dans BACKUP_RESTORE. Schéma 5.json inchangé.
+
+Complément final de sécurité mémoire : agrégats SQL avant hydratation ; neuvième
+cas Room préparé mais non exécuté, ADB passé à unauthorized avant installation.
+Les tests JVM, Lint et builds du complément réussissent ; ne pas revendiquer sa
+validation instrumentée. Réautorisation USB demandée, aucun redémarrage ADB forcé.
+
+**Critère ouvert** : parcours SAF réel et revue visuelle (clair/sombre, 130 %, annulation,
+confirmation, rotation) préparés dans BackupSafTest mais non exécutés, téléphone
+connecté et verrouillé. Déverrouillage demandé au propriétaire, puis ADB passé à unauthorized ; nouvelle autorisation USB demandée ; aucune tentative de
+contournement. Le test d'interface historique a échoué faute d'accès à Paramètres
+pendant le verrouillage ; les tests sans interface sont réussis. Ne pas annoncer
+le sprint entièrement validé ni une CI verte comme preuve du parcours SAF.
+
+Empreintes de toutes les données préexistantes sur appareil calculées avant/après
+installation `-r` et tests : captures, quatre tables pédagogiques, outbox, configuration,
+brouillons et fichiers audio identiques. H2 préservé ; quatre copies privées et journaux
+hôtes également inchangés. Aucun nettoyage des notes ou voix. Aucun appel Whisper,
+Qwen, LiteLLM/cloud : budgets 03B24/24 et 03C8/20 conservés. Pas de FSRS ni génération.
+
+---
+
 # Clôture Sprint 04A — revue du propriétaire, 19 novembre 2026
 
 **Sprint 04A validé pour un pilote local supervisé, sans prétendre qu'une sauvegarde
@@ -245,7 +310,7 @@ Diagnostic LiteLLM L1 réel : 8080 refusé, proxy existant sur 4000, auth 401/20
 quatre modèles chat/cloud, route audio 422 sur requête incomplète. **Aucun modèle STT
 opérationnel identifié : L2 non exécutée, acoustique réelle non qualifiée.**
 
-203 tests backend (19 live ignorés), Ruff réussis ; 58 tests JVM, Lint/builds debug/release réussis ; 29 tests Room/migrations sur Android15
+203 tests backend (19 live ignorés), Ruff réussis ; 58 tests JVM, Lint/builds debug/release réussis ; 28 tests Room/migrations sur Android15
 réussis. Parcours physique WAV synthétique avec upload, correction, double approbation,
 sync, panne, arrêt réel, reprise automatique et nettoyage ciblé réussi ; notes
 préexistantes vérifiées conservées. Test Docker API + workers IA/STT + faux fournisseurs
@@ -435,7 +500,7 @@ ci-dessous a été réalisée après déverrouillage, sans contournement.
 
 - Build Gradle complet debug + release réussi, dernière exécution 33 s.
 - 25 tests JVM réussis ; Lint debug/release sans erreur (13 annonces de versions).
-- 19 tests Room/Keystore/sécurité réussis sur RMX3834 / Android 15,
+- 18 tests Room/Keystore/sécurité réussis sur RMX3834 / Android 15,
   serial 0N14A15I24100733 ; aucun effacement de données applicatives.
 - 34 tests backend réussis ; Ruff check/format et pip check réussis.
 - Banc `python scripts/test-sync-adb.py SERIAL` : cinq phases strictes réussies,

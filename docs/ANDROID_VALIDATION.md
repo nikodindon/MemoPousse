@@ -1,3 +1,146 @@
+# Sprint 04B-1 — validation physique finale de PR #27, 19 novembre 2026
+
+Le téléphone `0N14A16I24104423` (RMX3834, Android 15) est revenu autorisé et
+réellement déverrouillé (`showing=false`, `mInputRestricted=false`). HEAD initial
+examiné `aa9924d87646063705ae0157a7af2120c758ba61`, PR toujours en brouillon.
+Installation par `adb install -r`, sans désinstallation, effacement ou réglage global.
+
+## Restauration et SAF réellement exécutés
+
+- Les **neuf** tests `BackupPersistenceTest` réussissent, notamment le précontrôle SQL
+  sur 18 millions d'octets et le refus de snapshot/preview sans mutation.
+- `BackupSafTest`, opt-in `backup_saf=true`, **réussi sur l'appareil**. Écran produit,
+  CreateDocument/OpenDocument et clavier système réels, fournisseur local Downloads.
+  Source/cible Room isolées `backup-saf-UUID-{source,target}.db`, aucune archive de
+  découvertes personnelles. Fixture : une capture synthétique, deux cartes, deux
+  sessions (terminée/interrompue), trois étapes dont une révélée non évaluée et deux
+  évaluations ; dix objets au total.
+- Export fermé avec succès, relecture/validation SHA-256 et égalité du payload
+  restauré ; preview seule sans écriture, annulation du sélecteur, de la preview et
+  du dialogue de confirmation sans mutation. Confirmation puis restauration des dix
+  objets, réimport avec zéro ajout, recréation d'Activity pendant la preview et après
+  restauration sans duplication. Réouverture Room : cartes et événements persistants.
+- Le même document synthétique est rendu invalide puis sélectionné réellement :
+  erreur visible, état cible identique. Réécriture de la fixture valide et modification
+  locale d'une carte : deux collisions (carte/étape), confirmation désactivée, refus
+  par ViewModel et empreinte locale inchangée. Retour Android annule proprement.
+- Quiz Compose réel sur les cartes restaurées : réponse initialement masquée,
+  révélation et autoévaluation ; un seul événement supplémentaire et deux anciens
+  événements intacts, puis arrêt de session et réouverture de la base.
+
+Suite complète finale : **OK (73 tests)**, 65 actifs et 8 opt-in ignorés, incluant
+les neuf cas BackupPersistenceTest, les migrations historiques et le test
+ServerSettingsAccessibilityTest. 81 tests JVM, Lint debug/release et APK
+ debug/release/instrumenté réussis. Backend non modifié ; ses 227 tests et Ruff
+étaient validés au HEAD de départ et sont rejoués par la CI du complément.
+
+## UX, accessibilité et corrections du banc
+
+Captures d'écran **synthétiques** inspectées localement : clair et sombre, texte à
+130 %, preview, confirmation, erreur invalide, conflit et quiz. Défilement et boutons
+accessibles sans champ masqué bloquant ; cibles applicatives au moins 48 dp contrôlées.
+Clavier réel du sélecteur utilisé ; aucune modification de police, thème ou volume
+système. Les thèmes et la densité sont injectés uniquement dans la composition du
+banc, l'écran produit est réutilisé avec ses modèles réels. Ce n'est pas un essai de
+tous les fournisseurs SAF, ni un profilage exhaustif des animations/pertes de frames.
+
+Les premières tentatives ont révélé une erreur de **nettoyage du test**, qui perdait
+la permission temporaire du document après fermeture d'Activity et masquait l'erreur
+secondaire. Le banc conserve maintenant l'accès persistant au seul document choisi,
+puis supprime ce document synthétique et libère le grant. Une éventuelle erreur de
+nettoyage est ajoutée comme erreur secondaire au lieu de masquer l'erreur primaire. Aucun changement de
+permission globale ou du code de production nécessaire.
+
+Une passe générale a révélé une fixture de conflit dépendant de l'ordre aléatoire
+des UUID : la première carte n'avait pas forcément la première capture pour parent.
+La fixture retrouve maintenant le parent par `captureId`. Clés étrangères, refus de
+collision et assertions inchangés ; suite relancée intégralement.
+
+Le test historique `ServerSettingsAccessibilityTest` passe à nouveau, sans modifier
+son assertion auparavant bloquée par le verrouillage. **TalkBack complet non exécuté** :
+la vérification des labels/cibles/navigation ne remplace pas un parcours vocal avec
+le lecteur d'écran. Aucune promesse de conformité exhaustive d'accessibilité.
+
+## Préservation et limites
+
+Nouvelle référence d'empreintes, UUID `14bb018f-9190-4162-97f2-66efb7bc4709`, créée avant
+installation/tests et comparée après. Captures dont H2, cartes, événements, étapes,
+sessions, configuration, outbox, brouillons et fichiers audio comparés sur appareil ;
+aucun contenu source exporté pour ce contrôle : comparaison réussie. Deux documents
+synthétiques laissés par les essais interrompus sont identifiés par nom UUID, contenu
+synthétique exact et SHA-256, puis retirés ; six fichiers de bases isolées anciennes
+sont retirés par leur nom de fixture, jamais la base personnelle. Quatre voix et journaux privés hôtes
+également contrôlés par SHA-256. Aucun appel modèle, 03B24/24 et 03C8/20 inchangés.
+
+Les essais vierges concernent des bases isolées ; aucune restauration destructive
+sur la base personnelle. Les captures de diagnostic ne sont pas versionnées. Aucune
+validation de cloud SAF, chiffrement, médias restaurés ou grand corpus supplémentaire
+revendiquée : limites et banc de volumes dans BACKUP_RESTORE. La recréation d'Activity
+et la réouverture de Room sont testées ; aucune nouvelle extinction forcée du téléphone.
+PR #27 à conserver **en brouillon**, sans fusion avant examen des résultats.
+
+Les essais initialement bloqués et leurs résultats ci-dessous restent l'historique.
+
+---
+
+# Sprint 04B-1 — preuves de restauration, 19 novembre 2026
+
+Téléphone `0N14A16I24104423`, RMX3834 Android 15, ADB autorisé. Installation debug
+`adb -s SERIAL install -r ...` et APK de tests sans désinstallation/effacement.
+
+## Exécuté
+
+- 81 tests JVM ; Lint debug/release et builds debug/release/instrumenté réussis.
+- `BackupPersistenceTest` : 8 tests réussis, bases privées de test nommées
+  `backup-test-UUID.db`, supprimées uniquement par leur propre registre de fixtures.
+  Équivalence des champs et liens, plusieurs révisions/instantanés, session arrêtée
+  et active révélée, statistiques, nouvelle évaluation après import, réimport,
+  séquences rebasées, conflit divergent, mutation après preview, rollback par trigger
+  SQL, source tombstonée, état SYNCED/outbox/config/audio approuvé inchangés.
+- Suite instrumentée sans UI : `am instrument -w -e notClass
+  com.nikodindon.memopousse.ui.ServerSettingsAccessibilityTest ...` : **OK (71 tests)**,
+  63 actifs et 8 opt-in ignorés. Migrations 4→5 et 1→5 historiques incluses ; aucune
+  nouvelle migration, schéma Room5 inchangé. Pas de connectedDebugAndroidTest.
+- Banc `BackupBenchmarkTest`, opt-in `backup_benchmark=true` : cinq cas indépendants,
+  bases source/cible synthétiques ; égalité SHA canonique après chaque restauration.
+  10 000 cartes et 20 000 évaluations traitées sans troncature. Résultats numériques
+  seuls récupérés, pas de base personnelle. Voir BACKUP_RESTORE pour temps et PSS
+  échantillonnée en fin de cas (pas de mesure de pic).
+- `ReviewMigrationBaselineTest` phases closure-before/closure-after avec nouvel UUID
+  `73f68dd4-3e8d-459f-8b5c-3d4c7fb415b7` : empreintes identiques de toutes les lignes
+  captures/config/outbox/audio et quatre tables pédagogiques, plus fichiers audio.
+  Calcul privé sur appareil, aucune donnée source copiée vers le PC.
+- Inventaire privé des quatre voix/copies et deux journaux historiques : six
+  empreintes vérifiées inchangées. Aucun appel modèle, 03B24/24 et 03C8/20 inchangés.
+
+## Bloqué par le verrouillage — ne pas confondre avec une validation physique UX
+
+Le téléphone était verrouillé (`showing=true`, `mInputRestricted=true`). Un lancement
+complet de la suite a produit un échec de ServerSettingsAccessibilityTest
+« Missing UI control: Paramètres » ; son assertion n'a pas été modifiée. Déverrouillage
+simple demandé, sans réveil/déverrouillage forcé ni changement de réglage global.
+
+Le test opt-in `BackupSafTest` est compilé mais reste **non exécuté** : écran produit,
+CreateDocument/OpenDocument réels, bases synthétiques isolées, preview/annulation,
+confirmation, double import et recréation Activity ; clair/sombre et densité texte
+130 % injectés seulement dans la composition de test. Il n'exporte jamais les
+captures personnelles et nettoie uniquement son document SAF synthétique par URI.
+Ce dispositif préparé ne constitue pas une preuve d'UX réussie. Revue visuelle du
+clavier/sélecteur, erreurs, thèmes, texte agrandi et parcours TalkBack complet restent
+à effectuer après déverrouillage. Aucun screenshot privé publié.
+
+Complément mémoire final : précontrôle SQL du volume avant hydratation des snapshots
+et collisions locales, compilé avec JVM/Lint/builds réussis. Un neuvième test Room
+(18 millions d'octets de texte, refus export/preview sans mutation) est compilé mais
+**pas exécuté** : ADB est ensuite passé à unauthorized. Les tentatives d'installation
+et de lancement ont été refusées, sans réinitialisation ADB. L'APK installé auparavant
+ne prouve donc pas ce complément final. Déverrouillage/autorisation USB demandés.
+
+PR en brouillon jusqu'à examen ; aucun nettoyage des quatre enregistrements ou H2.
+Aucun backend de test nécessaire pour ce sprint, aucun réseau/config serveur modifié.
+
+---
+
 # Validation Android — Sprint 01B, 15 novembre 2026
 
 ## Sources et build observés
@@ -363,7 +506,7 @@ reste utilisable hors ligne ; les résultats IA nécessitent le backend, sans ca
 
 Installation `adb install -r`, sans désinstallation ni effacement ; téléphone
 0N14A15I24100733. 57 JVM réussis ; builds/Lint debug et release réussis.
-29 tests Room (10 audio + 19 existants) réussis : double approbation, rollback capture/
+28 tests Room (10 audio + 19 existants) réussis : double approbation, rollback capture/
 outbox/audio, correction conservée, suppression après approbation et réponse tardive,
 consentement cloud et destination, migration 2→3 conservant capture et opération existante.
 Les trois premières erreurs du nouveau test provenaient d’une fixture sans jeton chiffré,
