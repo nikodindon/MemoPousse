@@ -119,15 +119,15 @@ chaque colonne après ouverture par Room.
 Les cartes et événements restent dans la base privée Android, sauvegarde système
 désactivée. L'export JSON existant conserve ses seuls champs de captures ; il
 n'exporte ni cartes ni événements. L'effacement de données de l'app ou une perte de
-téléphone perdrait cet historique : aucun export pédagogique n'est encore proposé.
+téléphone perdrait cet historique : le format pédagogique 04B-1 permet désormais une sauvegarde explicite, décrite dans BACKUP_RESTORE.md.
 Aucun log de question/réponse, audio, texte privé ou clé. Aucun modèle IA/STT appelé.
 Les quatre audios 03C et les budgets 03B 24/24, 03C 8/20 sont préservés.
 
 
-**Priorité avant une utilisation intensive : fournir une sauvegarde et un export
-dédiés des cartes et événements de révision, avec restauration vérifiée. Cette
-fonctionnalité n'est pas disponible actuellement.** L'export des captures ne
-protège pas les cartes ni leur historique ; la sauvegarde Android est désactivée.
+**04B-1 : sauvegarde dédiée disponible** via Paramètres, sans changement du schéma
+Room v5. Cartes, étapes, sessions et événements sont restaurés transactionnellement,
+avec collisions refusées et UUID conservés. L'export historique des captures reste
+inchangé. Voir [BACKUP_RESTORE](BACKUP_RESTORE.md) ; aucun audio ni secret inclus.
 
 ## Validation
 

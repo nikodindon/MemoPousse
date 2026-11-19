@@ -1,3 +1,14 @@
+## Sprint 04B-1 — sauvegarde et restauration locales
+
+- Format pédagogique JSON v1 distinct de CaptureExport, payload canonique SHA-256,
+  validation stricte UTF-8/schéma/liens/limites et instantané cohérent Room.
+- SAF explicite, résumé avant export, prévisualisation sans mutation, confirmation,
+  conflits refusés et import transactionnel vérifié ; réimport sans doublon.
+- UUID et historiques conservés, séquences locales rebasées sans réécriture ;
+  nouvelles captures LOCAL_ONLY sans outbox, sessions actives importées arrêtées.
+- Fichier non chiffré ; médias, secrets, configuration réseau et jobs exclus.
+- Room v5/backend inchangés ; aucun appel IA. Voir BACKUP_RESTORE et validation.
+
 ## Clôture Sprint 04A — 19 novembre 2026
 
 - CI FFmpeg : retirer le seul miroir Azure lent du runner éphémère et conserver

@@ -1,3 +1,40 @@
+# Sprint 04B-1 — sauvegarde/restauration, 19 novembre 2026
+
+Branche `feat/04b1-review-backup-restore`, base main `9477829` (04A fusionné).
+Android 0.6.0/code6, Room v5 inchangé ; aucun changement backend/dépendance/réseau.
+PR à conserver **en brouillon**, sans fusion automatique pour examen du propriétaire.
+
+Implémentation : archive portable JSON v1, canonisation/SHA-256, liste blanche,
+validation stricte et bornée, snapshot Room transactionnel, CreateDocument/OpenDocument,
+prévisualisation sans mutation, confirmation et restauration transactionnelle vérifiée.
+UUID/contenus conservés, nouvelles captures LOCAL_ONLY sans outbox ; collision
+incompatible refusée. Sessions actives nouvelles arrêtées, séquences rebasées sans
+réécriture des événements existants. Voir [BACKUP_RESTORE](BACKUP_RESTORE.md).
+
+Preuves acquises : 81 JVM, 8 tests Room de restauration (équivalence, réimport,
+conflits, rollback SQL, suppression connue, concurrence après preview, synchronisation
+et audio préexistants, ordre historique) ; suite sans interface OK (71 tests,
+63 actifs et 8 opt-in ignorés), comprenant migrations historiques 1→5/4→5.
+Lint debug/release et APK debug/release/instrumenté compilés ; backend 227 tests
+réussis, 19 opt-in ignorés ; Ruff check/format réussis. Aucun modèle utilisé.
+Banc physique isolé réussi jusqu'à 10 000 cartes et 20 000 événements, détails chiffrés
+et limites mémoire dans BACKUP_RESTORE. Schéma 5.json inchangé.
+
+**Critère ouvert** : parcours SAF réel et revue visuelle (clair/sombre, 130 %, annulation,
+confirmation, rotation) préparés dans BackupSafTest mais non exécutés, téléphone
+connecté et verrouillé. Déverrouillage demandé au propriétaire ; aucune tentative de
+contournement. Le test d'interface historique a échoué faute d'accès à Paramètres
+pendant le verrouillage ; les tests sans interface sont réussis. Ne pas annoncer
+le sprint entièrement validé ni une CI verte comme preuve du parcours SAF.
+
+Empreintes de toutes les données préexistantes sur appareil calculées avant/après
+installation `-r` et tests : captures, quatre tables pédagogiques, outbox, configuration,
+brouillons et fichiers audio identiques. H2 préservé ; quatre copies privées et journaux
+hôtes également inchangés. Aucun nettoyage des notes ou voix. Aucun appel Whisper,
+Qwen, LiteLLM/cloud : budgets 03B24/24 et 03C8/20 conservés. Pas de FSRS ni génération.
+
+---
+
 # Clôture Sprint 04A — revue du propriétaire, 19 novembre 2026
 
 **Sprint 04A validé pour un pilote local supervisé, sans prétendre qu'une sauvegarde

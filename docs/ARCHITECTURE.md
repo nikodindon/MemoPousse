@@ -121,3 +121,8 @@ ancienne évaluation. Suppression logique via CaptureDao retire les dépendances
 transactionnellement ; clés étrangères pour la suppression physique. Requêtes SQL
 bornées pour listes/historique et agrégats pour statistiques. Ni planificateur ni IA.
 [Contrats et limites](REVIEW_CARDS.md) · [ADR 0005](DECISIONS/0005-local-review-cards-and-events.md).
+
+
+## Sauvegarde pédagogique 04B-1
+
+Le package Android `backup` sépare format/validation, accès Room transactionnel, plan de conflits et UI/ViewModel SAF. Room reste v5 et le backend SQLite v5 inchangé. Les nouvelles captures restaurées sont LOCAL_ONLY sans outbox ; aucun ordonnanceur ou client réseau dans BackupRepository. Les cinq ensembles forment un snapshot cohérent ; IO externe après libération de la transaction. Détails : [BACKUP_RESTORE](BACKUP_RESTORE.md).

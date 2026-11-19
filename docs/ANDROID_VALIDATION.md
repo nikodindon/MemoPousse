@@ -1,3 +1,54 @@
+# Sprint 04B-1 — preuves de restauration, 19 novembre 2026
+
+Téléphone `0N14A16I24104423`, RMX3834 Android 15, ADB autorisé. Installation debug
+`adb -s SERIAL install -r ...` et APK de tests sans désinstallation/effacement.
+
+## Exécuté
+
+- 81 tests JVM ; Lint debug/release et builds debug/release/instrumenté réussis.
+- `BackupPersistenceTest` : 8 tests réussis, bases privées de test nommées
+  `backup-test-UUID.db`, supprimées uniquement par leur propre registre de fixtures.
+  Équivalence des champs et liens, plusieurs révisions/instantanés, session arrêtée
+  et active révélée, statistiques, nouvelle évaluation après import, réimport,
+  séquences rebasées, conflit divergent, mutation après preview, rollback par trigger
+  SQL, source tombstonée, état SYNCED/outbox/config/audio approuvé inchangés.
+- Suite instrumentée sans UI : `am instrument -w -e notClass
+  com.nikodindon.memopousse.ui.ServerSettingsAccessibilityTest ...` : **OK (71 tests)**,
+  63 actifs et 8 opt-in ignorés. Migrations 4→5 et 1→5 historiques incluses ; aucune
+  nouvelle migration, schéma Room5 inchangé. Pas de connectedDebugAndroidTest.
+- Banc `BackupBenchmarkTest`, opt-in `backup_benchmark=true` : cinq cas indépendants,
+  bases source/cible synthétiques ; égalité SHA canonique après chaque restauration.
+  10 000 cartes et 20 000 évaluations traitées sans troncature. Résultats numériques
+  seuls récupérés, pas de base personnelle. Voir BACKUP_RESTORE pour temps et PSS
+  échantillonnée en fin de cas (pas de mesure de pic).
+- `ReviewMigrationBaselineTest` phases closure-before/closure-after avec nouvel UUID
+  `73f68dd4-3e8d-459f-8b5c-3d4c7fb415b7` : empreintes identiques de toutes les lignes
+  captures/config/outbox/audio et quatre tables pédagogiques, plus fichiers audio.
+  Calcul privé sur appareil, aucune donnée source copiée vers le PC.
+- Inventaire privé des quatre voix/copies et deux journaux historiques : six
+  empreintes vérifiées inchangées. Aucun appel modèle, 03B24/24 et 03C8/20 inchangés.
+
+## Bloqué par le verrouillage — ne pas confondre avec une validation physique UX
+
+Le téléphone était verrouillé (`showing=true`, `mInputRestricted=true`). Un lancement
+complet de la suite a produit un échec de ServerSettingsAccessibilityTest
+« Missing UI control: Paramètres » ; son assertion n'a pas été modifiée. Déverrouillage
+simple demandé, sans réveil/déverrouillage forcé ni changement de réglage global.
+
+Le test opt-in `BackupSafTest` est compilé mais reste **non exécuté** : écran produit,
+CreateDocument/OpenDocument réels, bases synthétiques isolées, preview/annulation,
+confirmation, double import et recréation Activity ; clair/sombre et densité texte
+130 % injectés seulement dans la composition de test. Il n'exporte jamais les
+captures personnelles et nettoie uniquement son document SAF synthétique par URI.
+Ce dispositif préparé ne constitue pas une preuve d'UX réussie. Revue visuelle du
+clavier/sélecteur, erreurs, thèmes, texte agrandi et parcours TalkBack complet restent
+à effectuer après déverrouillage. Aucun screenshot privé publié.
+
+PR en brouillon jusqu'à examen ; aucun nettoyage des quatre enregistrements ou H2.
+Aucun backend de test nécessaire pour ce sprint, aucun réseau/config serveur modifié.
+
+---
+
 # Validation Android — Sprint 01B, 15 novembre 2026
 
 ## Sources et build observés
