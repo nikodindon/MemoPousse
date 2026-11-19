@@ -38,6 +38,7 @@ class BackupFormatTest {
         assertEquals(p.sessions, archive.payload.sessions)
         assertEquals(p.steps, archive.payload.steps)
         assertEquals(p.events, archive.payload.events)
+        assertEquals(1, archive.payload.counts.historicalRevisions)
     }
     @Test fun canonicalPayloadIgnoresInputArrayAndObjectOrder() {
         val p = fixture()

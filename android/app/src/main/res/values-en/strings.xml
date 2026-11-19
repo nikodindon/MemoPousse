@@ -242,6 +242,7 @@
     <string name="review_delete_help">The card and its entire local history will be deleted. The original discovery is preserved.</string>
     <string name="review_statistics_title">Progress</string>
     <string name="backup_title">Backup and restore</string>
+    <string name="backup_historical_revisions">Assessed content revisions: %1$d</string>
     <string name="backup_privacy">This backup contains your discoveries and review history. It is not encrypted. Choose a trusted location: a cloud document provider may sync the file off your phone.</string>
     <string name="backup_exclusions">No audio, separate raw STT text, secrets, network settings, outbox or AI results. Voice discoveries keep their UUID and approved text, without an audio file.</string>
     <string name="backup_prepare">Create a backup</string>

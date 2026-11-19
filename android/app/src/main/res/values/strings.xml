@@ -242,6 +242,7 @@
     <string name="review_delete_help">La carte et tout son historique local seront supprimés. La découverte originale est conservée.</string>
     <string name="review_statistics_title">Progression</string>
     <string name="backup_title">Sauvegarde et restauration</string>
+    <string name="backup_historical_revisions">Révisions de contenu évaluées : %1$d</string>
     <string name="backup_privacy">Cette sauvegarde contient tes découvertes et ton historique de révision. Le fichier n’est pas chiffré. Choisis un emplacement de confiance : un fournisseur de documents cloud peut le synchroniser hors du téléphone.</string>
     <string name="backup_exclusions">Sans audio, texte STT brut séparé, secrets, configuration réseau, outbox ou résultats IA. Les UUID et le texte des découvertes vocales restent présents, sans leur fichier audio.</string>
     <string name="backup_prepare">Créer une sauvegarde</string>

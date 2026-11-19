@@ -22,9 +22,10 @@ data class BackupPayload(
     val steps: List<ReviewStep>,
     val events: List<ReviewEvent>,
 ) {
-    val counts get() = BackupCounts(captures.size, cards.size, sessions.size, steps.size, events.size)
+    val counts get() = BackupCounts(captures.size, cards.size, sessions.size, steps.size, events.size,
+        events.map { it.cardId to it.cardRevision }.toSet().size)
 }
-data class BackupCounts(val captures: Int, val cards: Int, val sessions: Int, val steps: Int, val events: Int) {
+data class BackupCounts(val captures: Int, val cards: Int, val sessions: Int, val steps: Int, val events: Int, val historicalRevisions: Int) {
     val total get() = captures + cards + sessions + steps + events
 }
 data class BackupArchive(val createdAt: Long, val payload: BackupPayload, val payloadHash: String)

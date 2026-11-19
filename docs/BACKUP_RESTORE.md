@@ -22,7 +22,8 @@ l'annulation/sortie, ou après 24 heures lors d'une nouvelle préparation. Le sy
 peut conserver des copies de cache ; aucune garantie d'effacement sécurisé.
 
 « Restaurer une sauvegarde » ouvre OpenDocument. L'analyse ne modifie aucune table.
-Elle affiche les totaux, objets nouveaux/identiques, conflits et sessions arrêtées.
+Elle affiche les totaux, versions de contenu évaluées distinctes (carte + révision),
+objets nouveaux/identiques, conflits et sessions arrêtées.
 Un dialogue demande une confirmation explicite. Un conflit interdit l'ensemble de
 la restauration : aucune fusion approximative, suppression ou modification locale.
 L'annulation ne change pas Room. Une rotation conserve le plan en ViewModel ; une

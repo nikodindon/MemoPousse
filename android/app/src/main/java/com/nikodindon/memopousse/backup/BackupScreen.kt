@@ -45,6 +45,7 @@ fun BackupScreen(model: BackupViewModel, onBack: () -> Unit, modifier: Modifier 
         if (state.busy) item { CircularProgressIndicator() }
         state.counts?.let { counts ->
             item { Text(stringResource(R.string.backup_counts, counts.captures, counts.cards, counts.sessions, counts.steps, counts.events)) }
+            item { Text(stringResource(R.string.backup_historical_revisions, counts.historicalRevisions)) }
             item { Text(stringResource(R.string.backup_created, DateFormat.getDateTimeInstance().format(Date(state.createdAt)))) }
         }
         if (state.size > 0) item { Text(stringResource(R.string.backup_size, state.size)) }
