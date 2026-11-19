@@ -1,5 +1,9 @@
 ## Clôture Sprint 04A — 19 novembre 2026
 
+- CI FFmpeg : retirer le seul miroir Azure lent du runner éphémère et conserver
+  les miroirs Ubuntu officiels signés, sans supprimer de contrôle ni modifier de
+  machine personnelle. Incident de préparation documenté avant nouvelle CI.
+
 - Historique : « Afficher davantage » seulement si des événements supplémentaires
   existent ; anticipation d'une ligne, sans requête chargeant l'historique complet.
 - Régressions de pagination testées en JVM, Room et interface instrumentée.

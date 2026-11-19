@@ -675,3 +675,23 @@ pédagogique est déjà disponible.** Sauvegarde/export dédiés des cartes et �
 avec restauration vérifiée : priorité avant usage intensif, pas encore implémentés.
 Autoévaluations déclaratives, pas de FSRS, de génération IA, de synchronisation
 pédagogique ou de preuve scientifique de mémorisation. Aucun 04B/05 démarré.
+
+### Incident de préparation CI et correctif limité au runner
+
+Le backend PR du SHA 3364d63 a atteint les 10 minutes de timeout avant les tests,
+pendant l'installation de FFmpeg : petits paquets servis lentement et `Ign:` répétés
+sur `azure.archive.ubuntu.com`. Le backend push du même SHA a installé les mêmes
+outils et passé 227 tests/19 ignorés. Une relance backend seule est restée dans la
+même préparation ; les tests ne sont jamais déclarés réussis sur ces tentatives.
+[Exécution historique](https://github.com/nikodindon/MemoPousse/actions/runs/44479692916).
+
+Le complément CI retire uniquement l'entrée exacte du miroir Azure de
+`/etc/apt/apt-mirrors.txt` du runner GitHub éphémère, si FFmpeg doit être installé.
+Les miroirs officiels archive.ubuntu.com/security.ubuntu.com déjà présents restent
+configurés, avec signatures de paquets et TLS inchangés. Aucun runner personnel,
+pare-feu ou service local modifié ; aucune assertion, étape de test ou timeout du
+job supprimé. Le filtre a été vérifié sur fixtures isolées (HTTP/HTTPS Azure,
+fallbacks conservés et noms ressemblants non modifiés), puis est validé par les six
+checks du nouveau HEAD. Source du format :
+[configuration officielle des runners](https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/configure-apt-sources.sh),
+[incident mainteneur](https://github.com/actions/runner-images/issues/14594).

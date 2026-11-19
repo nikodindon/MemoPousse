@@ -25,6 +25,11 @@ bouton sur un historique court. Empreintes avant/après calculées sur appareil,
 incluant cartes/événements/sessions, anciennes captures, configuration, outbox et
 audios : identiques. Quatre copies et journaux privés inchangés ; 24/24 et 8/20.
 APK installé identique au build : `2437c9a19d25efb3265d7c1c5ed6f8663e258a9395ad6ef62d3e929946789889`.
+Un incident de miroir Azure a interrompu la préparation FFmpeg avant les tests du
+backend PR, alors que le backend push du même commit réussissait. Le complément CI
+retire cette seule entrée de la liste du runner éphémère, conservant les fallbacks
+Ubuntu officiels et tous les contrôles. Voir ANDROID_VALIDATION pour causes et
+sources ; les six checks sont suivis sur le nouveau HEAD avant fusion.
 Les résultats de livraison du 18 novembre ci-dessous restent l'historique initial.
 
 ---

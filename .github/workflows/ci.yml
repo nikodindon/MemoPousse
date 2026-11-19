@@ -21,6 +21,11 @@ jobs:
       - name: Ensure FFmpeg tools
         run: |
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            # A slow Azure mirror can trickle bytes until the job times out.
+            # Keep the runner's signed official Ubuntu fallback mirrors and all tests.
+            if [ -f /etc/apt/apt-mirrors.txt ]; then
+              sudo sed -i -E '\@^https?://azure\.archive\.ubuntu\.com/ubuntu/?([[:space:]]|$)@d' /etc/apt/apt-mirrors.txt
+            fi
             sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
             sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y ffmpeg
           fi
