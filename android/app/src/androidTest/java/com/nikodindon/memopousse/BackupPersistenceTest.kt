@@ -2,6 +2,7 @@ package com.nikodindon.memopousse
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nikodindon.memopousse.backup.*
@@ -111,6 +112,19 @@ class BackupPersistenceTest {
         val targetBefore = BackupFormat.payloadHash(BackupRepository(target).snapshot())
         rejected("CONFLICT") { BackupRepository(target).restore(p) }
         assertEquals(targetBefore, BackupFormat.payloadHash(BackupRepository(target).snapshot()))
+    }
+    @Test fun oversizedTextIsRefusedBeforeRoomMaterializesTheSnapshot() = runBlocking {
+        val db = database()
+        val text = "x".repeat(20000)
+        val ids = List(900) { uuid() }
+        db.withTransaction {
+            ids.forEach { db.captures().insert(RawCapture(it, text, 1000)) }
+        }
+        assertEquals(18000000L, db.backups().captureTextBytes(BackupLimits.CAPTURES + 1))
+        rejected("LIMIT") { BackupRepository(db).snapshot() }
+        val tiny = BackupPayload(ids.map { BackupCapture(it, "short", 1000, "fr") }, emptyList(), emptyList(), emptyList(), emptyList())
+        rejected("LIMIT") { BackupRepository(db).preview(tiny) }
+        assertEquals(900L, db.openHelper.writableDatabase.query("SELECT COUNT(*) FROM captures").use { it.moveToFirst(); it.getLong(0) })
     }
     @Test fun synchronizedExistingRowsConfigOutboxAudioRemainUntouchedAndNewCapturesStayLocal() = runBlocking {
         val p = fixture(database()); val target = database(); val repo = BackupRepository(target)

@@ -7,11 +7,24 @@ import com.nikodindon.memopousse.review.*
 
 @Dao
 interface BackupDao {
-    @Query("SELECT * FROM captures WHERE deleted=0 LIMIT :limit") suspend fun captures(limit: Int): List<RawCapture>
-    @Query("SELECT c.* FROM review_cards c JOIN captures s ON c.captureId=s.id WHERE s.deleted=0 LIMIT :limit") suspend fun cards(limit: Int): List<ReviewCard>
+    // Refuse oversized text before Room materializes a large list of strings.
+    @Query("SELECT COALESCE(SUM(n),0) FROM (SELECT LENGTH(CAST(originalText AS BLOB)) AS n FROM captures WHERE deleted=0 ORDER BY id LIMIT :limit)")
+    suspend fun captureTextBytes(limit: Int): Long
+    @Query("SELECT COALESCE(SUM(n),0) FROM (SELECT LENGTH(CAST(c.question AS BLOB))+LENGTH(CAST(c.answer AS BLOB)) AS n FROM review_cards c JOIN captures s ON c.captureId=s.id WHERE s.deleted=0 ORDER BY c.id LIMIT :limit)")
+    suspend fun cardTextBytes(limit: Int): Long
+    @Query("SELECT COALESCE(SUM(n),0) FROM (SELECT LENGTH(CAST(e.question AS BLOB))+LENGTH(CAST(e.answer AS BLOB)) AS n FROM review_events e JOIN review_cards c ON e.cardId=c.id JOIN captures s ON c.captureId=s.id WHERE s.deleted=0 ORDER BY e.id LIMIT :limit)")
+    suspend fun eventTextBytes(limit: Int): Long
+    @Query("SELECT COALESCE(SUM(LENGTH(CAST(originalText AS BLOB))),0) FROM captures WHERE id IN (:ids)")
+    suspend fun matchingCaptureBytes(ids: List<String>): Long
+    @Query("SELECT COALESCE(SUM(LENGTH(CAST(question AS BLOB))+LENGTH(CAST(answer AS BLOB))),0) FROM review_cards WHERE id IN (:ids)")
+    suspend fun matchingCardBytes(ids: List<String>): Long
+    @Query("SELECT COALESCE(SUM(n),0) FROM (SELECT LENGTH(CAST(question AS BLOB))+LENGTH(CAST(answer AS BLOB)) AS n FROM review_events WHERE cardId IN (:ids) ORDER BY sequence LIMIT :limit)")
+    suspend fun relatedEventBytes(ids: List<String>, limit: Int): Long
+    @Query("SELECT * FROM captures WHERE deleted=0 ORDER BY id LIMIT :limit") suspend fun captures(limit: Int): List<RawCapture>
+    @Query("SELECT c.* FROM review_cards c JOIN captures s ON c.captureId=s.id WHERE s.deleted=0 ORDER BY c.id LIMIT :limit") suspend fun cards(limit: Int): List<ReviewCard>
     @Query("SELECT * FROM review_sessions LIMIT :limit") suspend fun sessions(limit: Int): List<ReviewSession>
-    @Query("SELECT t.* FROM review_steps t JOIN review_cards c ON t.cardId=c.id JOIN captures s ON c.captureId=s.id WHERE s.deleted=0 LIMIT :limit") suspend fun steps(limit: Int): List<ReviewStep>
-    @Query("SELECT e.* FROM review_events e JOIN review_cards c ON e.cardId=c.id JOIN captures s ON c.captureId=s.id WHERE s.deleted=0 LIMIT :limit") suspend fun events(limit: Int): List<ReviewEvent>
+    @Query("SELECT t.* FROM review_steps t JOIN review_cards c ON t.cardId=c.id JOIN captures s ON c.captureId=s.id WHERE s.deleted=0 ORDER BY t.id LIMIT :limit") suspend fun steps(limit: Int): List<ReviewStep>
+    @Query("SELECT e.* FROM review_events e JOIN review_cards c ON e.cardId=c.id JOIN captures s ON c.captureId=s.id WHERE s.deleted=0 ORDER BY e.id LIMIT :limit") suspend fun events(limit: Int): List<ReviewEvent>
     @Query("SELECT * FROM captures WHERE id IN (:ids)") suspend fun findCaptures(ids: List<String>): List<RawCapture>
     @Query("SELECT * FROM review_cards WHERE id IN (:ids)") suspend fun findCards(ids: List<String>): List<ReviewCard>
     @Query("SELECT * FROM review_sessions WHERE id IN (:ids)") suspend fun findSessions(ids: List<String>): List<ReviewSession>

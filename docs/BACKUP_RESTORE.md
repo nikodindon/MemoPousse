@@ -126,6 +126,10 @@ sans export tronqué annoncé comme réussi. Profondeur JSON 8, 16 clés/objet,
 2,5 millions de valeurs ; textes selon les limites capture/carte existantes.
 
 La lecture Room est bornée et transactionnelle, terminée avant les écritures SAF.
+Un agrégat SQL borne les octets de texte avant de matérialiser le snapshot et les
+objets locaux concernés par les collisions. Plus de 16 Mio de texte concerné dans
+la base cible provoque aussi un refus de capacité, même pour une petite archive.
+Le contrôle final porte toujours sur la taille réelle du JSON, métadonnées comprises.
 La sérialisation s'effectue sur IO ; pas de verrou Room pendant le sélecteur ou la
 copie externe. Le parseur décode UTF-8 en flux mais conserve un arbre borné puis les
 objets typés : **ce n'est pas un import à mémoire constante**. Le payload validé en

@@ -9,6 +9,9 @@ class BackupRepository(private val db: CaptureDatabase) {
     private val dao = db.backups()
     private fun capture(c: RawCapture) = BackupCapture(c.id, c.originalText, c.createdAt, c.language)
     suspend fun snapshot(): BackupPayload = db.withTransaction {
+        val textBytes = dao.captureTextBytes(BackupLimits.CAPTURES + 1) +
+            dao.cardTextBytes(BackupLimits.CARDS + 1) + dao.eventTextBytes(BackupLimits.EVENTS + 1)
+        if (textBytes > BackupLimits.BYTES) throw BackupFailure("LIMIT")
         val payload = BackupPayload(
             dao.captures(BackupLimits.CAPTURES + 1).map(::capture),
             dao.cards(BackupLimits.CARDS + 1), dao.sessions(BackupLimits.SESSIONS + 1),
@@ -36,6 +39,16 @@ class BackupRepository(private val db: CaptureDatabase) {
     )
     private suspend fun analyze(p: BackupPayload): Analysis {
         BackupValidator.validate(p)
+        var localBytes = 0L
+        suspend fun budget(ids: List<String>, query: suspend (List<String>) -> Long) {
+            for (chunk in ids.chunked(400)) {
+                localBytes += query(chunk)
+                if (localBytes > BackupLimits.BYTES) throw BackupFailure("LIMIT")
+            }
+        }
+        budget(p.captures.map { it.id }, dao::matchingCaptureBytes)
+        budget(p.cards.map { it.id }, dao::matchingCardBytes)
+        budget(p.cards.map { it.id }) { dao.relatedEventBytes(it, BackupLimits.EVENTS + 1) }
         var conflicts = 0
         var existingCount = 0
         val oldCaptures = lookup(p.captures.map { it.id }, dao::findCaptures).associateBy { it.id }

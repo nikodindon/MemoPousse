@@ -44,6 +44,13 @@ Ce dispositif préparé ne constitue pas une preuve d'UX réussie. Revue visuell
 clavier/sélecteur, erreurs, thèmes, texte agrandi et parcours TalkBack complet restent
 à effectuer après déverrouillage. Aucun screenshot privé publié.
 
+Complément mémoire final : précontrôle SQL du volume avant hydratation des snapshots
+et collisions locales, compilé avec JVM/Lint/builds réussis. Un neuvième test Room
+(18 millions d'octets de texte, refus export/preview sans mutation) est compilé mais
+**pas exécuté** : ADB est ensuite passé à unauthorized. Les tentatives d'installation
+et de lancement ont été refusées, sans réinitialisation ADB. L'APK installé auparavant
+ne prouve donc pas ce complément final. Déverrouillage/autorisation USB demandés.
+
 PR en brouillon jusqu'à examen ; aucun nettoyage des quatre enregistrements ou H2.
 Aucun backend de test nécessaire pour ce sprint, aucun réseau/config serveur modifié.
 
@@ -414,7 +421,7 @@ reste utilisable hors ligne ; les résultats IA nécessitent le backend, sans ca
 
 Installation `adb install -r`, sans désinstallation ni effacement ; téléphone
 0N14A15I24100733. 57 JVM réussis ; builds/Lint debug et release réussis.
-29 tests Room (10 audio + 19 existants) réussis : double approbation, rollback capture/
+28 tests Room (10 audio + 19 existants) réussis : double approbation, rollback capture/
 outbox/audio, correction conservée, suppression après approbation et réponse tardive,
 consentement cloud et destination, migration 2→3 conservant capture et opération existante.
 Les trois premières erreurs du nouveau test provenaient d’une fixture sans jeton chiffré,

@@ -20,9 +20,14 @@ réussis, 19 opt-in ignorés ; Ruff check/format réussis. Aucun modèle utilis�
 Banc physique isolé réussi jusqu'à 10 000 cartes et 20 000 événements, détails chiffrés
 et limites mémoire dans BACKUP_RESTORE. Schéma 5.json inchangé.
 
+Complément final de sécurité mémoire : agrégats SQL avant hydratation ; neuvième
+cas Room préparé mais non exécuté, ADB passé à unauthorized avant installation.
+Les tests JVM, Lint et builds du complément réussissent ; ne pas revendiquer sa
+validation instrumentée. Réautorisation USB demandée, aucun redémarrage ADB forcé.
+
 **Critère ouvert** : parcours SAF réel et revue visuelle (clair/sombre, 130 %, annulation,
 confirmation, rotation) préparés dans BackupSafTest mais non exécutés, téléphone
-connecté et verrouillé. Déverrouillage demandé au propriétaire ; aucune tentative de
+connecté et verrouillé. Déverrouillage demandé au propriétaire, puis ADB passé à unauthorized ; nouvelle autorisation USB demandée ; aucune tentative de
 contournement. Le test d'interface historique a échoué faute d'accès à Paramètres
 pendant le verrouillage ; les tests sans interface sont réussis. Ne pas annoncer
 le sprint entièrement validé ni une CI verte comme preuve du parcours SAF.
@@ -282,7 +287,7 @@ Diagnostic LiteLLM L1 réel : 8080 refusé, proxy existant sur 4000, auth 401/20
 quatre modèles chat/cloud, route audio 422 sur requête incomplète. **Aucun modèle STT
 opérationnel identifié : L2 non exécutée, acoustique réelle non qualifiée.**
 
-203 tests backend (19 live ignorés), Ruff réussis ; 58 tests JVM, Lint/builds debug/release réussis ; 29 tests Room/migrations sur Android15
+203 tests backend (19 live ignorés), Ruff réussis ; 58 tests JVM, Lint/builds debug/release réussis ; 28 tests Room/migrations sur Android15
 réussis. Parcours physique WAV synthétique avec upload, correction, double approbation,
 sync, panne, arrêt réel, reprise automatique et nettoyage ciblé réussi ; notes
 préexistantes vérifiées conservées. Test Docker API + workers IA/STT + faux fournisseurs
@@ -472,7 +477,7 @@ ci-dessous a été réalisée après déverrouillage, sans contournement.
 
 - Build Gradle complet debug + release réussi, dernière exécution 33 s.
 - 25 tests JVM réussis ; Lint debug/release sans erreur (13 annonces de versions).
-- 19 tests Room/Keystore/sécurité réussis sur RMX3834 / Android 15,
+- 18 tests Room/Keystore/sécurité réussis sur RMX3834 / Android 15,
   serial 0N14A15I24100733 ; aucun effacement de données applicatives.
 - 34 tests backend réussis ; Ruff check/format et pip check réussis.
 - Banc `python scripts/test-sync-adb.py SERIAL` : cinq phases strictes réussies,
