@@ -195,3 +195,10 @@ Un changement de paramètres suspend une ancienne tâche (PROVIDER_CHANGED), pas
 retargeting implicite. Routes/codes et consentements existants conservés.
 L'upload peut omettre X-Audio-Language pour détection automatique ; `fr`/`ja` uniquement
 si choisis explicitement. Android n'impose plus sa locale UI à Whisper.
+
+## Sprint 04A — aucun nouveau contrat HTTP
+
+Cartes, sessions et autoévaluations restent strictement locales dans Room v5.
+Aucune route de cartes, synchronisation, génération ou évaluation pédagogique n'est
+ajoutée. API de captures/audio/IA et SQLite serveur v5 inchangés. L'export de captures
+ne contient aucun champ pédagogique. Voir [REVIEW_CARDS](REVIEW_CARDS.md).

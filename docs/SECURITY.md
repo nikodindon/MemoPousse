@@ -140,3 +140,15 @@ Budget 24/24 strict, erreurs comprises ; scripts de test opt-in et séquentiels,
 aucune remise à zéro autorisée. Registre privé sous /tmp, donc à conserver avant
 nettoyage du temporaire. Notes personnelles du téléphone vérifiées intactes, ADB -r,
 aucune désinstallation, aucun réglage global ni exposition publique.
+
+## Sprint 04A — pédagogie strictement locale
+
+Cartes, réponses et événements restent dans Room privé, sans nouveau réseau,
+permission, secret ou export. Ils peuvent contenir des données sensibles ; aucune
+journalisation de contenu. La suppression d'une source retire aussi les instantanés
+d'évaluation via transaction/cascades contrôlées, y compris avant un tombstone distant.
+La suppression d'une carte conserve source et audio. Les pages/WAL ne garantissent
+pas l'effacement forensique. Édition optimiste, premier choix d'évaluation idempotent,
+historique non réécrit. Tests exclusivement synthétiques dans des bases distinctes
+ou sur UUID explicitement enregistrés. Aucun budget Whisper/Qwen/cloud consommé.
+La conservation privée des quatre voix humaines précédentes reste obligatoire.

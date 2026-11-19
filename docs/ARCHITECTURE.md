@@ -39,8 +39,8 @@ ne peut réutiliser un UUID supprimé. Aucun compte multi-utilisateur ajouté.
 
 ## Autorité des révisions
 
-Android sera canonique pour ReviewState et ReviewEvent. Le planificateur fonctionne
-localement ; le backend orchestre seulement extraction, transcription et évaluation.
+Android est canonique pour les cartes et ReviewEvent. Le futur planificateur sera
+local ; le backend orchestre extraction et transcription, pas les autoévaluations.
 Le serveur ne recalcule pas en parallèle les dates. Événements UUID et version du
 planificateur permettent une future sauvegarde ; multi-appareils reporté. Voir la
 stratégie de répétition espacée pour le choix encore ouvert.
@@ -108,3 +108,16 @@ strictement local, enfant neuf supervisé par travail, aucun verrou durant infé
 Les timings internes ne contiennent aucun texte. Le cache d'instance ne rend pas le
 worker résident. [Comparaison réelle et limitations](WHISPER_SMALL_MEDIUM_BENCHMARK.md) :
 Small/Medium fonctionnent, mais qualification acoustique quotidienne non acquise.
+
+## Sprint 04A — cartes et événements pédagogiques locaux
+
+Compose ReviewArea → ReviewViewModel (SavedStateHandle/StateFlow) → ReviewRepository
+→ ReviewDao/Room v5. Dépendances explicites via MemoPousseApplication ; aucun réseau.
+Migration 4→5 additive : review_cards, review_sessions, review_steps, review_events.
+Source/UUID des captures et audios restent inchangés. SQLite serveur reste v5.
+Étapes persistantes et événement UUID unique assurent le premier choix exactement
+une fois. Édition optimiste et instantané historique évitent de réinterpréter une
+ancienne évaluation. Suppression logique via CaptureDao retire les dépendances
+transactionnellement ; clés étrangères pour la suppression physique. Requêtes SQL
+bornées pour listes/historique et agrégats pour statistiques. Ni planificateur ni IA.
+[Contrats et limites](REVIEW_CARDS.md) · [ADR 0005](DECISIONS/0005-local-review-cards-and-events.md).

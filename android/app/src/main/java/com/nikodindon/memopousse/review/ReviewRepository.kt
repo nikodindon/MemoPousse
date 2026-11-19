@@ -1,0 +1,85 @@
+package com.nikodindon.memopousse.review
+
+import androidx.room.withTransaction
+import com.nikodindon.memopousse.data.CaptureDatabase
+import java.util.UUID
+
+class ReviewConflict : IllegalStateException()
+
+class ReviewRepository(val database: CaptureDatabase, private val now: () -> Long = System::currentTimeMillis) {
+    val dao = database.reviews()
+    val active = dao.observeActive()
+
+    suspend fun create(id: String, captureId: String, question: String, answer: String): String {
+        require(ReviewRules.valid(question, answer))
+        UUID.fromString(id)
+        return database.withTransaction {
+            check(database.captures().find(captureId)?.deleted == false)
+            val existing = dao.card(id)
+            if (existing != null) {
+                check(existing.captureId == captureId && existing.question == question && existing.answer == answer)
+            } else {
+                val time = now()
+                dao.insertCard(ReviewCard(id, captureId, question, answer, time, time))
+            }
+            id
+        }
+    }
+
+    suspend fun edit(id: String, expectedRevision: Long, question: String, answer: String) {
+        require(ReviewRules.valid(question, answer))
+        database.withTransaction {
+            val old = dao.card(id) ?: throw ReviewConflict()
+            check(database.captures().find(old.captureId)?.deleted == false)
+            if (old.revision != expectedRevision || old.revision == Long.MAX_VALUE) throw ReviewConflict()
+            if (old.question != question || old.answer != answer) {
+                dao.updateCard(old.copy(question = question, answer = answer, revision = old.revision + 1, modifiedAt = now()))
+                // Never attribute a grade to changed content, or reveal a newly edited answer.
+                dao.skipCardSteps(id)
+            }
+        }
+    }
+
+    suspend fun delete(id: String) = database.withTransaction { dao.deleteCard(id) }
+
+    suspend fun start(difficultOnly: Boolean): String = database.withTransaction {
+        dao.active()?.let { return@withTransaction it.id }
+        val id = UUID.randomUUID().toString()
+        val cards = dao.candidates(difficultOnly)
+        dao.insertSession(ReviewSession(id, now(), if (cards.isEmpty()) "COMPLETE" else "ACTIVE"))
+        dao.insertSteps(cards.mapIndexed { index, card ->
+            ReviewStep(UUID.randomUUID().toString(), id, card.id, index, card.revision)
+        })
+        id
+    }
+
+    suspend fun reveal(stepId: String) = database.withTransaction {
+        val step = dao.step(stepId) ?: return@withTransaction
+        val card = dao.card(step.cardId) ?: return@withTransaction
+        if (step.state == "PENDING" && dao.session(step.sessionId)?.state == "ACTIVE" &&
+            dao.next(step.sessionId)?.id == stepId && card.revision == step.cardRevision) {
+            dao.updateStep(step.copy(revealed = true))
+        }
+    }
+
+    suspend fun grade(stepId: String, rating: Int) = database.withTransaction {
+        require(ReviewRules.validRating(rating))
+        if (dao.event(stepId) != null) return@withTransaction // First explicit grade wins.
+        val step = dao.step(stepId) ?: throw ReviewConflict()
+        val card = dao.card(step.cardId) ?: throw ReviewConflict()
+        if (!step.revealed || step.state != "PENDING" || dao.session(step.sessionId)?.state != "ACTIVE" ||
+            dao.next(step.sessionId)?.id != stepId || card.revision != step.cardRevision ||
+            database.captures().find(card.captureId)?.deleted != false) throw ReviewConflict()
+        dao.insertEvent(ReviewEvent(step.id, card.id, step.sessionId, card.revision, now(), dao.nextSequence(), rating, card.question, card.answer))
+        dao.updateStep(step.copy(state = "GRADED"))
+        if (dao.next(step.sessionId) == null) dao.session(step.sessionId)?.let {
+            dao.updateSession(it.copy(state = "COMPLETE", finishedAt = now()))
+        }
+    }
+
+    suspend fun finish(sessionId: String) = database.withTransaction {
+        dao.session(sessionId)?.takeIf { it.state == "ACTIVE" }?.let {
+            dao.updateSession(it.copy(state = if (dao.next(it.id) == null) "COMPLETE" else "STOPPED", finishedAt = now()))
+        }
+    }
+}

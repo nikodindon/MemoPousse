@@ -1,3 +1,29 @@
+## Clôture Sprint 04A — 19 novembre 2026
+
+- CI FFmpeg : retirer le seul miroir Azure lent du runner éphémère et conserver
+  les miroirs Ubuntu officiels signés, sans supprimer de contrôle ni modifier de
+  machine personnelle. Incident de préparation documenté avant nouvelle CI.
+
+- Historique : « Afficher davantage » seulement si des événements supplémentaires
+  existent ; anticipation d'une ligne, sans requête chargeant l'historique complet.
+- Régressions de pagination testées en JVM, Room et interface instrumentée.
+- Sauvegarde/export dédiés des cartes/événements explicitement non disponibles,
+  prioritaires avant usage intensif avec restauration vérifiée à prévoir.
+- Fusion de PR #26 autorisée par le propriétaire après validations du HEAD final.
+  Pilote local supervisé ; aucune preuve scientifique de mémorisation ni FSRS/IA.
+
+## Sprint 04A — cartes locales, proposées en PR #26
+
+- Room v5 : cartes manuelles, sessions/étapes persistantes, événements d'autoévaluation
+  avec révision et instantané du contenu. Migration additive 4→5 et chemin 1→5.
+- Création/édition depuis une découverte, recherche, source, historique et suppression
+  confirmée. Réponses masquées, révélation explicite, quatre niveaux déclaratifs,
+  résumé, reprise et idempotence des évaluations.
+- Suppression transactionnelle des cartes/historiques avec une source tombstonée ;
+  protection des éditions concurrentes et des anciennes évaluations.
+- Indicateurs locaux sans IA, réseau, FSRS ou planification. Backend/exports inchangés.
+- Validation et limitations matérielles détaillées dans ANDROID_VALIDATION/PROGRESS.
+
 ## Clôture 03B/03C — accord du propriétaire
 
 - « Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »

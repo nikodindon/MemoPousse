@@ -525,3 +525,173 @@ Les quatre originaux et copies voix restent conservés jusqu'à accord explicite
 nettoyage. Paramètres/tunnel/API temporaires retirés après contrôle, sans effacer les
 données. Acoustique et parcours favorables à un pilote français **supervisé**.
 PR #25 reste brouillon, aucune fusion, aucun appel cloud/Qwen/LiteLLM ni Sprint 04.
+
+## Sprint 04A — cartes et quiz locaux, 18 novembre 2026
+
+Base `daa4a5c`, branche `feat/04a-local-review-cards`, Android 0.5.0/code 5,
+Room 5. RMX3834 Android 15, **0N14A16I24104423**, déverrouillé par le propriétaire.
+Le téléphone a été confirmé après raccordement ; un autre appareil détecté n'a pas
+été manipulé. Installations uniquement `adb -s SERIAL install -r`, instrumentation
+directe ; aucun uninstall, pm clear, connectedDebugAndroidTest ou réglage global.
+
+### Migration réelle et protection des données
+
+`python scripts/test-review-adb.py SERIAL --migration-from-v4` a réussi : APK de tests
+installé avant le nouveau target, empreintes privées calculées sur l'appareil en v4,
+installation conservatrice, ouverture v5 puis comparaison identique des lignes de
+captures, sync_outbox, sync_config, audio_drafts et de tous les fichiers audio.
+Les contenus ne sont pas copiés sur le PC : seule la preuve de réussite est retournée.
+La copie complète de base initialement envisagée a été refusée par le contrôle
+automatique et abandonnée au profit de cette vérification locale moins intrusive.
+L'empreinte de référence reste privée sur le téléphone, sans réinitialisation.
+
+Les tests de migration reconstruisent aussi les schémas exportés 4 et 1, peuplent
+les colonnes et comparent chacune après ouverture Room 5. Le cas v4 contient sources
+LOCAL_ONLY, SYNCED et PENDING, outbox, configuration et brouillon audio approuvé
+avec texte brut/correction/langues/provenance synthétiques. Aucun ancien champ
+n'est modifié, aucune carte n'est créée automatiquement.
+
+### Parcours UI réel et durabilité
+
+Les cinq phases baseline-before / baseline-after / prepare / exercise / resume
+ont réussi sur l'appareil. La fixture possède un UUID privé enregistré et un marqueur
+`[04A TEST]` ; le banc refuse un serveur personnel activé ou des cartes préexistantes.
+
+- Deux cartes saisies et sauvegardées dans la vraie interface ; Unicode conservé,
+  source en lecture seule et apparition immédiate dans la liste.
+- Question seule dans l'arbre d'accessibilité ; réponse absente avant révélation.
+- Révélation explicite, recréation réelle d'Activity, double activation du même
+  contrôle : un seul événement, carte suivante avec réponse cachée.
+- Arrêt réel par `am force-stop`, relance puis Reprendre : première évaluation
+  conservée, deuxième carte correctement restaurée, aucune évaluation rétroactive.
+- Deuxième évaluation, résumé avec un À revoir et un Correct ; historique durable.
+- Édition question en révision 2, ancien événement conservé en révision 1 avec son
+  contenu d'origine ; pas d'écrasement historique.
+- Suppression confirmée de la première carte : source conservée et une carte restante.
+- Suppression de la source depuis son vrai dialogue, avec avertissement cartes et
+  historique : dernière carte/étapes/événements retirés. Seule la fixture est supprimée.
+- Comparaison finale des empreintes des anciennes données et audios : identiques.
+  Métadonnées de session synthétique et registre de fixture seuls nettoyés.
+
+`ReviewPersistenceTest` vérifie en bases temporaires : cartes multiples, collisions
+UUID, sources absentes/supprimées, niveaux/révélation, double clic, révisions optimistes,
+instantanés historiques, modification pendant session, cascades physiques/logiques,
+rollback, reprise après réouverture, statistiques et ordre en cas d'heure identique,
+recherche Unicode et 1 000 cartes avec lectures bornées et étapes distinctes.
+`SyncPersistenceTest` vérifie aussi cartes/historique face au véritable accusé CREATE
+simulé arrivant après une suppression concurrente, sans changer ses assertions réseau.
+La surveillance de source du ViewModel retire un brouillon devenu orphelin ; les
+saisies restent conservées après un échec SQL tant que la source existe.
+
+### Validation technique et périmètre
+
+Les tests JVM, instrumentés et les builds/Lint finaux sont récapitulés dans PROGRESS.
+Les scénarios opt-in sont comptés séparément ; les tests standard restent sans modèle
+ni serveur personnel. Une CI verte ne remplace pas les observations physiques.
+
+Le premier émulateur jetable API 36 a servi à mettre au point le banc avant le
+raccordement du téléphone ; il a été arrêté pour libérer la RAM. Les erreurs initiales
+étaient une fixture de recherche dont les deux réponses contenaient le même mot et
+les sélecteurs UI de champs/dialogues. Le défilement entre écrans/questions a été
+corrigé, puis le parcours physique complet a réussi avec les assertions inchangées.
+Pas de validation de reboot physique, panne disque réelle ou audit TalkBack exhaustif.
+Cartes sans planification/FSRS, statistiques déclaratives, aucun appel IA/STT/cloud.
+Les quatre voix 03C et journaux 24/24 et 8/20 restent préservés hors Git.
+
+### Résultats finaux 04A et inspection visuelle
+
+65 JVM réussis, 55 tests instrumentés actifs réussis et 6 opt-in ignorés : runner
+OK (61 tests). Les 21 nouveaux cas Room ont été revérifiés séparément sur le téléphone
+après ajout explicite des états LOCAL_ONLY/SYNCED/PENDING au schéma v4 de départ.
+227 backend réussis/19 live ignorés ; Ruff backend et script de test ADB réussis.
+Lint debug/release : zéro erreur, 16 avertissements de versions/pluriels existants,
+aucune baseline. APK debug/release et APK instrumenté compilés avec succès.
+
+Liste, détail, Progression, question cachée et réponse révélée ont été inspectés sur
+les captures du vrai téléphone en thèmes clair et sombre. Police 130 % injectée dans
+la composition de test uniquement : pas de changement de police système. Titres et
+boutons se replient sans troncature observée, défilement disponible ; les cibles des
+interactions sont contrôlées à 48dp minimum. L'inspection initiale montrait une liste
+repoussée sous les indicateurs : Progression est maintenant séparée et une session
+active présente Reprendre au lieu de commandes concurrentes de nouvelle session.
+
+Le premier ACTION_CLICK sémantique ne montrait pas le clavier ; cette capture n'est
+pas retenue comme preuve IME. Un vrai appui injecté a ensuite ouvert la fenêtre de
+clavier Android, présence vérifiée par TYPE_INPUT_METHOD. Les images finales montrent
+Enregistrer et Annuler au-dessus du clavier, en clair et à police 130 % sombre.
+Les captures privées ne montrent que les fixtures et ne sont pas publiées dans Git.
+Thème applicatif restauré après chaque inspection. L'arbre d'accessibilité est testé,
+sans prétendre à un audit humain exhaustif sous TalkBack.
+
+Sur le code final, le parcours prepare/exercise/force-stop/resume et la visite de
+Progression ont réussi ; les variantes visuelles ont leur propre registre et leur
+nettoyage. Seuls les UUID synthétiques enregistrés ont été retirés. Le contrôle final
+`ReviewMigrationBaselineTest/after-pipeline` confirme captures, outbox, brouillons et
+fichiers audio d'origine strictement identiques aux empreintes prises avant 04A.
+
+`scripts/test-sync-adb.py --audio SERIAL` : neuf phases réussies et nettoyage terminé,
+vrai backend SQLite isolé, faux STT HTTP. Panne, arrêt du processus, reprise automatique,
+correction, approbation unique et tombstones validés. Aucun moteur Whisper/Qwen/cloud.
+La configuration de test a été oubliée, sans URL/Bearer actif ; son epoch a été
+renouvelée conformément à la protection contre les réponses tardives. La conservation
+stricte de sync_config avait été contrôlée avant/après la migration et avant ce banc.
+Liste ADB reverse vide après retrait du tunnel. Aucun autre service modifié.
+
+APK debug du build et APK installé : SHA-256 identique
+`c94c3c8a6ec61c9b9eb6cada10012c7653ff8729a0c0c2e56fccb33add151aff`.
+Publication et CI du HEAD final : [PR #26](https://github.com/nikodindon/MemoPousse/pull/26),
+maintenue en brouillon pour examen sans fusion automatique.
+
+## Clôture 04A — 19 novembre 2026
+
+HEAD examiné b8dcd11 confirmé inchangé, puis correction du bouton d'historique avec
+une ligne d'anticipation. Aucun changement des transactions, migrations ou schémas.
+68 JVM réussis (3 nouveaux tests de pagination), 56 instrumentés actifs et 6 opt-in
+ignorés : runner OK (62 tests). Les 22 tests Room couvrent notamment 101 événements,
+frontières de pages, évaluations répétées, édition pendant session, rollback,
+suppressions transactionnelles et migrations 4→5/1→5.
+
+Téléphone RMX3834 Android 15 confirmé 0N14A16I24104423, déverrouillé. Installation -r,
+sans effacement. Nouvelle référence d'empreintes de clôture créée sur appareil avec
+UUID dédié, sans réécrire l'ancienne référence de migration. Avant/après : toutes
+les anciennes lignes captures/outbox/configuration/audios et toutes les lignes
+pédagogiques préexistantes ainsi que les fichiers audio sont identiques. Aucun
+contenu privé exporté, aucune capture personnelle/H2 ni voix supprimée.
+
+Parcours ReviewPhoneTest prepare/exercise/force-stop/resume réussi : une évaluation
+par étape, reprise, édition et conservation de l'ancien événement. Après édition,
+le contrôle UI vérifie explicitement que le bouton supplémentaire n'existe pas
+pour l'unique événement historique. Nettoyage limité aux UUID synthétiques du banc.
+Toutes les migrations et tests transactionnels utilisent des bases distinctes.
+
+Lint debug/release : zéro erreur ; tests JVM, APK debug/release et APK instrumenté
+réussis. APK installé/build SHA-256 : `2437c9a19d25efb3265d7c1c5ed6f8663e258a9395ad6ef62d3e929946789889`.
+Les six checks du nouveau HEAD et la CI de fusion sont suivis sur
+[PR #26](https://github.com/nikodindon/MemoPousse/pull/26).
+Aucun appel Whisper/Qwen/LiteLLM/cloud ; journaux 03B 24/24 et 03C 8/20 intacts.
+
+**Sprint 04A validé pour un pilote local supervisé, sans prétendre qu'une sauvegarde
+pédagogique est déjà disponible.** Sauvegarde/export dédiés des cartes et événements
+avec restauration vérifiée : priorité avant usage intensif, pas encore implémentés.
+Autoévaluations déclaratives, pas de FSRS, de génération IA, de synchronisation
+pédagogique ou de preuve scientifique de mémorisation. Aucun 04B/05 démarré.
+
+### Incident de préparation CI et correctif limité au runner
+
+Le backend PR du SHA 3364d63 a atteint les 10 minutes de timeout avant les tests,
+pendant l'installation de FFmpeg : petits paquets servis lentement et `Ign:` répétés
+sur `azure.archive.ubuntu.com`. Le backend push du même SHA a installé les mêmes
+outils et passé 227 tests/19 ignorés. Une relance backend seule est restée dans la
+même préparation ; les tests ne sont jamais déclarés réussis sur ces tentatives.
+[Exécution historique](https://github.com/nikodindon/MemoPousse/actions/runs/44479692916).
+
+Le complément CI retire uniquement l'entrée exacte du miroir Azure de
+`/etc/apt/apt-mirrors.txt` du runner GitHub éphémère, si FFmpeg doit être installé.
+Les miroirs officiels archive.ubuntu.com/security.ubuntu.com déjà présents restent
+configurés, avec signatures de paquets et TLS inchangés. Aucun runner personnel,
+pare-feu ou service local modifié ; aucune assertion, étape de test ou timeout du
+job supprimé. Le filtre a été vérifié sur fixtures isolées (HTTP/HTTPS Azure,
+fallbacks conservés et noms ressemblants non modifiés), puis est validé par les six
+checks du nouveau HEAD. Source du format :
+[configuration officielle des runners](https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/configure-apt-sources.sh),
+[incident mainteneur](https://github.com/actions/runner-images/issues/14594).
