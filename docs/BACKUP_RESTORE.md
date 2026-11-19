@@ -167,3 +167,20 @@ Cette archive ne récupère ni médias ni traitements STT/IA. L'autoévaluation 
 une mesure scientifique de mémorisation. Aucun FSRS, calendrier, génération IA ou
 synchronisation pédagogique n'est ajouté. Voir ANDROID_VALIDATION pour les preuves
 et les limites des tests physiques ; tests standards sans téléphone ni fournisseur.
+
+
+## Qualification physique complémentaire — PR #27
+
+Le 19 novembre 2026, `BackupSafTest` passe sur RMX3834 Android 15 avec le fournisseur
+SAF local : export fermé et relu, payload vérifié, restauration de dix objets avec
+historique, zéro ajout au réimport, annulations sans mutation, recréation d'Activity,
+erreurs invalides/conflits refusés, quiz après restauration et réouverture Room.
+Les neuf cas Room couvrent aussi le refus SQL d'un volume de texte excessif avant
+hydratation. Les vues synthétiques clair/sombre à 130 % sont inspectées ; clavier,
+retour et cibles 48 dp contrôlés. Aucun réglage global modifié.
+
+Les corrections concernent le banc (durée des grants URI et parent UUID de fixture),
+pas le format ni le code de restauration. Les données préexistantes sont comparées
+par empreintes privées avant/après. Voir ANDROID_VALIDATION pour les incidents,
+preuves et commandes. TalkBack complet et autres fournisseurs SAF non qualifiés.
+La PR reste en brouillon pour examen, même après CI verte.

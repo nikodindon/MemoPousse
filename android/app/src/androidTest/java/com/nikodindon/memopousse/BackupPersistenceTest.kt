@@ -79,8 +79,10 @@ class BackupPersistenceTest {
     }
     @Test fun divergentCardAbortsAllAndPreviewNeverWrites() = runBlocking {
         val p = fixture(database()); val target = database(); val repo = BackupRepository(target)
-        target.captures().insert(RawCapture(p.captures[0].id, p.captures[0].originalText, p.captures[0].createdAt, "fr"))
-        target.reviews().insertCard(p.cards[0].copy(question = "Local correction"))
+        val card = p.cards[0]
+        val source = p.captures.single { it.id == card.captureId }
+        target.captures().insert(RawCapture(source.id, source.originalText, source.createdAt, source.language))
+        target.reviews().insertCard(card.copy(question = "Local correction"))
         val hash = BackupFormat.payloadHash(repo.snapshot())
         assertTrue(repo.preview(p).conflicts > 0)
         assertEquals(hash, BackupFormat.payloadHash(repo.snapshot()))

@@ -1,3 +1,26 @@
+# PR #27 — validation physique complémentaire, 19 novembre 2026
+
+ADB autorisé et appareil déverrouillé. Neuf tests Room et parcours SAF réel sur bases
+synthétiques réussis : dix objets avec historique, intégrité, annulations, double
+import, rotation, erreurs et conflits, quiz restauré et nouvelle évaluation unique.
+Revue visuelle clair/sombre à 130 %, clavier et retour ; accessibilité historique
+rejouée. TalkBack complet non effectué, pas de qualification de tous fournisseurs SAF.
+Corrections de tests uniquement (grant URI conservé pendant le parcours, parent de
+fixture retrouvé par UUID) ; aucun changement de production/backend/réseau.
+Suite instrumentée complète : OK (73 tests), 65 actifs et 8 opt-in ignorés ; 81 JVM,
+Lint/builds debug/release réussis. Empreintes personnelles avant/après identiques ;
+inventaire privé des quatre voix/deux journaux intact, nettoyage uniquement des
+fixtures SAF précisément identifiées. Aucun problème de production découvert.
+Voir [ANDROID_VALIDATION](ANDROID_VALIDATION.md) pour preuves et limites, et
+[BACKUP_RESTORE](BACKUP_RESTORE.md) pour le format et la récupération.
+
+Empreintes avant/après sur appareil, inventaire privé et budgets 24/24 et 8/20 à
+conserver. Aucun appel Whisper/Qwen/LiteLLM/cloud. PR #27 obligatoirement en brouillon,
+aucune fusion avant examen du propriétaire. Les blocages antérieurs ci-dessous sont
+l'historique, ils ne doivent pas être présentés comme la situation courante.
+
+---
+
 # Sprint 04B-1 — sauvegarde/restauration, 19 novembre 2026
 
 Branche `feat/04b1-review-backup-restore`, base main `9477829` (04A fusionné).

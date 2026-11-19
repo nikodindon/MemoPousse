@@ -1,3 +1,88 @@
+# Sprint 04B-1 — validation physique finale de PR #27, 19 novembre 2026
+
+Le téléphone `0N14A16I24104423` (RMX3834, Android 15) est revenu autorisé et
+réellement déverrouillé (`showing=false`, `mInputRestricted=false`). HEAD initial
+examiné `aa9924d87646063705ae0157a7af2120c758ba61`, PR toujours en brouillon.
+Installation par `adb install -r`, sans désinstallation, effacement ou réglage global.
+
+## Restauration et SAF réellement exécutés
+
+- Les **neuf** tests `BackupPersistenceTest` réussissent, notamment le précontrôle SQL
+  sur 18 millions d'octets et le refus de snapshot/preview sans mutation.
+- `BackupSafTest`, opt-in `backup_saf=true`, **réussi sur l'appareil**. Écran produit,
+  CreateDocument/OpenDocument et clavier système réels, fournisseur local Downloads.
+  Source/cible Room isolées `backup-saf-UUID-{source,target}.db`, aucune archive de
+  découvertes personnelles. Fixture : une capture synthétique, deux cartes, deux
+  sessions (terminée/interrompue), trois étapes dont une révélée non évaluée et deux
+  évaluations ; dix objets au total.
+- Export fermé avec succès, relecture/validation SHA-256 et égalité du payload
+  restauré ; preview seule sans écriture, annulation du sélecteur, de la preview et
+  du dialogue de confirmation sans mutation. Confirmation puis restauration des dix
+  objets, réimport avec zéro ajout, recréation d'Activity pendant la preview et après
+  restauration sans duplication. Réouverture Room : cartes et événements persistants.
+- Le même document synthétique est rendu invalide puis sélectionné réellement :
+  erreur visible, état cible identique. Réécriture de la fixture valide et modification
+  locale d'une carte : deux collisions (carte/étape), confirmation désactivée, refus
+  par ViewModel et empreinte locale inchangée. Retour Android annule proprement.
+- Quiz Compose réel sur les cartes restaurées : réponse initialement masquée,
+  révélation et autoévaluation ; un seul événement supplémentaire et deux anciens
+  événements intacts, puis arrêt de session et réouverture de la base.
+
+Suite complète finale : **OK (73 tests)**, 65 actifs et 8 opt-in ignorés, incluant
+les neuf cas BackupPersistenceTest, les migrations historiques et le test
+ServerSettingsAccessibilityTest. 81 tests JVM, Lint debug/release et APK
+ debug/release/instrumenté réussis. Backend non modifié ; ses 227 tests et Ruff
+étaient validés au HEAD de départ et sont rejoués par la CI du complément.
+
+## UX, accessibilité et corrections du banc
+
+Captures d'écran **synthétiques** inspectées localement : clair et sombre, texte à
+130 %, preview, confirmation, erreur invalide, conflit et quiz. Défilement et boutons
+accessibles sans champ masqué bloquant ; cibles applicatives au moins 48 dp contrôlées.
+Clavier réel du sélecteur utilisé ; aucune modification de police, thème ou volume
+système. Les thèmes et la densité sont injectés uniquement dans la composition du
+banc, l'écran produit est réutilisé avec ses modèles réels. Ce n'est pas un essai de
+tous les fournisseurs SAF, ni un profilage exhaustif des animations/pertes de frames.
+
+Les premières tentatives ont révélé une erreur de **nettoyage du test**, qui perdait
+la permission temporaire du document après fermeture d'Activity et masquait l'erreur
+secondaire. Le banc conserve maintenant l'accès persistant au seul document choisi,
+puis supprime ce document synthétique et libère le grant. Une éventuelle erreur de
+nettoyage est ajoutée comme erreur secondaire au lieu de masquer l'erreur primaire. Aucun changement de
+permission globale ou du code de production nécessaire.
+
+Une passe générale a révélé une fixture de conflit dépendant de l'ordre aléatoire
+des UUID : la première carte n'avait pas forcément la première capture pour parent.
+La fixture retrouve maintenant le parent par `captureId`. Clés étrangères, refus de
+collision et assertions inchangés ; suite relancée intégralement.
+
+Le test historique `ServerSettingsAccessibilityTest` passe à nouveau, sans modifier
+son assertion auparavant bloquée par le verrouillage. **TalkBack complet non exécuté** :
+la vérification des labels/cibles/navigation ne remplace pas un parcours vocal avec
+le lecteur d'écran. Aucune promesse de conformité exhaustive d'accessibilité.
+
+## Préservation et limites
+
+Nouvelle référence d'empreintes, UUID `14bb018f-9190-4162-97f2-66efb7bc4709`, créée avant
+installation/tests et comparée après. Captures dont H2, cartes, événements, étapes,
+sessions, configuration, outbox, brouillons et fichiers audio comparés sur appareil ;
+aucun contenu source exporté pour ce contrôle : comparaison réussie. Deux documents
+synthétiques laissés par les essais interrompus sont identifiés par nom UUID, contenu
+synthétique exact et SHA-256, puis retirés ; six fichiers de bases isolées anciennes
+sont retirés par leur nom de fixture, jamais la base personnelle. Quatre voix et journaux privés hôtes
+également contrôlés par SHA-256. Aucun appel modèle, 03B24/24 et 03C8/20 inchangés.
+
+Les essais vierges concernent des bases isolées ; aucune restauration destructive
+sur la base personnelle. Les captures de diagnostic ne sont pas versionnées. Aucune
+validation de cloud SAF, chiffrement, médias restaurés ou grand corpus supplémentaire
+revendiquée : limites et banc de volumes dans BACKUP_RESTORE. La recréation d'Activity
+et la réouverture de Room sont testées ; aucune nouvelle extinction forcée du téléphone.
+PR #27 à conserver **en brouillon**, sans fusion avant examen des résultats.
+
+Les essais initialement bloqués et leurs résultats ci-dessous restent l'historique.
+
+---
+
 # Sprint 04B-1 — preuves de restauration, 19 novembre 2026
 
 Téléphone `0N14A16I24104423`, RMX3834 Android 15, ADB autorisé. Installation debug
