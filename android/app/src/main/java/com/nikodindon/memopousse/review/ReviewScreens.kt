@@ -48,7 +48,8 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
     val cards by model.cards.collectAsStateWithLifecycle()
     val count by model.count.collectAsStateWithLifecycle()
     val search by model.search.collectAsStateWithLifecycle()
-    val history by model.history.collectAsStateWithLifecycle()
+    val historyPage by model.history.collectAsStateWithLifecycle()
+    val history = historyPage.events
     val stats by model.statistics.collectAsStateWithLifecycle()
     val active by model.active.collectAsStateWithLifecycle()
     val session by model.session.collectAsStateWithLifecycle()
@@ -111,7 +112,7 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
                             Text(event.answer)
                         }
                     }
-                    if (history.isNotEmpty()) item { Action(R.string.review_more, !busy, model::more) }
+                    if (historyPage.hasMore) item { Action(R.string.review_more, !busy, model::more) }
                 }
             }
             "session" -> {

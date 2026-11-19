@@ -1,3 +1,34 @@
+# Clôture Sprint 04A — revue du propriétaire, 19 novembre 2026
+
+**Sprint 04A validé pour un pilote local supervisé, sans prétendre qu'une sauvegarde
+pédagogique est déjà disponible.** Cartes et événements n'ont pas de sauvegarde/export
+dédiés ; leur ajout avec restauration vérifiée est prioritaire avant usage intensif.
+
+HEAD examiné b8dcd11094d64f0c45ef555f359d213ff18bcfeb confirmé inchangé, six checks verts.
+Correction : historique lu par page + une ligne d'anticipation, bouton « Afficher
+davantage » uniquement si une ligne supplémentaire existe. Tests JVM aux frontières
+0/1/49/50/51/100, test Room sur 101 événements et contrôle UI sur un historique court.
+Transactions d'idempotence, modification pendant session et suppression inchangées.
+Migration Room 4→5 strictement additive et chaîne 1→5 inchangées ; schéma identique.
+
+La [PR #26](https://github.com/nikodindon/MemoPousse/pull/26) peut être marquée prête et
+fusionnée après validations du HEAD final et six checks verts, selon l'accord explicite
+du propriétaire. SHA de fusion et CI main sont consignés sur cette PR. Aucun 04B/05,
+FSRS, génération IA, sync pédagogique ou nouvelle preuve scientifique de mémoire.
+Aucun appel Whisper/Qwen/LiteLLM/cloud ; anciens journaux et quatre voix préservés.
+Validations de clôture observées : 68 JVM réussis, 56 instrumentés actifs réussis
+et 6 opt-in ignorés (runner OK (62 tests)), dont 22 tests Room. Idempotence,
+modification en session, rollback/suppressions, migrations 4→5 et 1→5 réussis.
+Lint debug/release sans erreur ; APK debug/release et instrumenté compilés.
+Parcours UI prepare/exercise/force-stop/resume réussi avec assertion d'absence du
+bouton sur un historique court. Empreintes avant/après calculées sur appareil,
+incluant cartes/événements/sessions, anciennes captures, configuration, outbox et
+audios : identiques. Quatre copies et journaux privés inchangés ; 24/24 et 8/20.
+APK installé identique au build : `2437c9a19d25efb3265d7c1c5ed6f8663e258a9395ad6ef62d3e929946789889`.
+Les résultats de livraison du 18 novembre ci-dessous restent l'historique initial.
+
+---
+
 # Sprint 04A — cartes locales livrées pour examen, 18 novembre 2026
 
 Base main `daa4a5c06b663079e644dcf39c3f1d2bb63925dd`, branche

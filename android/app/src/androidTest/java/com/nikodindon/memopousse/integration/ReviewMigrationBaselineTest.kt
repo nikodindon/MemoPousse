@@ -17,9 +17,10 @@ import java.security.MessageDigest
 class ReviewMigrationBaselineTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-    private fun fingerprints(db: SQLiteDatabase): String {
+    private fun fingerprints(db: SQLiteDatabase, includeReview: Boolean = false): String {
         val result = JSONObject()
-        for (table in listOf("captures", "sync_outbox", "sync_config", "audio_drafts")) {
+        for (table in listOf("captures", "sync_outbox", "sync_config", "audio_drafts") +
+            if (includeReview) listOf("review_cards", "review_events", "review_steps", "review_sessions") else emptyList()) {
             val digest = MessageDigest.getInstance("SHA-256")
             var count = 0
             db.rawQuery("SELECT * FROM $table ORDER BY 1", null).use { cursor ->
@@ -45,7 +46,19 @@ class ReviewMigrationBaselineTest {
         assumeTrue("Explicit baseline phase required", phase != null)
         val prefs = context.getSharedPreferences("review-04a-migration-proof", Context.MODE_PRIVATE)
         SQLiteDatabase.openDatabase(context.getDatabasePath("memopousse.db").path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            if (phase == "before") {
+            if (phase == "closure-before" || phase == "closure-after") {
+                assertEquals(5, db.version)
+                val id = checkNotNull(InstrumentationRegistry.getArguments().getString("review_closure_id"))
+                java.util.UUID.fromString(id)
+                val key = "closure:$id"
+                if (phase == "closure-before") {
+                    check(!prefs.contains(key)) { "Do not overwrite a closure baseline" }
+                    assertTrue(prefs.edit().putString(key, fingerprints(db, includeReview = true)).commit())
+                } else {
+                    val original = checkNotNull(prefs.getString(key, null))
+                    assertTrue("All existing rows, review history and audio files must remain unchanged", original == fingerprints(db, includeReview = true))
+                }
+            } else if (phase == "before") {
                 assertEquals(4, db.version)
                 check(!prefs.contains("fingerprints")) { "Do not overwrite a prior migration baseline" }
                 assertTrue(prefs.edit().putString("fingerprints", fingerprints(db)).commit())

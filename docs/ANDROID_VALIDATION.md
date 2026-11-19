@@ -641,3 +641,37 @@ APK debug du build et APK installé : SHA-256 identique
 `c94c3c8a6ec61c9b9eb6cada10012c7653ff8729a0c0c2e56fccb33add151aff`.
 Publication et CI du HEAD final : [PR #26](https://github.com/nikodindon/MemoPousse/pull/26),
 maintenue en brouillon pour examen sans fusion automatique.
+
+## Clôture 04A — 19 novembre 2026
+
+HEAD examiné b8dcd11 confirmé inchangé, puis correction du bouton d'historique avec
+une ligne d'anticipation. Aucun changement des transactions, migrations ou schémas.
+68 JVM réussis (3 nouveaux tests de pagination), 56 instrumentés actifs et 6 opt-in
+ignorés : runner OK (62 tests). Les 22 tests Room couvrent notamment 101 événements,
+frontières de pages, évaluations répétées, édition pendant session, rollback,
+suppressions transactionnelles et migrations 4→5/1→5.
+
+Téléphone RMX3834 Android 15 confirmé 0N14A16I24104423, déverrouillé. Installation -r,
+sans effacement. Nouvelle référence d'empreintes de clôture créée sur appareil avec
+UUID dédié, sans réécrire l'ancienne référence de migration. Avant/après : toutes
+les anciennes lignes captures/outbox/configuration/audios et toutes les lignes
+pédagogiques préexistantes ainsi que les fichiers audio sont identiques. Aucun
+contenu privé exporté, aucune capture personnelle/H2 ni voix supprimée.
+
+Parcours ReviewPhoneTest prepare/exercise/force-stop/resume réussi : une évaluation
+par étape, reprise, édition et conservation de l'ancien événement. Après édition,
+le contrôle UI vérifie explicitement que le bouton supplémentaire n'existe pas
+pour l'unique événement historique. Nettoyage limité aux UUID synthétiques du banc.
+Toutes les migrations et tests transactionnels utilisent des bases distinctes.
+
+Lint debug/release : zéro erreur ; tests JVM, APK debug/release et APK instrumenté
+réussis. APK installé/build SHA-256 : `2437c9a19d25efb3265d7c1c5ed6f8663e258a9395ad6ef62d3e929946789889`.
+Les six checks du nouveau HEAD et la CI de fusion sont suivis sur
+[PR #26](https://github.com/nikodindon/MemoPousse/pull/26).
+Aucun appel Whisper/Qwen/LiteLLM/cloud ; journaux 03B 24/24 et 03C 8/20 intacts.
+
+**Sprint 04A validé pour un pilote local supervisé, sans prétendre qu'une sauvegarde
+pédagogique est déjà disponible.** Sauvegarde/export dédiés des cartes et événements
+avec restauration vérifiée : priorité avant usage intensif, pas encore implémentés.
+Autoévaluations déclaratives, pas de FSRS, de génération IA, de synchronisation
+pédagogique ou de preuve scientifique de mémorisation. Aucun 04B/05 démarré.

@@ -31,8 +31,8 @@ class ReviewViewModel(val repository: ReviewRepository, private val saved: Saved
         .catch { _error.value = true }.stateIn(viewModelScope, sharing, emptyList())
     val count = search.flatMapLatest { dao.count(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, 0)
     val card = cardId.flatMapLatest { dao.observeCard(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, null)
-    val history = cardId.combine(limit) { id, size -> id to size }.flatMapLatest { (id, size) -> dao.history(id, size) }
-        .catch { _error.value = true }.stateIn(viewModelScope, sharing, emptyList())
+    val history = cardId.combine(limit) { id, size -> id to size }.flatMapLatest { (id, size) -> dao.history(id, size + 1).map { ReviewHistoryPage.from(it, size) } }
+        .catch { _error.value = true }.stateIn(viewModelScope, sharing, ReviewHistoryPage(emptyList(), false))
     val active = repository.active.catch { _error.value = true }.stateIn(viewModelScope, sharing, null)
     val session = sessionId.flatMapLatest { dao.observeSession(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, null)
     val current = sessionId.flatMapLatest { dao.question(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, null)

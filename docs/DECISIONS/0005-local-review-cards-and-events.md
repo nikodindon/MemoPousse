@@ -1,6 +1,6 @@
 # ADR 0005 — cartes manuelles, étapes persistantes et événements locaux
 
-Statut : proposé pour examen dans la PR du Sprint 04A.
+Statut : accepté pour le pilote local supervisé, après examen du propriétaire (clôture 04A).
 
 La capture originale reste immuable. Les cartes manuelles ont leurs propres UUID,
 question/réponse et révision ; plusieurs cartes peuvent référencer une source locale
@@ -22,3 +22,7 @@ Statistiques déclaratives depuis l'historique uniquement ; ni FSRS, ni prochain
 date, ni génération de cartes, ni export/synchronisation pédagogique. Les UUID,
 révisions, séquences et horodatages rendent possible une évolution versionnée.
 Voir [REVIEW_CARDS](../REVIEW_CARDS.md) pour limites, SQL, conservation et tests.
+
+Sauvegarde/export dédiés des cartes et événements, avec restauration vérifiée :
+priorité avant usage intensif. Aucun mécanisme de sauvegarde pédagogique n'est
+fourni par cette décision ; l'export existant ne contient que les captures.

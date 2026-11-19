@@ -89,3 +89,13 @@ data class SessionProgress(
 ) { val reviewed: Int get() = again + hard + good + easy }
 
 data class ReviewQuestion(@Embedded val step: ReviewStep, val question: String, val answer: String)
+
+/** One extra row proves there is another page without loading the entire history. */
+data class ReviewHistoryPage(val events: List<ReviewEvent>, val hasMore: Boolean) {
+    companion object {
+        fun from(rows: List<ReviewEvent>, limit: Int): ReviewHistoryPage {
+            require(limit > 0)
+            return ReviewHistoryPage(rows.take(limit), rows.size > limit)
+        }
+    }
+}

@@ -66,6 +66,12 @@ et sa réponse sans modifier la source. **Réviser** depuis Accueil ouvre les ca
 le quiz avec révélation explicite, l'historique et les indicateurs de difficulté.
 Tout reste sur le téléphone, hors ligne, sans IA ni planificateur. Une autoévaluation
 ne prouve pas une mémorisation. [Fonctionnement et limites](docs/REVIEW_CARDS.md).
+
+**Priorité avant une utilisation intensive : fournir une sauvegarde et un export
+dédiés des cartes et événements de révision, avec restauration vérifiée. Cette
+fonctionnalité n'est pas disponible actuellement.** L'export des captures ne
+protège pas les cartes ni leur historique ; la sauvegarde Android est désactivée.
+
 Migration Room 4→5 additive ; backend inchangé. Validation et statut de livraison :
 [PROGRESS](docs/PROGRESS.md), examen en PR avant fusion.
 

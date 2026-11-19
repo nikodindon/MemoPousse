@@ -260,6 +260,9 @@ class ReviewPhoneTest {
                 val first = app.reviews.dao.candidates(false).first { c -> c.question.startsWith(firstQuestion) }
                 assertEquals(2L, first.revision)
                 assertEquals(1L, app.reviews.dao.history(first.id, 50).first().single().cardRevision)
+                seek(label(R.string.review_history))
+                repeat(3) { scroll(true) }
+                assertNull("No more button for a single historical event", find(label(R.string.review_more)))
                 click(R.string.delete)
                 await(label(R.string.review_delete_title))
                 click(R.string.delete)

@@ -258,6 +258,17 @@ class ReviewPersistenceTest {
         }
     }
 
+    @Test fun historyLookaheadDetectsOnlyRealAdditionalEvents() = runBlocking {
+        val id = card()
+        repeat(101) { grade(repo.start(false), 3) }
+        for ((limit, size, more) in listOf(Triple(50, 50, true), Triple(100, 100, true), Triple(101, 101, false), Triple(150, 101, false))) {
+            val page = ReviewHistoryPage.from(db.reviews().history(id, limit + 1).first(), limit)
+            assertEquals(size, page.events.size)
+            assertEquals(more, page.hasMore)
+            assertEquals(101L, page.events.first().sequence)
+        }
+    }
+
     private fun oldDatabase(version: Int): List<Map<String, String?>> {
         db.close(); context.deleteDatabase(name)
         val schema = org.json.JSONObject(InstrumentationRegistry.getInstrumentation().context.assets.open(

@@ -291,3 +291,17 @@ réinitialiser les preuves de migration ou journaux privés ; pas de transfert d
 ou audio personnel pour un diagnostic quand des empreintes sur appareil suffisent.
 La PR #26 reste en brouillon pour le propriétaire, aucun ready/merge automatique.
 FSRS, génération IA, planification et synchronisation de cartes restent reportés.
+
+## Clôture 04A — accord du propriétaire du 19 novembre 2026
+
+L'examen de PR #26 au HEAD b8dcd11094d64f0c45ef555f359d213ff18bcfeb est favorable.
+Le propriétaire autorise le correctif de pagination d'historique, puis ready/merge
+sur HEAD final contrôlé et six checks verts. Cet accord remplace le maintien en
+brouillon historique de cette PR. Aucun force-push ni purge des fichiers privés.
+Room 5 et ses migrations restent inchangés. Pas de sauvegarde/export pédagogiques
+actuellement : priorité avant usage intensif, avec restauration vérifiée à prévoir.
+Conclusion : Sprint 04A validé pour un pilote local supervisé, sans prétendre qu'une
+sauvegarde pédagogique est déjà disponible. Ni FSRS, génération IA, synchronisation
+pédagogique, ni preuve scientifique de mémoire. Aucun appel modèle ou consommation
+des budgets 03B 24/24 et 03C 8/20 ; H2 et quatre audios préservés. Ne pas commencer
+04B/05. Résultats et SHA de fusion consultables sur la PR #26 après contrôles finaux.

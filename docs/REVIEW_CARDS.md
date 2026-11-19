@@ -20,7 +20,9 @@ explicitement ; les boutons de nouvelle session sont alors remplacés par Repren
 en choisissant une découverte. La sélection affiche au plus 30 sources à la fois ;
 affiner la recherche ou ouvrir le détail d'une découverte pour les autres.
 
-La liste et l'historique chargent 50 lignes, puis **Afficher davantage**. Les requêtes
+La liste et l'historique chargent 50 lignes, puis **Afficher davantage**. Pour
+l'historique, une ligne supplémentaire est lue mais pas affichée : le bouton
+n'apparaît que si cette ligne existe, y compris aux frontières exactes de page. Les requêtes
 Room filtrent les cartes et agrègent les événements ; chaque ligne ne recharge pas
 les captures ou tout l'historique. La recherche porte sur question et réponse, avec
 `instr` SQL paramétré, sans interpréter `%` ou `_` comme jokers. La comparaison sans
@@ -120,6 +122,12 @@ n'exporte ni cartes ni événements. L'effacement de données de l'app ou une pe
 téléphone perdrait cet historique : aucun export pédagogique n'est encore proposé.
 Aucun log de question/réponse, audio, texte privé ou clé. Aucun modèle IA/STT appelé.
 Les quatre audios 03C et les budgets 03B 24/24, 03C 8/20 sont préservés.
+
+
+**Priorité avant une utilisation intensive : fournir une sauvegarde et un export
+dédiés des cartes et événements de révision, avec restauration vérifiée. Cette
+fonctionnalité n'est pas disponible actuellement.** L'export des captures ne
+protège pas les cartes ni leur historique ; la sauvegarde Android est désactivée.
 
 ## Validation
 

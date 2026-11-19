@@ -1,3 +1,13 @@
+## Clôture Sprint 04A — 19 novembre 2026
+
+- Historique : « Afficher davantage » seulement si des événements supplémentaires
+  existent ; anticipation d'une ligne, sans requête chargeant l'historique complet.
+- Régressions de pagination testées en JVM, Room et interface instrumentée.
+- Sauvegarde/export dédiés des cartes/événements explicitement non disponibles,
+  prioritaires avant usage intensif avec restauration vérifiée à prévoir.
+- Fusion de PR #26 autorisée par le propriétaire après validations du HEAD final.
+  Pilote local supervisé ; aucune preuve scientifique de mémorisation ni FSRS/IA.
+
 ## Sprint 04A — cartes locales, proposées en PR #26
 
 - Room v5 : cartes manuelles, sessions/étapes persistantes, événements d'autoévaluation
