@@ -89,6 +89,7 @@ abstract class CaptureDatabase : RoomDatabase() {
     abstract fun captures(): CaptureDao
     abstract fun audios(): AudioDao
     abstract fun reviews(): ReviewDao
+    abstract fun backups(): com.nikodindon.memopousse.backup.BackupDao
 
     companion object {
         val MIGRATION_4_5 = object : Migration(4, 5) {

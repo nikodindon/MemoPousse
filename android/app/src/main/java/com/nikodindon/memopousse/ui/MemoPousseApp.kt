@@ -1,6 +1,8 @@
 package com.nikodindon.memopousse.ui
 
 import com.nikodindon.memopousse.audio.AudioScreen
+import com.nikodindon.memopousse.backup.BackupScreen
+import com.nikodindon.memopousse.backup.BackupViewModel
 import com.nikodindon.memopousse.review.ReviewArea
 import com.nikodindon.memopousse.review.ReviewViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -47,6 +49,10 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
     val reviewModel: ReviewViewModel = viewModel(factory = viewModelFactory {
         initializer { ReviewViewModel(app.reviews, createSavedStateHandle()) }
     })
+    val backupModel: BackupViewModel = viewModel(factory = viewModelFactory {
+        initializer { BackupViewModel(app.backups, app.cacheDir, app::disposeBackup) }
+    })
+    val backupState by backupModel.state.collectAsStateWithLifecycle()
     val server by app.captures.config.collectAsStateWithLifecycle(initialValue = null)
     val notes by model.notes.collectAsStateWithLifecycle()
     val draft by model.draft.collectAsStateWithLifecycle()
@@ -106,6 +112,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
         }
     }
     fun goBack() {
+        if (screen == "backup") { if (!backupModel.state.value.busy) { backupModel.cancel(); screen = "settings" }; return }
         if (!saving) {
             if (showAnalysis) showAnalysis = false
             else if (screen == "ai_settings") screen = "settings"
@@ -125,8 +132,8 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             topBar = {
                 TopAppBar(title = { Text(stringResource(if (screen == "capture") R.string.capture else R.string.app_name)) },
                     navigationIcon = {
-                        if (selectedId != null || screen in listOf("capture", "ai_settings", "audio", "review")) {
-                            TextButton(enabled = !saving, onClick = ::goBack) {
+                        if (selectedId != null || screen in listOf("capture", "ai_settings", "audio", "review", "backup")) {
+                            TextButton(enabled = !saving && !(screen == "backup" && backupState.busy), onClick = ::goBack) {
                                 Text(stringResource(R.string.back))
                             }
                         }
@@ -150,6 +157,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             val contentModifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             when {
                 selected != null && showAnalysis -> CaptureAnalysisScreen(app, selected, { showAnalysis = false }, contentModifier)
+                screen == "backup" -> BackupScreen(backupModel, { screen = "settings" }, contentModifier)
                 screen == "review" -> ReviewArea(reviewModel, notes, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier)
                 screen == "audio" -> AudioScreen(app, locale, audioFocus, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier)
                 screen == "ai_settings" -> AiSettingsScreen(app, contentModifier)
@@ -201,6 +209,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                         item { Text(stringResource(R.string.privacy_title), style = MaterialTheme.typography.headlineSmall) }
                         item { Text(stringResource(R.string.privacy_help)) }
                         item { OutlinedButton(enabled = !loading && !loadFailed, onClick = { export.launch("memopousse-export.json") }) { Text(stringResource(R.string.export)) } }
+                        item { OutlinedButton(onClick = { screen = "backup" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.backup_title)) } }
                         item { ServerSettings(app) }
                         item { OutlinedButton(enabled = server?.enabled == true, onClick = { screen = "ai_settings" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.ai_settings_title))
