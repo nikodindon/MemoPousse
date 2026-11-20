@@ -25,7 +25,7 @@ internal class StrictJson(private val reader: Reader) {
                 if (take('}')) return map
                 do {
                     whitespace(); if (peek() != '"'.code) invalid()
-                    if (map.size >= 16) invalid()
+                    if (map.size >= 32) invalid()
                     val key = string(); if (key.length > 80 || map.containsKey(key)) invalid()
                     whitespace(); if (!take(':')) invalid()
                     map[key] = value(depth + 1); whitespace()

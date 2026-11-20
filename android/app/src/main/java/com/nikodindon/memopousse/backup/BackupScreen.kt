@@ -51,7 +51,7 @@ fun BackupScreen(model: BackupViewModel, onBack: () -> Unit, modifier: Modifier 
         if (state.size > 0) item { Text(stringResource(R.string.backup_size, state.size)) }
         if (state.hash.isNotEmpty()) item { Text(stringResource(if (state.payloadHash) R.string.backup_payload_hash else R.string.backup_file_hash, state.hash)) }
         if (state.counts != null && state.preview == null && state.result.isEmpty() && state.error.isEmpty()) item {
-            Button(onClick = { create.launch("memopousse-backup-v1.json") }, enabled = !state.busy,
+            Button(onClick = { create.launch("memopousse-backup-v2.json") }, enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.backup_export)) }
         }
         state.preview?.let { plan ->

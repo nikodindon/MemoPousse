@@ -22,6 +22,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.nikodindon.memopousse.MemoPousseApplication
 import com.nikodindon.memopousse.R
+import com.nikodindon.memopousse.proposals.*
 import com.nikodindon.memopousse.data.RawCapture
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -94,6 +95,15 @@ fun AiSettingsScreen(app: MemoPousseApplication, modifier: Modifier = Modifier) 
 @Composable
 fun CaptureAnalysisScreen(app: MemoPousseApplication, capture: RawCapture, onSource: () -> Unit, modifier: Modifier = Modifier) {
     val model = knowledgeModel(app, capture)
+    val proposals: ProposalViewModel = viewModel(key = "card-proposals-${capture.id}", factory = viewModelFactory {
+        initializer { ProposalViewModel(app.proposals, ServerProposalRemote(app, capture), capture.id) }
+    })
+    CaptureAnalysisContent(model, proposals, onSource, modifier)
+}
+
+/** Dependencies are explicit so the real screen can be qualified against an isolated database/server. */
+@Composable
+fun CaptureAnalysisContent(model: KnowledgeViewModel, proposals: ProposalViewModel, onSource: () -> Unit, modifier: Modifier = Modifier) {
     val state by model.state.collectAsStateWithLifecycle()
     BindScreen(model)
     val analysis = state.analysis
@@ -146,6 +156,7 @@ fun CaptureAnalysisScreen(app: MemoPousseApplication, capture: RawCapture, onSou
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text(stringResource(if (analysis?.state in setOf("RETRY_WAIT", "ACTION_REQUIRED")) R.string.ai_retry else R.string.ai_request))
         } }
+        item { ProposalPane(proposals, analysis?.results.orEmpty(), analysis?.processingState == "SUCCEEDED") }
         items(analysis?.results.orEmpty(), key = { it.id }) { result ->
             KnowledgeCard(result, state.busy, onEdit = { edit = result }, onAction = { confirm = result to it })
         }

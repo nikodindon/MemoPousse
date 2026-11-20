@@ -2,6 +2,7 @@ package com.nikodindon.memopousse.data
 
 import androidx.room.*
 import com.nikodindon.memopousse.review.*
+import com.nikodindon.memopousse.proposals.*
 import com.nikodindon.memopousse.audio.AudioDraft
 import com.nikodindon.memopousse.audio.AudioDao
 import androidx.room.migration.Migration
@@ -58,8 +59,10 @@ interface CaptureDao {
     @Update suspend fun updateRow(capture: RawCapture)
     @Query("DELETE FROM review_cards WHERE captureId=:id")
     suspend fun deleteDependentCards(id: String)
+    @Query("DELETE FROM card_proposal_drafts WHERE captureId=:id") suspend fun deleteProposals(id: String)
+    @Query("DELETE FROM card_generation_requests WHERE captureId=:id") suspend fun deleteCardRequests(id: String)
     @Transaction suspend fun update(capture: RawCapture) {
-        if (capture.deleted) deleteDependentCards(capture.id)
+        if (capture.deleted) { deleteProposals(capture.id); deleteCardRequests(capture.id); deleteDependentCards(capture.id) }
         updateRow(capture)
     }
     @Query("DELETE FROM captures WHERE id=:id")
@@ -84,14 +87,36 @@ interface CaptureDao {
     suspend fun acknowledge(id: String)
 }
 
-@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class, ReviewCard::class, ReviewSession::class, ReviewStep::class, ReviewEvent::class], version = 5, exportSchema = true)
+@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class, ReviewCard::class, ReviewSession::class, ReviewStep::class, ReviewEvent::class, CardProvenance::class, ProposalDraft::class, LocalCardRequest::class], version = 6, exportSchema = true)
 abstract class CaptureDatabase : RoomDatabase() {
     abstract fun captures(): CaptureDao
     abstract fun audios(): AudioDao
     abstract fun reviews(): ReviewDao
+    abstract fun proposals(): ProposalDao
     abstract fun backups(): com.nikodindon.memopousse.backup.BackupDao
 
     companion object {
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""CREATE TABLE IF NOT EXISTS review_card_provenance (cardId TEXT NOT NULL PRIMARY KEY, proposalId TEXT NOT NULL, requestId TEXT NOT NULL, resultId TEXT NOT NULL, resultRevision INTEGER NOT NULL, sourceRevision INTEGER NOT NULL, sourceHash TEXT NOT NULL, knowledgeHash TEXT NOT NULL, extractionJobId TEXT NOT NULL, extractionRunId TEXT NOT NULL, extractionFingerprint TEXT NOT NULL, providerFingerprint TEXT NOT NULL, model TEXT NOT NULL, promptVersion TEXT NOT NULL, schemaVersion INTEGER NOT NULL, evidence TEXT NOT NULL, sourceStart INTEGER NOT NULL, sourceEnd INTEGER NOT NULL, acceptedAt INTEGER NOT NULL, humanModified INTEGER NOT NULL, providerKind TEXT NOT NULL, FOREIGN KEY(cardId) REFERENCES review_cards(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_review_card_provenance_proposalId ON review_card_provenance(proposalId)")
+                db.execSQL("""CREATE TABLE IF NOT EXISTS card_generation_requests (
+                    id TEXT NOT NULL PRIMARY KEY, captureId TEXT NOT NULL, resultId TEXT NOT NULL,
+                    resultRevision INTEGER NOT NULL, sourceRevision INTEGER NOT NULL, serverEpoch TEXT NOT NULL,
+                    providerFingerprint TEXT NOT NULL, remoteConsent INTEGER NOT NULL, state TEXT NOT NULL, generation INTEGER NOT NULL, newGeneration INTEGER NOT NULL,
+                    FOREIGN KEY(captureId) REFERENCES captures(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_card_generation_requests_captureId ON card_generation_requests(captureId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_card_generation_requests_resultId_resultRevision_serverEpoch_generation ON card_generation_requests(resultId,resultRevision,serverEpoch,generation)")
+                db.execSQL("""CREATE TABLE IF NOT EXISTS card_proposal_drafts (
+                    id TEXT NOT NULL PRIMARY KEY, captureId TEXT NOT NULL, requestId TEXT NOT NULL,
+                    serverEpoch TEXT NOT NULL, originalQuestion TEXT NOT NULL, originalAnswer TEXT NOT NULL,
+                    question TEXT NOT NULL, answer TEXT NOT NULL, provenance_cardId TEXT NOT NULL, provenance_proposalId TEXT NOT NULL, provenance_requestId TEXT NOT NULL, provenance_resultId TEXT NOT NULL, provenance_resultRevision INTEGER NOT NULL, provenance_sourceRevision INTEGER NOT NULL, provenance_sourceHash TEXT NOT NULL, provenance_knowledgeHash TEXT NOT NULL, provenance_extractionJobId TEXT NOT NULL, provenance_extractionRunId TEXT NOT NULL, provenance_extractionFingerprint TEXT NOT NULL, provenance_providerFingerprint TEXT NOT NULL, provenance_model TEXT NOT NULL, provenance_promptVersion TEXT NOT NULL, provenance_schemaVersion INTEGER NOT NULL, provenance_evidence TEXT NOT NULL, provenance_sourceStart INTEGER NOT NULL, provenance_sourceEnd INTEGER NOT NULL, provenance_acceptedAt INTEGER NOT NULL, provenance_humanModified INTEGER NOT NULL, provenance_providerKind TEXT NOT NULL, decision TEXT NOT NULL, stale INTEGER NOT NULL,
+                    FOREIGN KEY(captureId) REFERENCES captures(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_card_proposal_drafts_captureId ON card_proposal_drafts(captureId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_card_proposal_drafts_requestId ON card_proposal_drafts(requestId)")
+            }
+        }
+
         val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""CREATE TABLE IF NOT EXISTS review_cards (
