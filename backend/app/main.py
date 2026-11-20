@@ -11,6 +11,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.ai.routes import problem_response, router
 from app.ai.storage import AIStore, Problem
+from app.cards.routes import router as card_router
+from app.cards.storage import CardStore
 from app.config import Settings
 from app.models import (
     SQLITE_MAX_REVISION,
@@ -33,6 +35,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         application.state.settings = settings or Settings.from_environment()
         application.state.store = Store(application.state.settings.database_path)
         application.state.ai = AIStore(application.state.store, application.state.settings.ai)
+        application.state.cards = CardStore(
+            application.state.store,
+            application.state.settings.ai,
+            application.state.settings.cards_enabled,
+            register=True,
+        )
         application.state.audio = AudioStore(
             application.state.store, application.state.settings.stt
         )
@@ -59,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_exception_handler(Problem, problem_response)
     application.include_router(router(authenticate))
     application.include_router(stt_router(authenticate))
+    application.include_router(card_router(authenticate))
 
     @application.middleware("http")
     async def privacy_headers(request: Request, call_next):

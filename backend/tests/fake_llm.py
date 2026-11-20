@@ -62,7 +62,24 @@ def main():
                 return
             try:
                 payload = json.loads(self.rfile.read(length))
-                source = json.loads(payload["messages"][1]["content"])["untrusted_capture"]
+                data = json.loads(payload["messages"][1]["content"])
+                if "untrusted_knowledge" in data:
+                    output = (
+                        {
+                            "schema_version": 1,
+                            "cards": [
+                                {
+                                    "question": "Combien de préfectures compte le Japon ?",
+                                    "answer": "47.",
+                                    "evidence": FACT,
+                                }
+                            ],
+                        }
+                        if FACT in data["source_evidence"]
+                        else {"schema_version": 1, "cards": []}
+                    )
+                else:
+                    output = result(data["untrusted_capture"])
                 body = json.dumps(
                     {
                         "choices": [
@@ -70,7 +87,7 @@ def main():
                                 "finish_reason": "stop",
                                 "message": {
                                     "role": "assistant",
-                                    "content": json.dumps(result(source), ensure_ascii=False),
+                                    "content": json.dumps(output, ensure_ascii=False),
                                 },
                             }
                         ],
