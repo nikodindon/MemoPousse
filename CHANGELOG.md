@@ -1,3 +1,13 @@
+## Validation physique Sprint 04B-2 — PR #28, 20 novembre 2026
+
+- Android15 : migrations5→6/1→6, propositions simulées vers carte acceptée, quiz et
+  restauration SAFv2 réussis ; 74 instrumentés actifs/neuf opt-in ignorés, deux parcours
+  opt-in réussis séparément. Anciennes données/voix/journaux préservés par empreintes.
+- Banc corrigé : bouton de dialogue et attente asynchrone ; tests enrichis pour
+  AI_ACCEPTED/AI_EDITED, rollback provenance, clair/sombre130%, clavier et états UI.
+- Aucun changement de production ni appel modèle réel. PR en brouillon ; budget cartes
+  non autorisé, zéro génération. TalkBack complet et autres SAF non qualifiés.
+
 ## Sprint 04B-2 — propositions de cartes IA, en examen
 
 - Prompt distinct memopousse-cards-1 et schéma JSON strict, sources knowledge vérifiées,

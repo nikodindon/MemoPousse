@@ -118,6 +118,34 @@ class ProposalPersistenceTest {
         assertEquals(card, repo.accept(f.proposal.id, f.batch))
         assertEquals(1, target.reviews().count("").first())
     }
+    @Test fun bothAcceptedOriginsRestoreWithoutConsentAndProvenanceFailureRollsBack() = runBlocking {
+        val first = fixture(); first.repo.accept(first.proposal.id, first.batch)
+        val second = fixture(first.db)
+        second.repo.saveDraft(second.proposal.id, "Question corrigée", "Réponse corrigée")
+        second.repo.accept(second.proposal.id, second.batch)
+        val rejected = fixture(first.db); rejected.repo.reject(rejected.proposal.id)
+        val pending = fixture(first.db)
+        assertEquals("PENDING", pending.db.proposals().draft(pending.proposal.id)!!.decision)
+        val p = BackupFormat.read(BackupFormat.bytes(BackupRepository(first.db).snapshot()).inputStream()).payload
+        assertEquals(setOf("AI_ACCEPTED", "AI_EDITED"), p.cards.map { it.origin }.toSet())
+        assertEquals(2, p.provenance.size)
+        assertFalse(p.provenance.any { it.proposalId in setOf(rejected.proposal.id, pending.proposal.id) })
+        val target = db(); val repo = BackupRepository(target)
+        repo.restore(p); assertEquals(0, repo.restore(p).newObjects)
+        for (entry in p.provenance) assertEquals(entry, target.proposals().provenance(entry.cardId))
+        assertNull(target.captures().config()); assertTrue(target.captures().operations().isEmpty())
+        for (c in p.captures) assertEquals("LOCAL_ONLY", target.captures().find(c.id)!!.syncState)
+        val card = p.cards.first()
+        ReviewRepository(target).edit(card.id, card.revision, "Modification locale", card.answer)
+        assertTrue(repo.preview(p).conflicts > 0)
+        val before = BackupRepository(target).snapshot()
+        try { repo.restore(p); fail("Divergent collision") } catch (_: BackupFailure) {}
+        assertEquals(before, BackupRepository(target).snapshot())
+        val empty = db()
+        empty.openHelper.writableDatabase.execSQL("CREATE TRIGGER reject_restored_provenance BEFORE INSERT ON review_card_provenance BEGIN SELECT RAISE(ABORT,'synthetic'); END")
+        try { BackupRepository(empty).restore(p); fail("Provenance rollback") } catch (_: android.database.sqlite.SQLiteException) {}
+        assertEquals(0, BackupRepository(empty).snapshot().counts.total)
+    }
     @Test fun frozenV1ArchiveRestoresManualCardsAndCanBeImportedTwice() = runBlocking {
         val p = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().context.assets.open("backup-v1.json").use(BackupFormat::read).payload
         val target = db(); val repo = BackupRepository(target)

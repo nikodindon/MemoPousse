@@ -23,3 +23,7 @@ après un contrôle distant peut laisser accepter l'instantané ; il reste traç
 aucune correction locale n'est écrasée. Les décisions rejetées ne sont pas portables.
 Qualification réelle séparée, aucun budget de génération déduit du développement.
 Voir AI_CARD_PROPOSALS pour limites et protocole proposé.
+
+Validation complémentaire du 20 novembre2026 : migrations, décision humaine et
+portabilité éprouvées sur Android15 avec fournisseurs simulés, données préservées.
+Cela ne modifie pas la décision ni ne qualifie Qwen réel. PR #28 reste en brouillon.

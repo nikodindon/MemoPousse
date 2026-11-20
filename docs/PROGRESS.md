@@ -1,3 +1,28 @@
+# PR #28 — validation physique acquise, 20 novembre 2026
+
+Téléphone autorisé/déverrouillé, migration réelle propriétaire Room5→6 préservée par
+empreintes avant/après. Suite instrumentée finale83 : 74 actifs réussis, neuf opt-in
+ignorés ; huit tests de propositions (sept prévus + un nouveau), migrations5→6/1→6,
+cartes manuelles/historiques, sauvegardesv1/v2, rollback et idempotence réussis.
+Parcours ProposalPhoneTest complet et BackupSafTest opt-in réussis séparément, avec
+API/worker/base source/base cible/token entièrement synthétiques. Revue visuelle des
+composants clair/sombre à130%, clavier/retour, provenance, quiz et états simulés faite.
+Voir [preuves détaillées](ANDROID_VALIDATION.md).
+
+Corrections du banc uniquement : cible de bouton de dialogue et attente d'activation
+asynchrone/persistance. Huitième test : deux origines IA, exclusions des brouillons,
+collision divergente et rollback de provenance. Aucun contrat ni code de production
+modifié. Quatre voix, journaux historiques et toutes les données personnelles comparées
+inchangés. Nettoyage limité aux fixtures, retour à l'application normale.
+
+Aucun appel modèle réel, protocole/cartes0/10 non autorisé et inchangé ; STT24/24 et8/20
+conservés. Qualification technique favorable avec faux fournisseur ; pas de preuve de
+qualité pédagogique réelle Qwen. TalkBack complet/autres SAF non qualifiés, JSON non
+chiffré et SHA-256 sans authenticité. PR #28 reste en brouillon pour examen, sans fusion.
+Les validations JVM/Lint/builds/CI du HEAD de publication sont suivies sur cette PR.
+
+---
+
 # Sprint 04B-2 — implémentation déterministe, 20 novembre 2026
 
 Base main `369d755`, branche `feat/04b2-ai-card-proposals`. La PR #27 est fusionnée :

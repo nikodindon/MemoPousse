@@ -217,4 +217,5 @@ Archive pédagogique v2 incluant les cartes IA acceptées et leur provenance ; a
 archives v1 toujours restaurables. JSON non chiffré, sans audio ni secrets. Room6 et
 backend SQLite6 utilisent des migrations additives. [Contrat et limites](docs/AI_CARD_PROPOSALS.md).
 Développement testé avec fournisseurs simulés ; aucun appel Qwen réel de ce sprint.
-PR en brouillon, validation physique du nouveau parcours encore en attente.
+PR #28 en brouillon : parcours physique avec fournisseur simulé, migrations, quiz et
+SAFv2 validés sur Android15. Qualité Qwen réelle et TalkBack complet non qualifiés.

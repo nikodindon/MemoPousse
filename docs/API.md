@@ -211,3 +211,6 @@ Nouvelles routes authentifiées sous /api/v1 : GET /ai/cards/config ; POST/GET
 spécifique obligatoire, 202 asynchrone, UUID de demande idempotent, sources knowledge
 user_verified uniquement. Contrats HTTP/états/limites dans [AI_CARD_PROPOSALS](AI_CARD_PROPOSALS.md).
 Aucun endpoint de synchronisation de cartes ni changement des routes historiques.
+
+Validation physique du contrat cartes avec API/worker simulés isolés : voir PR #28
+et ANDROID_VALIDATION. Aucun changement de route lors du complément, aucun modèle réel.

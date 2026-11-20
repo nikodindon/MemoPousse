@@ -210,3 +210,21 @@ Unicode/provenance v2, orphelins/doublons/correction incohérente refusés. Test
 v2 (rollback acceptation, restauration/provenance, réimport, quiz et v1) compilés dans
 le banc mais non exécutés avant réautorisation ADB. Ne pas assimiler la validation
 SAF v1 de #27 à une validation physique v2.
+
+## Qualification v2 sur Android15 — complément PR #28
+
+Les réserves de validation matérielle v2 ci-dessus sont désormais levées pour le
+fournisseur SAF local et les fixtures testées. Huit tests Room de propositions,
+plus les neuf tests de sauvegarde et les migrations historiques, réussissent.
+Archivev1 figée importée deux fois ; v2 AI_ACCEPTED et AI_EDITED/restauration de provenance,
+réimport zéro ajout, divergence refusée et rollback SQL de provenance sans mutation.
+Propositions rejetées/en attente exclues, LOCAL_ONLY sans outbox ni configuration.
+
+ProposalPhoneTest : véritable CreateDocument/OpenDocument, carte IA éditée acceptée,
+quiz/historique, hash canonique du contenu restauré identique et import répété.
+BackupSafTest opt-in rejoué : annulations, confirmation, rotation, invalidité, conflit,
+quiz et réouverture sur bases synthétiques. Données personnelles comparées par empreintes
+inchangées ; aucune base personnelle vidée ou utilisée comme cible de restauration.
+Voir ANDROID_VALIDATION pour preuve et incidents du banc corrigés sans affaiblir les
+assertions. JSON non chiffré, audio/secrets exclus, SHA-256 sans authenticité ; autres
+fournisseurs SAF et TalkBack complet non qualifiés.

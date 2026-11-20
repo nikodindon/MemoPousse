@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -46,11 +49,18 @@ class ProposalPhoneTest {
     private val automation get()=instrumentation.uiAutomation
     private fun nodes(n:AccessibilityNodeInfo):List<AccessibilityNodeInfo> = listOf(n)+(0 until n.childCount).flatMap { n.getChild(it)?.let(::nodes).orEmpty() }
     private fun visible():List<AccessibilityNodeInfo> { automation.clearCache();return automation.rootInActiveWindow?.let(::nodes).orEmpty().filter { it.isVisibleToUser } }
-    private fun find(text:String)=visible().firstOrNull { it.text?.toString()==text }
+    private fun clickableAncestor(node:AccessibilityNodeInfo):AccessibilityNodeInfo? {
+        var current:AccessibilityNodeInfo?=node
+        while(current!=null&&!current.isClickable)current=current.parent
+        return current
+    }
+    private fun find(text:String, actionable:Boolean=false)=visible().firstOrNull {
+        it.text?.toString()==text && (!actionable || clickableAncestor(it)?.isEnabled==true)
+    }
     private fun waitFor(condition:()->Boolean) { val end=SystemClock.uptimeMillis()+20000;while(SystemClock.uptimeMillis()<end) { if(condition())return;SystemClock.sleep(100) };error("Synthetic proposal condition timed out") }
-    private fun control(text:String):AccessibilityNodeInfo {
-        repeat(30) { find(text)?.let { return it };visible().firstOrNull { it.isScrollable }?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);SystemClock.sleep(150) }
-        repeat(30) { find(text)?.let { return it };visible().firstOrNull { it.isScrollable }?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);SystemClock.sleep(150) }
+    private fun control(text:String, actionable:Boolean=false):AccessibilityNodeInfo {
+        repeat(30) { find(text,actionable)?.let { return it };visible().firstOrNull { it.isScrollable }?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD);SystemClock.sleep(150) }
+        repeat(30) { find(text,actionable)?.let { return it };visible().firstOrNull { it.isScrollable }?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD);SystemClock.sleep(150) }
         error("Missing fixture control: $text")
     }
     private fun click(node:AccessibilityNodeInfo, checkSize:Boolean=true) {
@@ -59,7 +69,7 @@ class ProposalPhoneTest {
         if(checkSize) check(android.graphics.Rect().also(n::getBoundsInScreen).height()>=48*app.resources.displayMetrics.density)
         check(n.performAction(AccessibilityNodeInfo.ACTION_CLICK));SystemClock.sleep(300)
     }
-    private fun click(id:Int)=click(control(app.getString(id)))
+    private fun click(id:Int)=click(control(app.getString(id),actionable=true))
     private fun screenshot(name:String) { SystemClock.sleep(500);val bitmap=checkNotNull(automation.takeScreenshot());File(app.cacheDir,"proposal-e2e-$name.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };bitmap.recycle() }
     private fun picker(name:String) { waitFor { visible().any { it.packageName?.toString()?.contains("documentsui")==true } };click(control(name),false) }
     @Test fun verifiedKnowledgeToRestorableAcceptedCard()=runBlocking {
@@ -72,7 +82,11 @@ class ProposalPhoneTest {
         val target=Room.databaseBuilder(app,CaptureDatabase::class.java,targetName).build()
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
         var phase by mutableStateOf("knowledge")
+        var dark by mutableStateOf(false)
         val backup=AtomicReference<BackupViewModel>()
+        val auditModel=AtomicReference<ProposalViewModel>()
+        lateinit var auditRemote:ProposalRemote
+        var auditResults:List<KnowledgeResult> = emptyList()
         val seen=Collections.newSetFromMap(WeakHashMap<Activity,Boolean>())
         val api=HttpKnowledgeApi(true)
         val captures=CaptureRepository(source)
@@ -84,13 +98,22 @@ class ProposalPhoneTest {
         val callbacks=object:Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity:Activity) {
                 if(activity !is MainActivity||!seen.add(activity))return
+                activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 activity.setContent {
-                    MaterialTheme { Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.3f)) {
+                    MaterialTheme(colorScheme = if(dark) darkColorScheme() else lightColorScheme()) { Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                         when(phase) {
                             "knowledge" -> {
                                 val model:KnowledgeViewModel=viewModel(key="fixture-knowledge",factory=viewModelFactory { initializer { KnowledgeViewModel(knowledgeRemote,true) } })
                                 val proposals:ProposalViewModel=viewModel(key="fixture-proposals",factory=viewModelFactory { initializer { ProposalViewModel(ProposalRepository(source),proposalRemote,id) } })
                                 CaptureAnalysisContent(model,proposals,{})
+                            }
+                            "audit" -> {
+                                val model:ProposalViewModel=viewModel(key="fixture-audit",factory=viewModelFactory { initializer { ProposalViewModel(ProposalRepository(source),auditRemote,id) } })
+                                auditModel.set(model)
+                                androidx.compose.foundation.lazy.LazyColumn(contentPadding=PaddingValues(24.dp)) {
+                                    item { ProposalPane(model,auditResults,true) }
+                                }
                             }
                             "review" -> {
                                 val model:ReviewViewModel=viewModel(key="fixture-review",factory=viewModelFactory { initializer { ReviewViewModel(ReviewRepository(source),SavedStateHandle()) } })
@@ -103,6 +126,7 @@ class ProposalPhoneTest {
                             }
                         }
                     } }
+                    }
                 }
             }
             override fun onActivityCreated(a:Activity,b:Bundle?) {}
@@ -151,16 +175,34 @@ class ProposalPhoneTest {
                 control(fieldText)
                 val field=visible().first { it.isEditable&&it.text?.toString()?.contains(fieldText)==true }
                 val changed="Question corrigée : $fieldText"
-                check(field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,changed) }))
+                click(field)
+                check(visible().first { it.isEditable&&it.text?.toString()?.contains(fieldText)==true }.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,changed) }))
+                screenshot("keyboard-130")
+                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                click(R.string.proposal_save)
+                waitFor { runBlocking { source.proposals().draft(first.id)!!.question }==changed }
+                scenario.recreate()
                 click(R.string.proposal_accept)
                 waitFor { runBlocking { source.reviews().count("").first() }==1 }
                 assertEquals(changed,source.reviews().candidates(false).single().question)
                 assertTrue(source.proposals().provenance(source.reviews().candidates(false).single().id)!!.humanModified)
                 click(R.string.proposal_reject)
                 waitFor { runBlocking { source.proposals().drafts(id).first().count { it.decision=="REJECTED" } }==1 }
-                assertEquals(1,source.reviews().count("").first());screenshot("decisions")
+                assertEquals(1,source.reviews().count("").first());screenshot("decisions-light-130")
+                instrumentation.runOnMainSync { dark=true }
+                screenshot("decisions-dark-130")
                 instrumentation.runOnMainSync { phase="review" }
-                click(R.string.review_start);click(R.string.review_reveal);click(R.string.review_good)
+                click(control(changed))
+                control(app.getString(R.string.proposal_card_origin));screenshot("card-provenance-dark-130")
+                click(R.string.review_all_cards)
+                click(R.string.review_start)
+                control(app.getString(R.string.review_reveal))
+                assertNull(find(source.reviews().candidates(false).single().answer))
+                screenshot("question-hidden-130")
+                click(R.string.review_reveal)
+                control(source.reviews().candidates(false).single().answer)
+                screenshot("answer-revealed-130")
+                click(R.string.review_good)
                 waitFor { runBlocking { source.reviews().statistics(0,Long.MAX_VALUE).first().events }==1 }
                 instrumentation.runOnMainSync { phase="export" }
                 click(R.string.backup_prepare);waitFor { backup.get().state.value.counts!=null&&!backup.get().state.value.busy }
@@ -184,6 +226,32 @@ class ProposalPhoneTest {
                 assertEquals(1,target.reviews().statistics(0,Long.MAX_VALUE).first().events)
                 assertEquals("LOCAL_ONLY",target.captures().find(id)!!.syncState);assertTrue(target.captures().operations().isEmpty())
                 screenshot("restored-provenance")
+                // Deterministic UI states on the same synthetic source; no additional generation.
+                val request=source.proposals().requests(id).single()
+                val completed=withContext(Dispatchers.IO) { api.cardRequest(auth,capture,request.id) }
+                val provider=withContext(Dispatchers.IO) { api.cardProvider(auth) }
+                auditResults=withContext(Dispatchers.IO) { api.analysis(auth,capture).results }
+                var responseState="QUEUED"
+                var unavailable=false
+                auditRemote=object:ProposalRemote {
+                    override suspend fun configuration()=provider
+                    override suspend fun epoch()=cfg.epoch
+                    override suspend fun request(local:LocalCardRequest):ProposalBatch=error("No audit generation permitted")
+                    override suspend fun requests(resultId:String)=listOf(status(request.id))
+                    override suspend fun status(id:String):ProposalBatch {
+                        if(unavailable)throw AiProblem(AiFailure.UNREACHABLE)
+                        return completed.copy(state=responseState,proposals=emptyList())
+                    }
+                }
+                source.proposals().updateRequest(request.copy(state="QUEUED"))
+                instrumentation.runOnMainSync { phase="audit" }
+                control(app.getString(R.string.proposal_waiting));screenshot("pending-dark-130")
+                responseState="STALE";instrumentation.runOnMainSync { auditModel.get().refresh() }
+                control(app.getString(R.string.proposal_stale));screenshot("stale-dark-130")
+                unavailable=true;instrumentation.runOnMainSync { auditModel.get().refresh() }
+                control(app.getString(R.string.proposal_error));screenshot("error-dark-130")
+                assertEquals(1,source.reviews().count("").first())
+                assertEquals(1,source.reviews().statistics(0,Long.MAX_VALUE).first().events)
             }
         } finally {
             app.unregisterActivityLifecycleCallbacks(callbacks)

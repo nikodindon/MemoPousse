@@ -183,10 +183,23 @@ Plan privé et journal neuf conservés hors Git ; zéro tentative. Ces empreinte
   lot durable, comptage de deux appels factices distincts et non-régression STT factice.
 - Schéma : précontrôle SQLite de toutes les colonnes 5→6 conforme au schéma Room6.
   Ce contrôle ne remplace pas les tests Room instrumentés.
-- Instrumentés préparés : sept tests ProposalPersistenceTest, migration enrichie
-  5→6/1→6 et parcours opt-in ProposalPhoneTest. **Non exécutés à ce stade** : ADB
-  unauthorized avant installation. Aucune nouvelle validation physique revendiquée.
+- Instrumentés désormais exécutés sur Android15 : huit tests ProposalPersistenceTest
+  (sept prévus + un complément), migrations5→6/1→6, sauvegardes et suite complète83
+  (74 actifs réussis/neuf opt-in ignorés). ProposalPhoneTest et BackupSafTest opt-in
+  ont réussi séparément. Empreintes personnelles avant/après identiques.
+- UI réelle : génération simulée, correction/acceptation/rejet, provenance, quiz,
+  SAFv2/restauration/réimport ; clair/sombre à130%, clavier, Activity et états simulés.
+  Corrections du banc seulement ; voir ANDROID_VALIDATION pour incidents et limites.
 
 Les tests avec faux fournisseur vérifient le contrat et les courses, pas la capacité
 réelle de Qwen à formuler des cartes fidèles. Lint/builds et CI sont consignés dans
 PROGRESS/PR après leur résultat observé.
+
+## Bilan de la validation physique complémentaire
+
+La chaîne technique est validée sur Android15 avec sources/cibles et fournisseurs
+synthétiques isolés. Les cartes acceptées peuvent être révisées et sauvegardées avec
+leur provenance, sans modifier les captures personnelles, H2, l'outbox ou les voix.
+Cela ne qualifie pas Qwen réel. Dix appels restent proposés, zéro consommé, empreintes
+et journal inchangés. Pas de fusion automatique de PR #28 ; audit TalkBack complet
+et autres fournisseurs SAF restent ouverts. Aucun budget historique réaffecté.

@@ -47,8 +47,6 @@ humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni la
 
 04B-1 clos après fusion #27 : sauvegarde/restauration pédagogique locale supervisée,
 JSON non chiffré, audio/secrets exclus. 04B-2 : propositions IA et provenance en cours
-d'examen, tests déterministes, qualification physique encore en attente de l'autorisation
-ADB. Qualification réelle Qwen distincte : dix essais proposés, aucun budget accordé.
-Priorités avant clôture : migrations/provenance/backup v2 sur appareil puis bilan du
-faux fournisseur. Aucun FSRS/Sprint05 commencé. La qualification pédagogique réelle
+d'examen, tests déterministes, qualification physique acquise avec fournisseurs simulés. Qualification réelle Qwen distincte : dix essais proposés, aucun budget accordé.
+Migrations/provenance/backup v2 et parcours avec faux fournisseur validés sur appareil. Aucun FSRS/Sprint05 commencé. La qualification pédagogique réelle
 et les décisions de fusion restent soumises à examen du propriétaire.
