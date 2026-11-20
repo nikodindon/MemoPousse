@@ -90,3 +90,13 @@ L’autorisation ne concerne que cette question synthétique : aucune note ou au
 personnel transmis, aucun traitement cloud automatique activé, aucun nouvel appel
 Qwen. Le secret est resté dans l’environnement du processus, hors argv/fichiers/Git.
 La disponibilité d’ERNIE pour le chat ne remplace pas un modèle de transcription.
+
+## Qualification cartes du 20 novembre2026
+
+Prévol renouvelé et campagne autorisée : LiteLLM1.109.0 sur4000, openrouter-pool →
+OpenRouter/Baidu ERNIE5.5FlashPreview:free. Modèle distant malgré loopback ; pool22 vers
+le même modèle, sans fallback configuré. Paramètres figés : température0, sortie4096,
+timeout cloud120s et zéro retry par requête (routeur personnel par défaut2, non modifié).
+Dix tentatives, neuf réponses200, un429 ; journal privé, aucune reprise. Recommandation
+B avec réserves pédagogiques ; aucun STT ni Qwen. Voir CARD_LITELLM_QUALIFICATION pour
+prévol, tarifs publiés/limites et résultats agrégés ; les réponses réelles restent hors Git.

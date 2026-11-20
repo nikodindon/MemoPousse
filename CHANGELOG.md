@@ -1,3 +1,13 @@
+## Qualification cartes via LiteLLM — 20 novembre2026
+
+- Runner opt-in isolé, journal durable anti-rejeu et tentative unique ; transport
+  supervisé existant avec métadonnées bornées et en-tête zéro retry facultatifs.
+- Campagne ERNIE/OpenRouter/Baidu gratuite identifiée : dix tentatives synthétiques,
+  neuf réponses et un429, budget épuisé. Prompt, schéma et attentes inchangés.
+- Revue indépendante : pilote possible avec réserves ; sorties/journaux réels hors Git.
+  Aucune activation sur données personnelles, aucun STT/Qwen ni service reconfiguré.
+- Huit tests déterministes supplémentaires ; 261 backend réussis, 19 live ignorés.
+
 ## Validation physique Sprint 04B-2 — PR #28, 20 novembre 2026
 
 - Android15 : migrations5→6/1→6, propositions simulées vers carte acceptée, quiz et

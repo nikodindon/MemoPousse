@@ -7,7 +7,7 @@ import multiprocessing
 import socket
 import ssl
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 from app.ai.config import AISettings
@@ -19,8 +19,9 @@ TEMPORARY = {"TIMEOUT", "UNAVAILABLE", "RATE_LIMIT", "INVALID_OUTPUT", "TRUNCATE
 
 
 class ProviderError(Exception):
-    def __init__(self, code: str):
+    def __init__(self, code: str, diagnostics=None):
         self.code = code
+        self.diagnostics = diagnostics or {}
         super().__init__(code)  # Only a fixed code crosses logging/API boundaries.
 
 
@@ -29,6 +30,7 @@ class Completion:
     content: str
     input_tokens: int | None = None
     output_tokens: int | None = None
+    diagnostics: dict = field(default_factory=dict, repr=False)
 
 
 def permitted(
@@ -64,7 +66,13 @@ def permitted(
 
 
 def _request(
-    settings: AISettings, source: str, language: str, repair: bool, prompt_messages=None
+    settings: AISettings,
+    source: str,
+    language: str,
+    repair: bool,
+    prompt_messages=None,
+    single_attempt=False,
+    request_started=None,
 ) -> Completion:
     try:
         url = urlsplit(settings.endpoint())
@@ -117,6 +125,10 @@ def _request(
     if settings.json_mode:
         payload["response_format"] = {"type": "json_object"}
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    diagnostics = {}
+    if single_attempt:
+        headers["x-litellm-num-retries"] = "0"
+        headers["x-litellm-timeout"] = str(settings.timeout)
     if settings.api_key:
         headers["Authorization"] = "Bearer " + settings.api_key
     try:
@@ -126,7 +138,22 @@ def _request(
             json.dumps(payload, ensure_ascii=False).encode(),
             headers,
         )
+        if single_attempt:
+            diagnostics["request_sent_at"] = time.monotonic()
+            if request_started is not None:
+                request_started()
         response = connection.getresponse()
+        if single_attempt:
+            diagnostics.update(http_status=response.status, response_received_at=time.monotonic())
+            for key in (
+                "x-litellm-model-id",
+                "x-litellm-response-cost",
+                "x-litellm-attempted-retries",
+                "x-litellm-attempted-fallbacks",
+            ):
+                value = response.getheader(key)
+                if value is not None and len(value) <= 200:
+                    diagnostics[key] = value
         if response.status == 429:
             raise ProviderError("RATE_LIMIT")
         if response.status in {408, 425} or response.status >= 500:
@@ -156,6 +183,20 @@ def _request(
         data = strict_json(chunks)
         choice = data["choices"][0]
         message = choice["message"]
+        if single_attempt:
+            for name, value in {
+                "model": data.get("model"),
+                "provider": data.get("provider"),
+                "finish_reason": choice.get("finish_reason"),
+                "generation_id": data.get("id"),
+            }.items():
+                if isinstance(value, str) and len(value) <= 200:
+                    diagnostics[name] = value
+            usage_data = data.get("usage") or {}
+            for name in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                value = usage_data.get(name)
+                if type(value) is int and 0 <= value <= 10_000_000:
+                    diagnostics[name] = value
         if message.get("refusal"):
             raise ProviderError("REFUSAL")
         if choice.get("finish_reason") != "stop":
@@ -169,27 +210,38 @@ def _request(
             value = usage.get(key)
             return value if type(value) is int and 0 <= value <= 10_000_000 else None
 
-        return Completion(content, tokens("prompt_tokens"), tokens("completion_tokens"))
-    except ProviderError:
+        return Completion(
+            content, tokens("prompt_tokens"), tokens("completion_tokens"), diagnostics
+        )
+    except ProviderError as error:
+        error.diagnostics = diagnostics
         raise
     except ssl.SSLError:
-        raise ProviderError("TLS") from None
+        raise ProviderError("TLS", diagnostics) from None
     except TimeoutError:
-        raise ProviderError("TIMEOUT") from None
+        raise ProviderError("TIMEOUT", diagnostics) from None
     except (OSError, http.client.HTTPException):
-        raise ProviderError("UNAVAILABLE") from None
+        raise ProviderError("UNAVAILABLE", diagnostics) from None
     except (ValueError, KeyError, IndexError, TypeError):
-        raise ProviderError("INVALID_OUTPUT") from None
+        raise ProviderError("INVALID_OUTPUT", diagnostics) from None
     finally:
         connection.close()
 
 
-def _child(pipe, settings, source, language, repair, prompt_messages=None):
+def _child(pipe, settings, source, language, repair, prompt_messages=None, single_attempt=False):
     try:
-        result = _request(settings, source, language, repair, prompt_messages)
+        result = _request(
+            settings,
+            source,
+            language,
+            repair,
+            prompt_messages,
+            single_attempt,
+            (lambda: pipe.send(("REQUEST_SENT", None))) if single_attempt else None,
+        )
         pipe.send(("OK", result))
     except ProviderError as error:
-        pipe.send((error.code, None))
+        pipe.send((error.code, error.diagnostics))
     except Exception:
         pipe.send(("INTERNAL", None))
     finally:
@@ -197,28 +249,50 @@ def _child(pipe, settings, source, language, repair, prompt_messages=None):
 
 
 class OpenAIAdapter:
-    def __init__(self, settings: AISettings):
+    def __init__(self, settings: AISettings, *, single_attempt: bool = False):
         self.settings = settings
+        self.single_attempt = single_attempt
 
     def complete(
-        self, source: str, language: str, repair: bool = False, *, prompt_messages=None
+        self,
+        source: str,
+        language: str,
+        repair: bool = False,
+        *,
+        prompt_messages=None,
+        on_request_sent=None,
     ) -> Completion:
         # A supervised, short-lived I/O process bounds even a blocked system DNS resolver.
         # The HTTP API never starts this process; only the separate durable worker does.
         context = multiprocessing.get_context("spawn")
         reader, writer = context.Pipe(duplex=False)
         child = context.Process(
-            target=_child, args=(writer, self.settings, source, language, repair, prompt_messages)
+            target=_child,
+            args=(
+                writer,
+                self.settings,
+                source,
+                language,
+                repair,
+                prompt_messages,
+                self.single_attempt,
+            ),
         )
         child.start()
         writer.close()
         try:
-            if not reader.poll(self.settings.timeout + 2):
-                raise ProviderError("TIMEOUT")
-            code, result = reader.recv()
-            if code != "OK":
-                raise ProviderError(code)
-            return result
+            deadline = time.monotonic() + self.settings.timeout + 2
+            while True:
+                if not reader.poll(max(0, deadline - time.monotonic())):
+                    raise ProviderError("TIMEOUT")
+                code, result = reader.recv()
+                if code == "REQUEST_SENT":
+                    if on_request_sent is not None:
+                        on_request_sent()
+                    continue
+                if code != "OK":
+                    raise ProviderError(code, result)
+                return result
         except EOFError:
             raise ProviderError("INTERNAL") from None
         finally:

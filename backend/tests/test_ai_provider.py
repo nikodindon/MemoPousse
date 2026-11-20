@@ -20,6 +20,8 @@ def provider():
             server.calls += 1
             server.path = self.path
             server.authorization = self.headers.get("Authorization")
+            server.retry_header = self.headers.get("x-litellm-num-retries")
+            server.timeout_header = self.headers.get("x-litellm-timeout")
             server.payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             if server.delay:
                 time.sleep(server.delay)
