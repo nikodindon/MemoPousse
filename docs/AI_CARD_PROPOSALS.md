@@ -203,3 +203,13 @@ leur provenance, sans modifier les captures personnelles, H2, l'outbox ou les vo
 Cela ne qualifie pas Qwen réel. Dix appels restent proposés, zéro consommé, empreintes
 et journal inchangés. Pas de fusion automatique de PR #28 ; audit TalkBack complet
 et autres fournisseurs SAF restent ouverts. Aucun budget historique réaffecté.
+
+## Campagne réelle distincte via LiteLLM — 20 novembre2026
+
+Le propriétaire a ensuite autorisé dix cas synthétiques vers le proxy désigné. Route
+vérifiée : **ERNIE via OpenRouter/Baidu, pas Qwen**. Dix tentatives consommées, aucun
+retry, neuf réponses et un429. Les trois empreintes historiques ci-dessus n'ont pas
+changé ; le budget historiquement proposé du manifeste n'a pas été réécrit. Nouveau
+registre privé distinct. [Méthode et résultats agrégés](CARD_LITELLM_QUALIFICATION.md).
+RecommandationB avec réserves, génération réelle de cartes personnelles non activée.
+L'ancienne campagne Qwen/extraction reste distincte ; aucun nouveau budget Qwen accordé.

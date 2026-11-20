@@ -327,3 +327,16 @@ réaffectation des réserves. Préserver voix privées, H2, anciens journaux et 
 Nouvelle PR obligatoirement en brouillon, aucune fusion automatique, aucun Sprint05/FSRS.
 ADB unauthorized : ne pas installer/contourner ; attendre réautorisation puis utiliser
 instrumentation directe sur bases synthétiques, jamais connectedDebugAndroidTest.
+
+## Qualification cartes LiteLLM — campagne close, budget épuisé
+
+PR#28 fusionnée après accord, main/bd7f622. Une autorisation ultérieure a accordé dix
+inférences synthétiques via LiteLLM4000/openrouter-pool : route vérifiée ERNIE5.5Flash
+Preview:free/OpenRouter/Baidu, **pas Qwen local**. Dix tentatives consommées sans retry,
+neuf réponses et un429. Lire CARD_LITELLM_QUALIFICATION. Prompt/cards-1, schéma et
+manifeste historiques inchangés ; résultats/journaux réels privés sous artifacts, jamais
+Git. Ne pas relancer un cas raté, vider le registre ou réutiliser un autre dossier pour
+récupérer un budget. Aucun appel restant, aucun budget Qwen rouvert. STT24/24 et8/20 et
+historiques d'extraction intacts. Aucun05/FSRS, activation personnelle ni fusion de PR
+automatique. Le mode transport single_attempt est explicite et désactivé par défaut ;
+les réglages personnels LiteLLM ne sont jamais modifiés par le runner.

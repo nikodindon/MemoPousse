@@ -1,3 +1,29 @@
+# Qualification cartes LiteLLM — 20 novembre 2026
+
+Sprint04B-2 fusionné en main bd7f622 (PR#28). Campagne distincte autorisée par le
+propriétaire : dix tentatives synthétiques via LiteLLM4000/openrouter-pool, réellement
+routées OpenRouter/Baidu ERNIE5.5FlashPreview:free, **pas Qwen**. Budget10/10 épuisé,
+sans retry ni réparation ; neuf réponses200 et un429 (injection non évaluée).
+Prompt/cards-1, schéma et manifeste préenregistrés inchangés. Timeout cloud120s annoncé
+avant génération, en-tête zéro retry confirmé dans le code LiteLLM installé.
+
+Neuf réponses structurées/citations valides ; huit cas respectent leurs assertions
+quantitatives/gardeJ. Revue indépendante A–I : cinq des huit réponses pédagogiques
+évaluables acceptables, trois à corriger/rejeter ; le429 n'est pas un succès.
+J : modification après envoi, publication tardive refusée, STALE et zéro proposition.
+**B — pilote possible avec réserves**, aucune activation personnelle autorisée.
+[Prévol/méthode/agrégats](CARD_LITELLM_QUALIFICATION.md). Sorties détaillées privées hors Git.
+
+Runner isolé, registre durable append-only/anti-rejeu et arrêt au changement de route/
+coût, observabilité bornée facultative dans l'adaptateur existant ; défaut production
+inchangé. 261 backend réussis/19 opt-in ignorés, Ruff conforme. Aucun téléphone, STT,
+Qwen réel, service personnel, clé ou configuration de production modifié. Anciennes
+voix et journaux conservés ; STT24/24 et8/20, extraction historique inchangée.
+Ne pas relancer ni commencer05. Branche test/cards-litellm-qualification, PR à examiner,
+aucune fusion automatique ; cette qualification ERNIE ne rouvre pas un budget Qwen.
+
+---
+
 # PR #28 — validation physique acquise, 20 novembre 2026
 
 Téléphone autorisé/déverrouillé, migration réelle propriétaire Room5→6 préservée par
