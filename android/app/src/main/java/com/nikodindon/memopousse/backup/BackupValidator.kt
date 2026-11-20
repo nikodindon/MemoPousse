@@ -50,8 +50,6 @@ object BackupValidator {
             check(entry.model.isNotBlank() && entry.model.length <= 200 && entry.promptVersion.isNotBlank() && entry.promptVersion.length <= 100)
             text(entry.model); text(entry.promptVersion); text(entry.evidence); date(entry.acceptedAt)
             check(entry.humanModified == (card.origin == "AI_EDITED"))
-            check(entry.providerKind in setOf("self_hosted", "cloud"))
-            check(entry.providerKind in setOf("self_hosted", "cloud"))
             val length = source.originalText.codePointCount(0, source.originalText.length)
             check(entry.sourceStart >= 0 && entry.sourceEnd > entry.sourceStart && entry.sourceEnd <= length && entry.evidence.codePointCount(0, entry.evidence.length) <= 2000)
             check(source.originalText.substring(source.originalText.offsetByCodePoints(0, entry.sourceStart), source.originalText.offsetByCodePoints(0, entry.sourceEnd)) == entry.evidence)

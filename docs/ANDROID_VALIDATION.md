@@ -869,3 +869,9 @@ Contrôles sans appareil : 89 tests JVM réussis ; schéma6 généré, précontr
 conforme sur données synthétiques ; 253 tests backend réussis/19 opt-in ignorés et
 Docker fictif isolé terminé code0. Ils ne remplacent ni la migration Room réelle ni
 l'inspection UI. Aucune donnée personnelle Android lue/exportée depuis unauthorized.
+
+Lint debug/release et assemblages debug/release/AndroidTest réussis en local ; 89 JVM
+sans échec. Zéro erreur Lint, 21 avertissements (dépendances/pluriels/dictionnaire).
+Dernier nettoyage de validations identiques revérifié par une passe Gradle distincte ;
+résultat final et six checks suivis sur PR #28. Le runner physique refuse effectivement
+unauthorized avant création de backend/worker : aucun nouveau test Room/UI exécuté.

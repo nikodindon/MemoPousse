@@ -635,3 +635,11 @@ terminé code0, ressources de test nettoyées. Précontrôle SQL5→6 conforme a
 Room6, sans prétendre à un test instrumenté. Sept tests Room de propositions et
 parcours SAFv2/API/quiz prêts mais non exécutés sur téléphone unauthorized. Ancien
 inventaire privé vérifié : quatre voix et deux journaux inchangés, zéro appel live.
+
+Build complet observé avant le dernier nettoyage sans changement de règle : JVM89,
+Lint debug/release sans erreur et APK debug/release/instrumenté compilés (Gradle
+BUILD SUCCESSFUL). Vingt et un avertissements Lint de dépendances/pluriels/dictionnaire,
+aucune baseline ajoutée. Dernier nettoyage : suppression de deux validations
+strictement dupliquées et arrêt garanti des processus du banc après déconnexion USB ;
+une nouvelle passe Gradle vérifie les artefacts correspondants. [PR #28](https://github.com/nikodindon/MemoPousse/pull/28)
+publiée en brouillon ; résultats CI du HEAD final suivis sur cette PR.

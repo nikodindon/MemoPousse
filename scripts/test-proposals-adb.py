@@ -60,9 +60,14 @@ def main():
                 raise RuntimeError("Physical proposal fixture failed")
             print("PASS: synthetic capture/sync/verification/proposals/edit/accept/reject/quiz/backup/restore/idempotence")
         finally:
-            if reversed_port:adb("reverse","--remove",f"tcp:{port}")
+            # A USB disconnect must not skip termination of our isolated host processes.
+            try:
+                if reversed_port:adb("reverse","--remove",f"tcp:{port}")
+            except (RuntimeError, subprocess.TimeoutExpired):
+                print("Temporary ADB reverse cleanup pending reconnection")
             try:adb("shell","run-as",PACKAGE,"rm","-f","files/proposal-e2e-token")
-            except RuntimeError:pass
+            except (RuntimeError, subprocess.TimeoutExpired):
+                print("Synthetic E2E token file cleanup pending reconnection")
             for process in reversed(processes):
                 process.terminate()
                 try:process.wait(timeout=10)
