@@ -3,6 +3,7 @@ package com.nikodindon.memopousse.backup
 import com.nikodindon.memopousse.domain.CaptureRules
 import com.nikodindon.memopousse.review.*
 import java.util.UUID
+import com.nikodindon.memopousse.proposals.ProposalRules
 
 object BackupValidator {
     private fun check(value: Boolean) { if (!value) throw BackupFailure("INVALID") }
@@ -19,6 +20,10 @@ object BackupValidator {
         return map
     }
     fun validate(p: BackupPayload) {
+        check(p.formatVersion in 1..2)
+        if (p.formatVersion == 1) check(p.provenance.isEmpty())
+        val provenance = unique(p.provenance, BackupLimits.CARDS) { it.cardId }
+        check(p.provenance.map { it.proposalId }.toSet().size == p.provenance.size)
         val captures = unique(p.captures, BackupLimits.CAPTURES) { it.id }
         val cards = unique(p.cards, BackupLimits.CARDS) { it.id }
         val sessions = unique(p.sessions, BackupLimits.SESSIONS) { it.id }
@@ -29,9 +34,25 @@ object BackupValidator {
             check(it.language.matches(Regex("[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8}){0,3}")))
         }
         cards.values.forEach {
-            check(it.captureId in captures && it.id != it.captureId && it.origin == "MANUAL")
+            check(it.captureId in captures && it.id != it.captureId && it.origin in (if (p.formatVersion == 1) setOf("MANUAL") else setOf("MANUAL", "AI_ACCEPTED", "AI_EDITED")))
             check(ReviewRules.valid(it.question, it.answer)); text(it.question); text(it.answer)
             check(it.revision > 0); date(it.createdAt); date(it.modifiedAt); check(it.modifiedAt >= it.createdAt)
+        }
+        for (card in cards.values) check((card.origin == "MANUAL") == (card.id !in provenance))
+        for (entry in provenance.values) {
+            val card = cards[entry.cardId] ?: throw BackupFailure("INVALID")
+            val source = captures.getValue(card.captureId)
+            listOf(entry.proposalId, entry.requestId, entry.resultId, entry.extractionJobId, entry.extractionRunId).forEach(::uuid)
+            listOf(entry.sourceHash, entry.knowledgeHash, entry.providerFingerprint, entry.extractionFingerprint).forEach { check(it.matches(Regex("[a-f0-9]{64}"))) }
+            check(entry.sourceHash == ProposalRules.hash(source.originalText))
+            check(entry.providerKind in setOf("self_hosted", "cloud"))
+            check(entry.resultRevision > 0 && entry.sourceRevision > 0 && entry.schemaVersion == 1)
+            check(entry.model.isNotBlank() && entry.model.length <= 200 && entry.promptVersion.isNotBlank() && entry.promptVersion.length <= 100)
+            text(entry.model); text(entry.promptVersion); text(entry.evidence); date(entry.acceptedAt)
+            check(entry.humanModified == (card.origin == "AI_EDITED"))
+            val length = source.originalText.codePointCount(0, source.originalText.length)
+            check(entry.sourceStart >= 0 && entry.sourceEnd > entry.sourceStart && entry.sourceEnd <= length && entry.evidence.codePointCount(0, entry.evidence.length) <= 2000)
+            check(source.originalText.substring(source.originalText.offsetByCodePoints(0, entry.sourceStart), source.originalText.offsetByCodePoints(0, entry.sourceEnd)) == entry.evidence)
         }
         check(sessions.values.count { it.state == "ACTIVE" } <= 1)
         sessions.values.forEach {

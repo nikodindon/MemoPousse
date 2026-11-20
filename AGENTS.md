@@ -310,3 +310,20 @@ des budgets 03B 24/24 et 03C 8/20 ; H2 et quatre audios préservés. Ne pas comm
 ## Instruction prioritaire Sprint 04B-1 — sauvegarde locale
 
 Sprint explicitement autorisé après fusion #26/main 9477829. Sauvegarde portable JSON v1 des captures visibles et quatre tables pédagogiques, SAF explicite, preview/confirmation et restauration transactionnelle idempotente sans écrasement. Room5 et backend inchangés, captures nouvelles LOCAL_ONLY sans outbox. Aucun média/secret/config réseau/tombstone exporté, aucune transmission. Lire docs/BACKUP_RESTORE.md. Tests sur bases isolées, jamais vider la vraie base. Quatre voix privées/H2 préservées ; budgets 03B24/24 et 03C8/20 inchangés, aucun appel modèle. PR de 04B-1 obligatoirement en brouillon pour examen ; aucune fusion automatique, FSRS ou génération IA.
+
+## Instruction courante prioritaire — Sprint 04B-2
+
+Les PR #25/#26/#27 sont fusionnées après accord du propriétaire ; leurs anciennes
+consignes de brouillon sont historiques. Base main369d755. Sprint04B-2 autorisé :
+propositions IA uniquement sur knowledge user_verified actuel, consentement distinct,
+validation humaine individuelle, provenance durable et sauvegarde v2 lisant v1.
+Lire docs/AI_CARD_PROPOSALS.md. Room6 / SQLite6, migrations5→6 additives, ancien extract-3
+inchangé. Réutiliser adaptateur/worker IA et slot exclusif, ne pas créer un agent.
+
+**Aucun budget live Qwen/cards autorisé** : faux fournisseurs uniquement. Les dix
+appels du manifeste sont une proposition, ne pas exécuter ni sonder un service personnel.
+Budgets historiques STT24/24 et8/20 intacts. Aucun cloud, Whisper, téléchargement ni
+réaffectation des réserves. Préserver voix privées, H2, anciens journaux et données.
+Nouvelle PR obligatoirement en brouillon, aucune fusion automatique, aucun Sprint05/FSRS.
+ADB unauthorized : ne pas installer/contourner ; attendre réautorisation puis utiliser
+instrumentation directe sur bases synthétiques, jamais connectedDebugAndroidTest.

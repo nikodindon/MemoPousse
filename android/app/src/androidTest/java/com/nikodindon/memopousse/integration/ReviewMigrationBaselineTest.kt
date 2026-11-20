@@ -47,7 +47,7 @@ class ReviewMigrationBaselineTest {
         val prefs = context.getSharedPreferences("review-04a-migration-proof", Context.MODE_PRIVATE)
         SQLiteDatabase.openDatabase(context.getDatabasePath("memopousse.db").path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             if (phase == "closure-before" || phase == "closure-after") {
-                assertEquals(5, db.version)
+                assertEquals(InstrumentationRegistry.getArguments().getString("expected_version")?.toInt() ?: 6, db.version)
                 val id = checkNotNull(InstrumentationRegistry.getArguments().getString("review_closure_id"))
                 java.util.UUID.fromString(id)
                 val key = "closure:$id"

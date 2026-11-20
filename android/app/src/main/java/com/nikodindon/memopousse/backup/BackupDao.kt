@@ -4,9 +4,19 @@ import androidx.room.Dao
 import androidx.room.Query
 import com.nikodindon.memopousse.data.RawCapture
 import com.nikodindon.memopousse.review.*
+import com.nikodindon.memopousse.proposals.CardProvenance
 
 @Dao
 interface BackupDao {
+    @Query("SELECT p.* FROM review_card_provenance p JOIN review_cards c ON c.id=p.cardId JOIN captures s ON s.id=c.captureId WHERE s.deleted=0 ORDER BY p.cardId LIMIT :limit")
+    suspend fun provenance(limit: Int): List<CardProvenance>
+    @Query("SELECT * FROM review_card_provenance WHERE cardId IN (:ids)") suspend fun findProvenance(ids: List<String>): List<CardProvenance>
+    @Query("SELECT * FROM review_card_provenance WHERE proposalId IN (:ids)") suspend fun findAcceptedProposals(ids: List<String>): List<CardProvenance>
+
+    @Query("SELECT COALESCE(SUM(LENGTH(CAST(p.evidence AS BLOB))+LENGTH(CAST(p.model AS BLOB))+LENGTH(CAST(p.promptVersion AS BLOB))),0) FROM review_card_provenance p JOIN review_cards c ON c.id=p.cardId JOIN captures s ON c.captureId=s.id WHERE s.deleted=0")
+    suspend fun provenanceBytes(): Long
+    @Query("SELECT COALESCE(SUM(LENGTH(CAST(evidence AS BLOB))+LENGTH(CAST(model AS BLOB))+LENGTH(CAST(promptVersion AS BLOB))),0) FROM review_card_provenance WHERE cardId IN (:ids)")
+    suspend fun matchingProvenanceBytes(ids: List<String>): Long
     // Refuse oversized text before Room materializes a large list of strings.
     @Query("SELECT COALESCE(SUM(n),0) FROM (SELECT LENGTH(CAST(originalText AS BLOB)) AS n FROM captures WHERE deleted=0 ORDER BY id LIMIT :limit)")
     suspend fun captureTextBytes(limit: Int): Long

@@ -34,7 +34,7 @@ class ReviewPersistenceTest {
     private fun open() {
         db = Room.databaseBuilder(context, CaptureDatabase::class.java, name).addMigrations(
             CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3,
-            CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5).build()
+            CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6).build()
         captures = CaptureRepository(db)
         repo = ReviewRepository(db) { 1000L }
     }
@@ -276,7 +276,7 @@ class ReviewPersistenceTest {
         val snapshots = mutableListOf<Map<String, String?>>()
         context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { old ->
             val entities = schema.getJSONArray("entities")
-            val captureId = uuid()
+            val captureId = uuid(); val cardId = uuid(); val sessionId = uuid(); val stepId = uuid()
             for (i in 0 until entities.length()) {
                 val e = entities.getJSONObject(i); val table = e.getString("tableName")
                 old.execSQL(e.getString("createSql").replace("\${TABLE_NAME}", table))
@@ -291,6 +291,10 @@ class ReviewPersistenceTest {
                 when (table) {
                     "captures" -> { values.put("originalText", "  Ancienne source 🌱\n"); values.put("language", "fr"); if (version >= 2) { values.put("syncState", "PENDING"); values.put("remoteRevision", 2) } }
                     "sync_outbox" -> { values.remove("id"); values.put("captureId", captureId); values.put("kind", "CREATE") }
+                    "review_cards" -> { values.put("id", cardId); values.put("captureId", captureId); values.put("question", "Ancienne question"); values.put("answer", "Ancienne réponse"); values.put("revision", 1); values.put("origin", "MANUAL") }
+                    "review_sessions" -> { values.put("id", sessionId); values.put("state", "COMPLETE") }
+                    "review_steps" -> { values.put("id", stepId); values.put("sessionId", sessionId); values.put("cardId", cardId); values.put("cardRevision", 1); values.put("revealed", 1); values.put("state", "GRADED") }
+                    "review_events" -> { values.put("id", stepId); values.put("sessionId", sessionId); values.put("cardId", cardId); values.put("cardRevision", 1); values.put("sequence", 1); values.put("rating", 3); values.put("question", "Ancienne question"); values.put("answer", "Ancienne réponse") }
                     "audio_drafts" -> { values.put("captureId", captureId); values.put("state", "APPROVED"); values.put("receivedText", "Brut"); values.put("editedText", "Correction 日本") }
                 }
                 old.insertOrThrow(table, null, values)
@@ -321,7 +325,7 @@ class ReviewPersistenceTest {
         val expected = oldDatabase(version)
         open()
         val migrated = db.openHelper.writableDatabase
-        assertEquals(5, migrated.version)
+        assertEquals(6, migrated.version)
         for (row in expected) {
             val table = row.getValue("__table")!!
             val key = if (table == "sync_outbox") "captureId" else "id"
@@ -331,6 +335,15 @@ class ReviewPersistenceTest {
             }
         }
     }
-    @Test fun migration4To5PreservesEveryLegacyColumnAndConfigurations() = runBlocking { assertMigration(4); assertEquals(0, db.reviews().count("").first()) }
-    @Test fun migration1To5PreservesOriginalSource() = runBlocking { assertMigration(1); assertEquals(0, db.reviews().count("").first()) }
+    @Test fun migration4To6PreservesEveryLegacyColumnAndConfigurations() = runBlocking { assertMigration(4); assertEquals(0, db.reviews().count("").first()) }
+    @Test fun migration1To6PreservesOriginalSource() = runBlocking { assertMigration(1); assertEquals(0, db.reviews().count("").first()) }
+    @Test fun migration5To6PreservesCardsEventsAudioOutboxAndConfiguration() = runBlocking {
+        assertMigration(5)
+        assertEquals(1, db.reviews().count("").first())
+        assertEquals(1, db.reviews().statistics(0, Long.MAX_VALUE).first().events)
+        assertEquals("MANUAL", db.reviews().candidates(false).single().origin)
+        assertEquals(0, db.backups().provenance(100).size)
+        assertTrue(db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { !it.moveToFirst() })
+    }
+
 }

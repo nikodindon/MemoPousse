@@ -51,15 +51,15 @@ class BackupFormatTest {
     @Test fun excludesEveryNonPortableFieldByExactWhitelists() {
         val root = JSONObject(String(BackupFormat.bytes(fixture())))
         val payload = root.getJSONObject("payload")
-        assertEquals(setOf("captures", "review_cards", "review_sessions", "review_steps", "review_events"), payload.keys().asSequence().toSet())
+        assertEquals(setOf("captures", "review_cards", "review_sessions", "review_steps", "review_events", "review_card_provenance"), payload.keys().asSequence().toSet())
         assertEquals(setOf("id", "original_text", "created_at", "language"), payload.getJSONArray("captures").getJSONObject(0).keys().asSequence().toSet())
         for (field in listOf("encryptedToken", "serverUrl", "syncState", "sync_outbox", "tombstones", "audio_drafts", "receivedText", "credentials", "providerUrl", "budgets")) {
             assertFalse(String(BackupFormat.bytes(fixture())).contains(field))
         }
     }
     @Test fun rejectsVersionAndMissingOrUnknownFields() {
-        rejected("UNSUPPORTED") { read(mutate { it.put("schema_version", 2) }) }
-        rejected("UNSUPPORTED") { read(mutate { it.put("application_schema_version", 6) }) }
+        rejected("UNSUPPORTED") { read(mutate { it.put("schema_version", 3) }) }
+        rejected("UNSUPPORTED") { read(mutate { it.put("application_schema_version", 7) }) }
         rejected("INVALID") { read(mutate { it.remove("created_at") }) }
         rejected("INVALID") { read(mutate { it.put("secret", "not allowed") }) }
         rejected("INVALID") { read(mutate { it.getJSONObject("payload").getJSONArray("captures").getJSONObject(0).put("server_url", "https://private.invalid") }) }

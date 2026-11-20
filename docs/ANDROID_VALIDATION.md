@@ -1,3 +1,97 @@
+# PR #28 — validation physique finale, 20 novembre 2026
+
+ADB `0N14A16I24104423` en état device, téléphone RMX3834 Android15 déverrouillé.
+HEAD examiné 3ff98271400a0d48b1ffc130586ba61ea445aa80 confirmé, checkout propre
+avant corrections du banc. Installation debug0.7.0 et testAPK avec `adb install -r`,
+sans désinstallation, pm clear, remplacement de base ou changement système global.
+Aucun code de production/backend modifié pendant cette validation.
+
+## Préservation sur appareil
+
+Nouvelle référence privée closure-before avant installation, identifiant
+804b2c00-5420-4aef-936a-12aa235d3d21, conservée sur le téléphone sans exporter de lignes.
+Comparaison closure-after réussie après migration réelle Room5→6, après premier E2E
+et après toute la suite finale. Empreintes identiques pour captures (dont H2), cartes,
+événements, étapes, sessions, outbox, configuration, brouillons audio et fichiers audio.
+Les schémas historiques ne sont pas réécrits. Les quatre copies vocales hôtes et les
+deux registres historiques sont également vérifiés identiques à leur inventaire privé.
+Les empreintes détaillées, bases, contenus, voix et images restent hors Git.
+
+## Room et non-régression
+
+Suite finale : **OK (83 tests), 74 actifs réussis et 9 opt-in ignorés**, zéro échec.
+Cela comprend 40 tests Room cartes/révisions/propositions/sauvegardes : les sept tests
+ProposalPersistenceTest demandés et un huitième ajouté, 23 ReviewPersistenceTest et
+neuf BackupPersistenceTest. Les autres tests historiques audio/sync/accessibilité
+restent actifs ; les tests nécessitant un opt-in sont exécutés séparément ci-dessous.
+
+- Migrations réelles 5→6, 4→6 et 1→6 sur bases synthétiques, validation du schéma par
+  Room, colonnes/données historiques comparées et foreign_key_check vide.
+- Carte/provenance atomiques, double acceptation concurrente/idempotente, correction
+  conservée après actualisation, rejet bloquant l'acceptation, révision de source ou
+  serveur changée refusée, suppression logique et absence de résurrection.
+- Édition après acceptation : origine AI_EDITED et provenance marquée, anciens événements
+  et contenus évalués intacts. SQL en échec : rollback carte/provenance/décision.
+- Archive v1 figée réellement restaurée deux fois ; cartes manuelles inchangées.
+- Archive v2 des deux origines AI_ACCEPTED/AI_EDITED avec provenance identique ; propositions
+  rejetées/en attente exclues, aucune configuration/consentement restauré, nouvelles
+  captures LOCAL_ONLY sans outbox, réimport sans doublon, collisions divergentes refusées.
+- Nouveau test : trigger SQL refusant la provenance pendant restauration ; zéro objet
+  restant dans la base cible après rollback. Refus mémoire de 18 millions d'octets
+  et anciens tests de rollback/import/concurrence toujours réussis.
+
+## Parcours réel et SAF
+
+`/tmp/memopousse-validation-venv/bin/python scripts/test-proposals-adb.py 0N14A16I24104423`
+a terminé PASS avec ProposalPhoneTest.verifiedKnowledgeToRestorableAcceptedCard.
+API/worker et token temporaires, loopback/ADB reverse dédié, bases source/cible
+synthétiques nommées par UUID. Adaptateurs FakeExtraction/FakeCards en mémoire :
+aucune connexion au fournisseur affiché `synthetic-card-fixture`/127.0.0.1:1.
+La configuration personnelle n'est jamais utilisée ni remplacée.
+
+Capture synthétique créée et synchronisée, extraction simulée, vérification via UI,
+consentement cartes distinct et identité du fournisseur, deux propositions reçues,
+question corrigée au clavier/sauvegardée, Activity recréée, une carte acceptée,
+seconde proposition rejetée. Provenance consultée dans le détail, quiz avec réponse
+absente avant révélation, autoévaluation et événement unique. CreateDocument/OpenDocument
+réels, exportv2 avec une seule carte acceptée, prévisualisation cible vide sans écriture,
+confirmation, restauration équivalente par hash canonique, deuxième import zéro ajout,
+événement conservé, captures LOCAL_ONLY sans outbox. Les contrôles Room couvrent aussi
+l'acceptation répétée et les éditions après acceptation.
+
+BackupSafTest.realSafRoundTripOnIsolatedDatabases, opt-in backup_saf=true : **OK (1 test)**.
+Annulation export/import/confirmation, rotation, document invalide, conflit, empreinte,
+réimport, quiz restauré et réouverture Room réussis avec le fournisseur SAF local.
+Seuls les documents synthétiques créés par ces tests sont supprimés via leurs URI.
+Bases de test, token, reverse et processus temporaires nettoyés ; l'application normale
+est rouverte (am start Status:ok). Aucun nettoyage de notes, H2 ou voix du propriétaire.
+
+## Revue visuelle et limites
+
+Écrans réels de production injectés avec dépendances synthétiques. Clair/sombre et
+fontScale1.3 limités à leur composition, sans changer les préférences globales.
+Dix images synthétiques inspectées en privé : consentement, identité fournisseur,
+question éditable/clavier, décisions, provenance, quiz masqué/révélé et états
+attente/obsolescence/erreur. Texte lisible et défilement possible ; cibles applicatives
+contrôlées à au moins48dp, libellés accessibles, retour clavier et recréation d'Activity.
+La question corrigée persiste après fermeture du clavier et recréation, sans acceptation
+automatique. Les états d'erreur/attente/obsolescence de la revue UI sont injectés par
+un client simulé, pas produits par un incident d'un service personnel.
+
+Deux incidents du banc ont été corrigés sans retirer d'assertion : sélection du titre
+d'un dialogue au lieu de son bouton ; action lancée avant activation après une réponse
+asynchrone. Le ciblage exige un ancêtre cliquable/actif et attend la persistance Room.
+Aucun défaut de production n'a été découvert. Le contrôle TalkBack complet, autres
+fournisseurs SAF, très grands textes de consentement et génération Qwen réelle ne
+sont pas qualifiés par ces essais. La revue visuelle Codex ne vaut pas audit humain
+complet d'accessibilité. Aucun réglage de volume, thème système ou réseau modifié.
+
+Aucun appel Whisper/Qwen/LiteLLM/cloud. Budgets03B24/24,03C8/20 inchangés ; qualification
+cartes0/10, budget seulement proposé. Empreintes prompt/schéma/manifeste et journal
+neuf vide vérifiés inchangés. PR #28 en brouillon, aucune fusion, aucun Sprint05.
+
+---
+
 # Sprint 04B-1 — validation physique finale de PR #27, 19 novembre 2026
 
 Le téléphone `0N14A16I24104423` (RMX3834, Android 15) est revenu autorisé et
@@ -838,3 +932,40 @@ fallbacks conservés et noms ressemblants non modifiés), puis est validé par l
 checks du nouveau HEAD. Source du format :
 [configuration officielle des runners](https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/configure-apt-sources.sh),
 [incident mainteneur](https://github.com/actions/runner-images/issues/14594).
+
+## Sprint 04B-2 — état initial avant la validation complémentaire du 20 novembre 2026
+
+Appareil prévu 0N14A16I24104423. Baseline de préservation Room5 enregistré avant
+modification (phase closure-before, identifiant privé c401cba7-d6b4-45dd-a2cd-687b5681219a).
+Le téléphone est ensuite passé à **unauthorized**. Aucun nouvel APK installé ; aucune
+migration réelle du propriétaire exécutée. Réautorisation USB demandée, aucun verrou
+contourné, paramètre global changé, pm clear ou désinstallation effectué.
+
+Ne pas revendiquer de validation physique Room6, migration5→6/1→6, UI de propositions,
+quiz IA ou SAF v2 à ce stade. Bancs prêts : ProposalPersistenceTest, migrations enrichies
+ReviewPersistenceTest et ProposalPhoneTest opt-in. `scripts/test-proposals-adb.py SERIAL`
+lance exclusivement une API/worker fictifs loopback et des bases synthétiques, jamais
+Qwen/STT/cloud ; nécessite l'appareil autorisé/déverrouillé et les APK de test à jour.
+
+Parcours prévu : capture synthétique synchronisée vers backend isolé, extraction
+fictive, vérification humaine via UI, consentement cartes distinct, deux propositions,
+édition/acceptation une/rejet autre, Activity recréée, quiz/événement, SAF v2 puis
+restauration dans une autre base et réimport sans doublon. Aucun remplacement de la
+configuration personnelle. Contrôle closure-after et inventaire privé à comparer
+après installation avant toute conclusion de préservation physique.
+
+Les quatre voix et journaux historiques restent privés, sans suppression autorisée.
+Budgets03B24/24 et03C8/20 inchangés ; aucune inférence réelle nouvelle. Les résultats
+physiques des anciens sprints restent des preuves historiques, pas celles du nouveau
+code. TalkBack complet reste non réalisé.
+
+Contrôles sans appareil : 89 tests JVM réussis ; schéma6 généré, précontrôle SQL5→6
+conforme sur données synthétiques ; 253 tests backend réussis/19 opt-in ignorés et
+Docker fictif isolé terminé code0. Ils ne remplacent ni la migration Room réelle ni
+l'inspection UI. Aucune donnée personnelle Android lue/exportée depuis unauthorized.
+
+Lint debug/release et assemblages debug/release/AndroidTest réussis en local ; 89 JVM
+sans échec. Zéro erreur Lint, 21 avertissements (dépendances/pluriels/dictionnaire).
+Dernier nettoyage de validations identiques revérifié par une passe Gradle distincte ;
+résultat final et six checks suivis sur PR #28. Le runner physique refuse effectivement
+unauthorized avant création de backend/worker : aucun nouveau test Room/UI exécuté.

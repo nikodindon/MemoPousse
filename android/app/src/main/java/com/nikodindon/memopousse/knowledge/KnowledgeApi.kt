@@ -1,6 +1,7 @@
 package com.nikodindon.memopousse.knowledge
 
 import com.nikodindon.memopousse.data.RawCapture
+import com.nikodindon.memopousse.proposals.*
 import com.nikodindon.memopousse.sync.*
 import java.net.URI
 import java.security.MessageDigest
@@ -124,6 +125,63 @@ class HttpKnowledgeApi(debug: Boolean, timeoutMs: Int = 10_000) {
     }
     fun delete(auth: Credentials, item: KnowledgeResult) {
         call(auth, "/api/v1/ai/results/${id(item.id)}?revision=${item.revision}", "DELETE", expected = 204)
+    }
+
+    fun cardProvider(auth: Credentials): CardProvider = validate {
+        val value = call(auth, "/api/v1/ai/cards/config")
+        integer(value, "protocol_version", 1, 1)
+        val kind = text(value, "kind", 20)
+        if (kind !in setOf("disabled", "self_hosted", "cloud")) invalid()
+        CardProvider(bool(value, "available"), kind, text(value, "provider_url", 2048, true), text(value, "model", 200, true),
+            fingerprint(value, "provider_fingerprint"), text(value, "prompt_version", 100), bool(value, "private_gateway"))
+    }
+    fun cardRequests(auth: Credentials, source: RawCapture, resultId: String): List<ProposalBatch> = validate {
+        val values = call(auth, "/api/v1/knowledge/${id(resultId)}/card-proposals").getJSONArray("requests")
+        if (values.length() > 10) invalid()
+        (0 until values.length()).map { parseCardBatch(values.getJSONObject(it), source).also { batch -> if (batch.resultId != resultId) invalid() } }
+    }
+    fun requestCards(auth: Credentials, source: RawCapture, request: LocalCardRequest): ProposalBatch = parseCardBatch(
+        call(auth, "/api/v1/knowledge/${id(request.resultId)}/card-proposals", "POST", JSONObject()
+            .put("request_id", id(request.id)).put("result_revision", request.resultRevision).put("source_revision", request.sourceRevision)
+            .put("provider_fingerprint", request.providerFingerprint).put("consent", true).put("remote_consent", request.remoteConsent).put("new_generation", request.newGeneration), 202), source).also { if (it.id != request.id || it.resultId != request.resultId || it.resultRevision != request.resultRevision || it.providerFingerprint != request.providerFingerprint) invalid() }
+    fun cardRequest(auth: Credentials, source: RawCapture, requestId: String): ProposalBatch =
+        parseCardBatch(call(auth, "/api/v1/ai/card-requests/${id(requestId)}"), source).also { if (it.id != requestId) invalid() }
+    private fun parseCardBatch(value: JSONObject, source: RawCapture): ProposalBatch = validate {
+        val requestId = id(text(value, "id", 36))
+        val resultId = id(text(value, "result_id", 36))
+        val resultRevision = integer(value, "result_revision", 1)
+        val sourceRevision = integer(value, "source_revision", 1, Int.MAX_VALUE.toLong()).toInt()
+        val sourceHash = fingerprint(value, "source_hash")
+        if (text(value, "capture_id", 36) != source.id || sourceRevision != source.remoteRevision || sourceHash != ProposalRules.hash(source.originalText)) throw AiProblem(AiFailure.SOURCE_CHANGED)
+        val provider = fingerprint(value, "provider_fingerprint")
+        val providerKind = text(value, "provider_kind", 20)
+        if (providerKind !in setOf("self_hosted", "cloud")) invalid()
+        val knowledge = fingerprint(value, "knowledge_hash")
+        val job = id(text(value, "extraction_job_id", 36)); val run = id(text(value, "extraction_run_id", 36))
+        val extractionProvider = fingerprint(value, "extraction_fingerprint")
+        val model = text(value, "model", 200); val prompt = text(value, "prompt_version", 100)
+        val schema = integer(value, "schema_version", 1, 1).toInt()
+        val state = text(value, "state", 30)
+        if (state !in setOf("QUEUED", "RUNNING", "RETRY_WAIT", "SUCCEEDED", "STALE", "ACTION_REQUIRED")) invalid()
+        val error = text(value, "error_code", 64, true)
+        if (!error.matches(Regex("[A-Z_]*"))) invalid()
+        val rows = value.getJSONArray("proposals")
+        if (rows.length() > 5 || (rows.length() > 0 && state != "SUCCEEDED")) invalid()
+        val proposals = (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            val proposalId = id(text(row, "id", 36))
+            if (text(row, "request_id", 36) != requestId) invalid()
+            val evidence = text(row, "evidence", 2000)
+            val start = integer(row, "source_start", 0, 20000).toInt(); val end = integer(row, "source_end", 1, 20000).toInt()
+            val length = source.originalText.codePointCount(0, source.originalText.length)
+            if (end <= start || end > length || source.originalText.substring(source.originalText.offsetByCodePoints(0, start), source.originalText.offsetByCodePoints(0, end)) != evidence) invalid()
+            val question = text(row, "question", 2000); val answer = text(row, "answer", 2000)
+            if (!com.nikodindon.memopousse.review.ReviewRules.valid(question, answer)) invalid()
+            RemoteProposal(proposalId, question, answer, CardProvenance(ProposalRules.cardId(proposalId), proposalId, requestId, resultId,
+                resultRevision, sourceRevision, sourceHash, knowledge, job, run, extractionProvider, provider, model, prompt, schema, evidence, start, end, providerKind = providerKind))
+        }
+        if (proposals.map { it.id }.toSet().size != proposals.size) invalid()
+        ProposalBatch(requestId, resultId, resultRevision, source.id, state, error, provider, proposals)
     }
 
     private fun parseAnalysis(json: JSONObject, source: RawCapture): CaptureAnalysis = validate {

@@ -4,7 +4,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.ai.config import AISettings
+from app.ai.config import AISettings, flag
 from app.stt.config import STTSettings
 
 
@@ -15,6 +15,7 @@ class Settings:
 
     ai: AISettings = field(default_factory=AISettings)
     stt: STTSettings = field(default_factory=STTSettings)
+    cards_enabled: bool = False
 
     def __post_init__(self):
         if len(self.api_token) < 32 or self.api_token.isspace():
@@ -25,6 +26,7 @@ class Settings:
         return cls(
             ai=AISettings.from_environment(),
             stt=STTSettings.from_environment(),
+            cards_enabled=flag("MEMOPOUSSE_CARDS_ENABLED"),
             api_token=(
                 Path(os.environ["MEMOPOUSSE_API_TOKEN_FILE"]).read_text().strip()
                 if os.environ.get("MEMOPOUSSE_API_TOKEN_FILE")

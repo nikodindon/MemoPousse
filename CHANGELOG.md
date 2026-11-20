@@ -1,3 +1,27 @@
+## Validation physique Sprint 04B-2 — PR #28, 20 novembre 2026
+
+- Android15 : migrations5→6/1→6, propositions simulées vers carte acceptée, quiz et
+  restauration SAFv2 réussis ; 74 instrumentés actifs/neuf opt-in ignorés, deux parcours
+  opt-in réussis séparément. Anciennes données/voix/journaux préservés par empreintes.
+- Banc corrigé : bouton de dialogue et attente asynchrone ; tests enrichis pour
+  AI_ACCEPTED/AI_EDITED, rollback provenance, clair/sombre130%, clavier et états UI.
+- Aucun changement de production ni appel modèle réel. PR en brouillon ; budget cartes
+  non autorisé, zéro génération. TalkBack complet et autres SAF non qualifiés.
+
+## Sprint 04B-2 — propositions de cartes IA, en examen
+
+- Prompt distinct memopousse-cards-1 et schéma JSON strict, sources knowledge vérifiées,
+  consentement séparé et génération asynchrone durable réutilisant le transport IA.
+- Quotas persistants, idempotence, leases et invalidation par révision/fournisseur.
+- Android : propositions éditables, rejet/acceptation individuels, provenance durable,
+  aucune carte créée automatiquement ; quiz local inchangé.
+- Migrations additives SQLite5→6/Room5→6 ; archive v2 acceptant les cartes IA/provenance,
+  restauration v1 toujours supportée. Aucun audio/secret/cache de propositions exporté.
+- Tests avec faux fournisseurs ; qualification Qwen proposée mais non autorisée.
+  Validation physique du nouveau parcours en attente de réautorisation ADB.
+
+---
+
 ## Sprint 04B-1 — sauvegarde et restauration locales
 
 - Format pédagogique JSON v1 distinct de CaptureExport, payload canonique SHA-256,

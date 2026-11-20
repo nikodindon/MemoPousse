@@ -34,6 +34,7 @@ def main():
             "MEMOPOUSSE_STT_MODEL": "synthetic-stt",
             "MEMOPOUSSE_STT_TIMEOUT": "15",
             "MEMOPOUSSE_AI_ENABLED": "true",
+            "MEMOPOUSSE_CARDS_ENABLED": "true",
             "MEMOPOUSSE_AI_KIND": "self_hosted",
             "MEMOPOUSSE_AI_URL": "http://fake:8080/v1",
             "MEMOPOUSSE_AI_MODEL": "synthetic",
@@ -261,6 +262,27 @@ if result['state']=='SUCCEEDED':
             )
             assert command(["docker", "wait", prefix + "-worker"]) == "0"
             command(["docker", "exec", api, "python", "-m", "app.ai_health"])
+            card_request = command(["docker", "exec", api, "python", "-c", client + f"""
+result=call('/api/v1/ingestions/{identifier}/analysis')['results'][0]
+review=call('/api/v1/ai/results/'+result['id']+'/review',{{'revision':result['revision'],'action':'verify'}},'POST')
+config=call('/api/v1/ai/cards/config')
+id=str(uuid.uuid4())
+body={{'request_id':id,'result_revision':review['revision'],'source_revision':1,
+      'provider_fingerprint':config['provider_fingerprint'],'consent':True}}
+path='/api/v1/knowledge/'+result['id']+'/card-proposals'
+assert call(path,body)['id']==id and call(path,body)['id']==id
+print(id)
+"""])
+            run(prefix + "-cards", ["--env-file", str(env_file), "--mount",
+                f"type=volume,source={volume},target=/data"], ["python", "-m", "app.ai_worker", "--once"])
+            assert command(["docker", "wait", prefix + "-cards"]) == "0"
+            command(["docker", "exec", api, "python", "-c", client + f"""
+result=call('/api/v1/ai/card-requests/{card_request}')
+assert result['state']=='SUCCEEDED' and len(result['proposals'])==1
+assert result['prompt_version']=='memopousse-cards-1'
+assert result['proposals'][0]['answer']=='47.'
+"""])
+            assert command(["docker", "exec", prefix + "-fake", "cat", "/tmp/calls"]) == "2"
             run(prefix + "-fake-stt", ["--network-alias", "fake-stt", "--mount",
                 f"type=bind,source={ROOT / 'backend/tests/fake_stt.py'},target=/fixtures/fake_stt.py,readonly"],
                 ["python", "/fixtures/fake_stt.py", "--host", "0.0.0.0", "--port", "8081"])

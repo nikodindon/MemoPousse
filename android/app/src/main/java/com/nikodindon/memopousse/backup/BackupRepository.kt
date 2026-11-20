@@ -3,6 +3,7 @@ package com.nikodindon.memopousse.backup
 import androidx.room.withTransaction
 import com.nikodindon.memopousse.data.*
 import com.nikodindon.memopousse.review.*
+import com.nikodindon.memopousse.proposals.CardProvenance
 
 /** Portable whitelisted data only. No scheduler, network client, configuration writes or REPLACE. */
 class BackupRepository(private val db: CaptureDatabase) {
@@ -10,12 +11,12 @@ class BackupRepository(private val db: CaptureDatabase) {
     private fun capture(c: RawCapture) = BackupCapture(c.id, c.originalText, c.createdAt, c.language)
     suspend fun snapshot(): BackupPayload = db.withTransaction {
         val textBytes = dao.captureTextBytes(BackupLimits.CAPTURES + 1) +
-            dao.cardTextBytes(BackupLimits.CARDS + 1) + dao.eventTextBytes(BackupLimits.EVENTS + 1)
+            dao.cardTextBytes(BackupLimits.CARDS + 1) + dao.eventTextBytes(BackupLimits.EVENTS + 1) + dao.provenanceBytes()
         if (textBytes > BackupLimits.BYTES) throw BackupFailure("LIMIT")
         val payload = BackupPayload(
             dao.captures(BackupLimits.CAPTURES + 1).map(::capture),
             dao.cards(BackupLimits.CARDS + 1), dao.sessions(BackupLimits.SESSIONS + 1),
-            dao.steps(BackupLimits.STEPS + 1), dao.events(BackupLimits.EVENTS + 1),
+            dao.steps(BackupLimits.STEPS + 1), dao.events(BackupLimits.EVENTS + 1), dao.provenance(BackupLimits.CARDS + 1),
         )
         BackupValidator.validate(payload)
         payload
@@ -35,7 +36,7 @@ class BackupRepository(private val db: CaptureDatabase) {
     }
     private data class Analysis(
         val plan: BackupPlan, val captures: List<BackupCapture>, val cards: List<ReviewCard>,
-        val sessions: List<ReviewSession>, val steps: List<ReviewStep>, val events: List<ReviewEvent>,
+        val sessions: List<ReviewSession>, val steps: List<ReviewStep>, val events: List<ReviewEvent>, val provenance: List<CardProvenance>,
     )
     private suspend fun analyze(p: BackupPayload): Analysis {
         BackupValidator.validate(p)
@@ -48,6 +49,7 @@ class BackupRepository(private val db: CaptureDatabase) {
         }
         budget(p.captures.map { it.id }, dao::matchingCaptureBytes)
         budget(p.cards.map { it.id }, dao::matchingCardBytes)
+        budget(p.cards.map { it.id }, dao::matchingProvenanceBytes)
         budget(p.cards.map { it.id }) { dao.relatedEventBytes(it, BackupLimits.EVENTS + 1) }
         var conflicts = 0
         var existingCount = 0
@@ -55,6 +57,9 @@ class BackupRepository(private val db: CaptureDatabase) {
         val oldCards = lookup(p.cards.map { it.id }, dao::findCards).associateBy { it.id }
         val oldSessions = lookup(p.sessions.map { it.id }, dao::findSessions).associateBy { it.id }
         val oldSteps = lookup(p.steps.map { it.id }, dao::findSteps).associateBy { it.id }
+        val oldProvenance = lookup(p.provenance.map { it.cardId }, dao::findProvenance).associateBy { it.cardId }
+        val proposalOwners = lookup(p.provenance.map { it.proposalId }, dao::findAcceptedProposals).associateBy { it.proposalId }
+        for (entry in p.provenance) if (proposalOwners[entry.proposalId]?.cardId?.let { it != entry.cardId } == true) conflicts++
         val oldEvents = lookup(p.events.map { it.id }, dao::findEvents).associateBy { it.id }
         fun <T> missing(rows: List<T>, id: (T) -> String, old: Map<String, T>, equal: (T,T) -> Boolean): List<T> = rows.filter { row ->
             val previous = old[id(row)]
@@ -74,6 +79,7 @@ class BackupRepository(private val db: CaptureDatabase) {
         val cards = missing(p.cards, { it.id }, oldCards) { a,b -> a == b }
         val sessions = missing(p.sessions, { it.id }, oldSessions, ::compatible).map(::stopped)
         val steps = missing(p.steps, { it.id }, oldSteps) { a,b -> a == b }
+        val provenance = missing(p.provenance, { it.cardId }, oldProvenance) { a,b -> a == b }
         val events = missing(p.events, { it.id }, oldEvents, ::sameEvent)
         val existingSessionSteps = bounded(p.sessions.map { it.id }, BackupLimits.STEPS, dao::sessionSteps)
         if (existingSessionSteps.size > BackupLimits.STEPS) throw BackupFailure("LIMIT")
@@ -97,9 +103,9 @@ class BackupRepository(private val db: CaptureDatabase) {
             if (cardId in newCards && ordered.map { it.id } != archive.take(ordered.size).map { it.id }) conflicts++
         }
         val activeIds = p.sessions.filter { it.state == "ACTIVE" }.map { it.id }.toSet()
-        return Analysis(BackupPlan(p.counts, captures.size + cards.size + sessions.size + steps.size + events.size,
+        return Analysis(BackupPlan(p.counts, captures.size + cards.size + sessions.size + steps.size + events.size + provenance.size,
             existingCount, conflicts, sessions.count { it.id in activeIds }),
-            captures, cards, sessions, steps, events.sortedBy { it.sequence })
+            captures, cards, sessions, steps, events.sortedBy { it.sequence }, provenance)
     }
     suspend fun preview(p: BackupPayload): BackupPlan = db.withTransaction { analyze(p).plan }
     suspend fun restore(p: BackupPayload): BackupPlan = db.withTransaction {
@@ -107,6 +113,7 @@ class BackupRepository(private val db: CaptureDatabase) {
         if (analysis.plan.conflicts > 0) throw BackupFailure("CONFLICT")
         for (c in analysis.captures) db.captures().insert(RawCapture(c.id, c.originalText, c.createdAt, c.language))
         for (c in analysis.cards) db.reviews().insertCard(c)
+        for (p in analysis.provenance) db.proposals().insertProvenance(p)
         for (s in analysis.sessions) db.reviews().insertSession(s)
         db.reviews().insertSteps(analysis.steps)
         var sequence = db.reviews().nextSequence()

@@ -514,6 +514,12 @@ class AIStore:
                     row["revision"] + 1,
                 ),
             )
+            db.execute(
+                """UPDATE card_requests SET state='STALE',
+                error_code='SOURCE_OR_PROVIDER_CHANGED',
+                lease_token=NULL WHERE result_id=?""",
+                (result_id,),
+            )
             return {
                 "id": result_id,
                 "revision": row["revision"] + 1,
@@ -538,6 +544,17 @@ class AIStore:
                 (result_id,),
             )
             db.execute("DELETE FROM ai_reviews WHERE result_id=?", (result_id,))
+            db.execute(
+                """DELETE FROM card_proposals WHERE request_id IN
+                (SELECT id FROM card_requests WHERE result_id=?)""",
+                (result_id,),
+            )
+            db.execute(
+                """UPDATE card_requests SET state='STALE',
+                error_code='SOURCE_OR_PROVIDER_CHANGED',
+                lease_token=NULL WHERE result_id=?""",
+                (result_id,),
+            )
 
     def metrics(self):
         with self.store.connect() as db:

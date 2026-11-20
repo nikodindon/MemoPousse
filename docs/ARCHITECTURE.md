@@ -126,3 +126,12 @@ bornées pour listes/historique et agrégats pour statistiques. Ni planificateur
 ## Sauvegarde pédagogique 04B-1
 
 Le package Android `backup` sépare format/validation, accès Room transactionnel, plan de conflits et UI/ViewModel SAF. Room reste v5 et le backend SQLite v5 inchangé. Les nouvelles captures restaurées sont LOCAL_ONLY sans outbox ; aucun ordonnanceur ou client réseau dans BackupRepository. Les cinq ensembles forment un snapshot cohérent ; IO externe après libération de la transaction. Détails : [BACKUP_RESTORE](BACKUP_RESTORE.md).
+
+## Évolution 04B-2 — cartes proposées et provenance
+
+SQLite6 ajoute une file de demandes, exécutions, lots et quotas ; worker IA/transport
+supervisé/slot exclusif partagés avec l'extraction. Le prompt d'extraction est inchangé.
+Room6 ajoute cache de demandes, brouillons/décisions et provenance des cartes acceptées.
+Accepter est une transaction locale, pas une synchronisation pédagogique. Archive v2
+portable (v1 lisible). Voir [AI_CARD_PROPOSALS](AI_CARD_PROPOSALS.md) pour états, courses,
+limites distribuées, migrations et sources éligibles.

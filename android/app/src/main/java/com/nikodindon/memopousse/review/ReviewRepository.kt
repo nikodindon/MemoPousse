@@ -33,7 +33,10 @@ class ReviewRepository(val database: CaptureDatabase, private val now: () -> Lon
             check(database.captures().find(old.captureId)?.deleted == false)
             if (old.revision != expectedRevision || old.revision == Long.MAX_VALUE) throw ReviewConflict()
             if (old.question != question || old.answer != answer) {
-                dao.updateCard(old.copy(question = question, answer = answer, revision = old.revision + 1, modifiedAt = now()))
+                val provenance = database.proposals().provenance(id)
+                dao.updateCard(old.copy(question = question, answer = answer, revision = old.revision + 1, modifiedAt = now(),
+                    origin = if (provenance != null) "AI_EDITED" else old.origin))
+                if (provenance != null) database.proposals().updateProvenance(provenance.copy(humanModified = true))
                 // Never attribute a grade to changed content, or reveal a newly edited answer.
                 dao.skipCardSteps(id)
             }

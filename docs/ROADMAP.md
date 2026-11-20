@@ -42,3 +42,11 @@ Corpus humain seulement proposé : consentement, voix japonaise et fichiers manq
 Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
 Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
 humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.
+
+## État 04B-2 — 20 novembre 2026
+
+04B-1 clos après fusion #27 : sauvegarde/restauration pédagogique locale supervisée,
+JSON non chiffré, audio/secrets exclus. 04B-2 : propositions IA et provenance en cours
+d'examen, tests déterministes, qualification physique acquise avec fournisseurs simulés. Qualification réelle Qwen distincte : dix essais proposés, aucun budget accordé.
+Migrations/provenance/backup v2 et parcours avec faux fournisseur validés sur appareil. Aucun FSRS/Sprint05 commencé. La qualification pédagogique réelle
+et les décisions de fusion restent soumises à examen du propriétaire.

@@ -202,3 +202,15 @@ Cartes, sessions et autoévaluations restent strictement locales dans Room v5.
 Aucune route de cartes, synchronisation, génération ou évaluation pédagogique n'est
 ajoutée. API de captures/audio/IA et SQLite serveur v5 inchangés. L'export de captures
 ne contient aucun champ pédagogique. Voir [REVIEW_CARDS](REVIEW_CARDS.md).
+
+## Propositions de cartes (04B-2)
+
+Nouvelles routes authentifiées sous /api/v1 : GET /ai/cards/config ; POST/GET
+/knowledge/{uuid}/card-proposals ; GET /ai/card-requests/{uuid} ; POST
+/ai/card-requests/{uuid}/validate. Révisions et fournisseur exacts, consentement
+spécifique obligatoire, 202 asynchrone, UUID de demande idempotent, sources knowledge
+user_verified uniquement. Contrats HTTP/états/limites dans [AI_CARD_PROPOSALS](AI_CARD_PROPOSALS.md).
+Aucun endpoint de synchronisation de cartes ni changement des routes historiques.
+
+Validation physique du contrat cartes avec API/worker simulés isolés : voir PR #28
+et ANDROID_VALIDATION. Aucun changement de route lors du complément, aucun modèle réel.

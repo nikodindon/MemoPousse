@@ -1,3 +1,48 @@
+# PR #28 — validation physique acquise, 20 novembre 2026
+
+Téléphone autorisé/déverrouillé, migration réelle propriétaire Room5→6 préservée par
+empreintes avant/après. Suite instrumentée finale83 : 74 actifs réussis, neuf opt-in
+ignorés ; huit tests de propositions (sept prévus + un nouveau), migrations5→6/1→6,
+cartes manuelles/historiques, sauvegardesv1/v2, rollback et idempotence réussis.
+Parcours ProposalPhoneTest complet et BackupSafTest opt-in réussis séparément, avec
+API/worker/base source/base cible/token entièrement synthétiques. Revue visuelle des
+composants clair/sombre à130%, clavier/retour, provenance, quiz et états simulés faite.
+Voir [preuves détaillées](ANDROID_VALIDATION.md).
+
+Corrections du banc uniquement : cible de bouton de dialogue et attente d'activation
+asynchrone/persistance. Huitième test : deux origines IA, exclusions des brouillons,
+collision divergente et rollback de provenance. Aucun contrat ni code de production
+modifié. Quatre voix, journaux historiques et toutes les données personnelles comparées
+inchangés. Nettoyage limité aux fixtures, retour à l'application normale.
+
+Aucun appel modèle réel, protocole/cartes0/10 non autorisé et inchangé ; STT24/24 et8/20
+conservés. Qualification technique favorable avec faux fournisseur ; pas de preuve de
+qualité pédagogique réelle Qwen. TalkBack complet/autres SAF non qualifiés, JSON non
+chiffré et SHA-256 sans authenticité. PR #28 reste en brouillon pour examen, sans fusion.
+Les validations JVM/Lint/builds/CI du HEAD de publication sont suivies sur cette PR.
+
+---
+
+# Sprint 04B-2 — implémentation déterministe, 20 novembre 2026
+
+Base main `369d755`, branche `feat/04b2-ai-card-proposals`. La PR #27 est fusionnée :
+les consignes historiques de maintien en brouillon ci-dessous sont closes pour #27.
+La nouvelle PR 04B-2 doit rester **en brouillon, sans fusion automatique**.
+
+Propositions asynchrones sur connaissances personnellement vérifiées uniquement,
+consentement distinct, nouveau prompt cards-1, quotas/leases/publication atomique,
+édition/rejet/acceptation individuels, carte/provenance transactionnelles. Migration
+SQLite 5→6 et Room 5→6 additives, sauvegarde v2 avec lecture v1 conservée.
+Voir [architecture, limites et protocole proposé](AI_CARD_PROPOSALS.md).
+
+Aucun modèle réel appelé ; budgets 03B24/24 et 03C8/20 inchangés. Aucun téléchargement,
+service personnel ou configuration réseau modifié. Téléphone passé à unauthorized
+avant installation : validation physique de Room6 et du nouveau parcours en attente.
+Le baseline privé Room5 est conservé pour une comparaison après réautorisation.
+Ne pas annoncer un sprint entièrement validé sur la seule base de la CI.
+
+---
+
 # PR #27 — validation physique complémentaire, 19 novembre 2026
 
 ADB autorisé et appareil déverrouillé. Neuf tests Room et parcours SAF réel sur bases
@@ -606,3 +651,20 @@ resume/audio_resume et cleanup. API réelle isolée, approbation/capture/sync, r
 idempotence et tombstones vérifiés. Notes préexistantes conservées ; fixtures seules
 nettoyées, serveur/jeton/tunnel temporaires retirés. Aucun modèle Whisper ou Qwen
 appelé : ce succès vérifie le logiciel, pas la fidélité acoustique.
+
+## Contrôles 04B-2 acquis avant publication
+
+253 backend réussis, 19 opt-in ignorés ; 26 nouveaux cas propositions/manifeste.
+Ruff check/format réussis. 89 JVM réussis. Docker isolé avec faux extraction/cartes/STT
+terminé code0, ressources de test nettoyées. Précontrôle SQL5→6 conforme au schéma
+Room6, sans prétendre à un test instrumenté. Sept tests Room de propositions et
+parcours SAFv2/API/quiz prêts mais non exécutés sur téléphone unauthorized. Ancien
+inventaire privé vérifié : quatre voix et deux journaux inchangés, zéro appel live.
+
+Build complet observé avant le dernier nettoyage sans changement de règle : JVM89,
+Lint debug/release sans erreur et APK debug/release/instrumenté compilés (Gradle
+BUILD SUCCESSFUL). Vingt et un avertissements Lint de dépendances/pluriels/dictionnaire,
+aucune baseline ajoutée. Dernier nettoyage : suppression de deux validations
+strictement dupliquées et arrêt garanti des processus du banc après déconnexion USB ;
+une nouvelle passe Gradle vérifie les artefacts correspondants. [PR #28](https://github.com/nikodindon/MemoPousse/pull/28)
+publiée en brouillon ; résultats CI du HEAD final suivis sur cette PR.

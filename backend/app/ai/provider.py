@@ -63,7 +63,9 @@ def permitted(
     return True  # Explicit self-hosted HTTPS, including private/Tailscale destinations.
 
 
-def _request(settings: AISettings, source: str, language: str, repair: bool) -> Completion:
+def _request(
+    settings: AISettings, source: str, language: str, repair: bool, prompt_messages=None
+) -> Completion:
     try:
         url = urlsplit(settings.endpoint())
     except ValueError:
@@ -105,7 +107,9 @@ def _request(settings: AISettings, source: str, language: str, repair: bool) -> 
     connection = PinnedConnection(url.hostname, port, timeout=settings.timeout)
     payload = {
         "model": settings.model,
-        "messages": messages(source, language, repair),
+        "messages": messages(source, language, repair)
+        if prompt_messages is None
+        else prompt_messages,
         "temperature": settings.temperature,
         "max_tokens": settings.max_tokens,
         "stream": False,
@@ -180,9 +184,9 @@ def _request(settings: AISettings, source: str, language: str, repair: bool) -> 
         connection.close()
 
 
-def _child(pipe, settings, source, language, repair):
+def _child(pipe, settings, source, language, repair, prompt_messages=None):
     try:
-        result = _request(settings, source, language, repair)
+        result = _request(settings, source, language, repair, prompt_messages)
         pipe.send(("OK", result))
     except ProviderError as error:
         pipe.send((error.code, None))
@@ -196,13 +200,15 @@ class OpenAIAdapter:
     def __init__(self, settings: AISettings):
         self.settings = settings
 
-    def complete(self, source: str, language: str, repair: bool = False) -> Completion:
+    def complete(
+        self, source: str, language: str, repair: bool = False, *, prompt_messages=None
+    ) -> Completion:
         # A supervised, short-lived I/O process bounds even a blocked system DNS resolver.
         # The HTTP API never starts this process; only the separate durable worker does.
         context = multiprocessing.get_context("spawn")
         reader, writer = context.Pipe(duplex=False)
         child = context.Process(
-            target=_child, args=(writer, self.settings, source, language, repair)
+            target=_child, args=(writer, self.settings, source, language, repair, prompt_messages)
         )
         child.start()
         writer.close()

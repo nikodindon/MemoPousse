@@ -42,6 +42,7 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
     val busy by model.busy.collectAsStateWithLifecycle()
     val error by model.error.collectAsStateWithLifecycle()
     val card by model.card.collectAsStateWithLifecycle()
+    val provenance by model.provenance.collectAsStateWithLifecycle()
     val sourceId by model.sourceId.collectAsStateWithLifecycle()
     val question by model.question.collectAsStateWithLifecycle()
     val answer by model.answer.collectAsStateWithLifecycle()
@@ -102,6 +103,13 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
                     item { Action(R.string.review_edit, !busy) { model.edit(c) } }
                     item { Action(R.string.delete, !busy) { confirmDelete = true } }
                     item { Text(stringResource(R.string.review_history), style = MaterialTheme.typography.titleLarge) }
+                    provenance?.let { origin -> item {
+                        Text(stringResource(R.string.proposal_card_origin))
+                        Text(stringResource(R.string.proposal_provenance, origin.model, origin.promptVersion, origin.resultRevision))
+                        Text(origin.evidence)
+                        Text(stringResource(R.string.proposal_accepted_date, DateFormat.getDateTimeInstance().format(Date(origin.acceptedAt))))
+                        if (origin.humanModified) Text(stringResource(R.string.proposal_card_corrected))
+                    } }
                     if (history.isEmpty()) item { Text(stringResource(R.string.review_never)) }
                     items(history, key = { it.id }) { event ->
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

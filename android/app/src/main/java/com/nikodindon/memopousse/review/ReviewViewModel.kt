@@ -30,6 +30,7 @@ class ReviewViewModel(val repository: ReviewRepository, private val saved: Saved
     val cards = combine(search, limit) { query, size -> query to size }.flatMapLatest { (query, size) -> dao.cards(query, size) }
         .catch { _error.value = true }.stateIn(viewModelScope, sharing, emptyList())
     val count = search.flatMapLatest { dao.count(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, 0)
+    val provenance = cardId.flatMapLatest { repository.database.proposals().observeProvenance(it) }.stateIn(viewModelScope, sharing, null)
     val card = cardId.flatMapLatest { dao.observeCard(it) }.catch { _error.value = true }.stateIn(viewModelScope, sharing, null)
     val history = cardId.combine(limit) { id, size -> id to size }.flatMapLatest { (id, size) -> dao.history(id, size + 1).map { ReviewHistoryPage.from(it, size) } }
         .catch { _error.value = true }.stateIn(viewModelScope, sharing, ReviewHistoryPage(emptyList(), false))
