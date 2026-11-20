@@ -838,3 +838,34 @@ fallbacks conservés et noms ressemblants non modifiés), puis est validé par l
 checks du nouveau HEAD. Source du format :
 [configuration officielle des runners](https://github.com/actions/runner-images/blob/main/images/ubuntu/scripts/build/configure-apt-sources.sh),
 [incident mainteneur](https://github.com/actions/runner-images/issues/14594).
+
+## Sprint 04B-2 — état matériel au 20 novembre 2026
+
+Appareil prévu 0N14A16I24104423. Baseline de préservation Room5 enregistré avant
+modification (phase closure-before, identifiant privé c401cba7-d6b4-45dd-a2cd-687b5681219a).
+Le téléphone est ensuite passé à **unauthorized**. Aucun nouvel APK installé ; aucune
+migration réelle du propriétaire exécutée. Réautorisation USB demandée, aucun verrou
+contourné, paramètre global changé, pm clear ou désinstallation effectué.
+
+Ne pas revendiquer de validation physique Room6, migration5→6/1→6, UI de propositions,
+quiz IA ou SAF v2 à ce stade. Bancs prêts : ProposalPersistenceTest, migrations enrichies
+ReviewPersistenceTest et ProposalPhoneTest opt-in. `scripts/test-proposals-adb.py SERIAL`
+lance exclusivement une API/worker fictifs loopback et des bases synthétiques, jamais
+Qwen/STT/cloud ; nécessite l'appareil autorisé/déverrouillé et les APK de test à jour.
+
+Parcours prévu : capture synthétique synchronisée vers backend isolé, extraction
+fictive, vérification humaine via UI, consentement cartes distinct, deux propositions,
+édition/acceptation une/rejet autre, Activity recréée, quiz/événement, SAF v2 puis
+restauration dans une autre base et réimport sans doublon. Aucun remplacement de la
+configuration personnelle. Contrôle closure-after et inventaire privé à comparer
+après installation avant toute conclusion de préservation physique.
+
+Les quatre voix et journaux historiques restent privés, sans suppression autorisée.
+Budgets03B24/24 et03C8/20 inchangés ; aucune inférence réelle nouvelle. Les résultats
+physiques des anciens sprints restent des preuves historiques, pas celles du nouveau
+code. TalkBack complet reste non réalisé.
+
+Contrôles sans appareil : 89 tests JVM réussis ; schéma6 généré, précontrôle SQL5→6
+conforme sur données synthétiques ; 253 tests backend réussis/19 opt-in ignorés et
+Docker fictif isolé terminé code0. Ils ne remplacent ni la migration Room réelle ni
+l'inspection UI. Aucune donnée personnelle Android lue/exportée depuis unauthorized.

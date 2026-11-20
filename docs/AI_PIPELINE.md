@@ -225,3 +225,12 @@ supplémentaire effectué pendant le Sprint 03. `memopousse-extract-3` inchangé
 Les budgets STT ne réouvrent pas les budgets Qwen épuisés. Le résultat extrait reste
 non vérifié, même quand sa source est une transcription approuvée.
 [Audio](AUDIO_PIPELINE.md), [qualification acoustique non réalisée](WHISPER_QUALIFICATION.md).
+
+## Branche pédagogique 04B-2
+
+Après vérification personnelle explicite d'une knowledge, un consentement distinct
+peut créer une demande cards-1 ; extraction extract-3 reste inchangée. Worker IA partagé,
+propositions durables, aucune carte publiée automatiquement. Corrections/révisions,
+tombstones et changements de fournisseur invalident la publication obsolète.
+[Contrats, quotas et qualification future non autorisée](AI_CARD_PROPOSALS.md).
+Aucune génération réelle nouvelle n'a été exécutée pendant le développement.

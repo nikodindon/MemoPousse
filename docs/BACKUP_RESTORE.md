@@ -184,3 +184,29 @@ pas le format ni le code de restauration. Les données préexistantes sont compa
 par empreintes privées avant/après. Voir ANDROID_VALIDATION pour les incidents,
 preuves et commandes. TalkBack complet et autres fournisseurs SAF non qualifiés.
 La PR reste en brouillon pour examen, même après CI verte.
+
+## Format v2 — cartes IA acceptées (04B-2)
+
+Nouveaux exports : schema_version2, application_schema_version6. Le payload ajoute
+`review_card_provenance`, liste explicite sans configuration réseau ni secret.
+Cartes MANUAL : aucune provenance ; AI_ACCEPTED/AI_EDITED : exactement une provenance
+cohérente, incluant identités/révisions/empreintes/modèle/prompt/citation/date/correction.
+Les demandes, propositions non acceptées et décisions de rejet ne sont pas exportées.
+
+La canonisation et le SHA-256 couvrent ce nouveau payload. Lecture v1/application5
+maintenue avec son contrat historique exact, cartes manuelles uniquement. Aucune
+conversion silencieuse de v1 ; une ancienne application peut refuser v2. Les imports
+restent prévisualisés, transactionnels, idempotents et refusent les collisions de
+contenu/provenance. Les nouvelles captures restent LOCAL_ONLY sans outbox. Aucune
+configuration réseau/consentement restauré. CaptureExport historique inchangé.
+
+Fichier non chiffré, SHA-256 sans preuve d'authenticité, audio/secrets exclus, autres
+fournisseurs SAF et TalkBack complet non qualifiés. Les mesures historiques ci-dessus
+concernent v1 ; ne pas les présenter comme des mesures du nouveau v2. Tests JVM et
+bancs Room v2 préparés séparément ; résultats matériels dans ANDROID_VALIDATION.
+
+Validation v2 acquise : tests JVM fixture v1 figée et réécriture conservant son hash,
+Unicode/provenance v2, orphelins/doublons/correction incohérente refusés. Tests Room
+v2 (rollback acceptation, restauration/provenance, réimport, quiz et v1) compilés dans
+le banc mais non exécutés avant réautorisation ADB. Ne pas assimiler la validation
+SAF v1 de #27 à une validation physique v2.

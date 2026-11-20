@@ -1,3 +1,23 @@
+# Sprint 04B-2 — implémentation déterministe, 20 novembre 2026
+
+Base main `369d755`, branche `feat/04b2-ai-card-proposals`. La PR #27 est fusionnée :
+les consignes historiques de maintien en brouillon ci-dessous sont closes pour #27.
+La nouvelle PR 04B-2 doit rester **en brouillon, sans fusion automatique**.
+
+Propositions asynchrones sur connaissances personnellement vérifiées uniquement,
+consentement distinct, nouveau prompt cards-1, quotas/leases/publication atomique,
+édition/rejet/acceptation individuels, carte/provenance transactionnelles. Migration
+SQLite 5→6 et Room 5→6 additives, sauvegarde v2 avec lecture v1 conservée.
+Voir [architecture, limites et protocole proposé](AI_CARD_PROPOSALS.md).
+
+Aucun modèle réel appelé ; budgets 03B24/24 et 03C8/20 inchangés. Aucun téléchargement,
+service personnel ou configuration réseau modifié. Téléphone passé à unauthorized
+avant installation : validation physique de Room6 et du nouveau parcours en attente.
+Le baseline privé Room5 est conservé pour une comparaison après réautorisation.
+Ne pas annoncer un sprint entièrement validé sur la seule base de la CI.
+
+---
+
 # PR #27 — validation physique complémentaire, 19 novembre 2026
 
 ADB autorisé et appareil déverrouillé. Neuf tests Room et parcours SAF réel sur bases
@@ -606,3 +626,12 @@ resume/audio_resume et cleanup. API réelle isolée, approbation/capture/sync, r
 idempotence et tombstones vérifiés. Notes préexistantes conservées ; fixtures seules
 nettoyées, serveur/jeton/tunnel temporaires retirés. Aucun modèle Whisper ou Qwen
 appelé : ce succès vérifie le logiciel, pas la fidélité acoustique.
+
+## Contrôles 04B-2 acquis avant publication
+
+253 backend réussis, 19 opt-in ignorés ; 26 nouveaux cas propositions/manifeste.
+Ruff check/format réussis. 89 JVM réussis. Docker isolé avec faux extraction/cartes/STT
+terminé code0, ressources de test nettoyées. Précontrôle SQL5→6 conforme au schéma
+Room6, sans prétendre à un test instrumenté. Sept tests Room de propositions et
+parcours SAFv2/API/quiz prêts mais non exécutés sur téléphone unauthorized. Ancien
+inventaire privé vérifié : quatre voix et deux journaux inchangés, zéro appel live.

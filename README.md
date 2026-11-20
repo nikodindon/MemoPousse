@@ -68,12 +68,12 @@ Tout reste sur le téléphone, hors ligne, sans IA ni planificateur. Une autoév
 ne prouve pas une mémorisation. [Fonctionnement et limites](docs/REVIEW_CARDS.md).
 
 **Sauvegarde pédagogique locale (04B-1)** : Paramètres → Sauvegarde et restauration.
-Archive JSON v1 vérifiable des découvertes, cartes, sessions et évaluations ; aperçu,
+Archive JSON v2 (lecture v1 maintenue) vérifiable des découvertes, cartes, sessions et évaluations ; aperçu,
 confirmation et restauration transactionnelle sans écrasement ni envoi réseau.
 Fichier non chiffré, sans audio, secrets ou configuration serveur.
 Voir [format, récupération et limites](docs/BACKUP_RESTORE.md).
 
-Migration Room 4→5 additive ; backend inchangé. Validation et statut de livraison :
+Historique 04A : migration Room 4→5 additive ; backend alors inchangé. Validation :
 [PROGRESS](docs/PROGRESS.md), examen en PR avant fusion.
 
 ## Backend
@@ -205,3 +205,16 @@ Corpus humain seulement proposé : consentement, voix japonaise et fichiers manq
 Nouveau budget **20 proposé, non autorisé, zéro appel exécuté** ; ancien 24/24 inchangé.
 Aucun Qwen/cloud ni activation du microphone. Volume média nul ne bloque pas la parole
 humaine directe. PR #25 reste brouillon ; ne pas fusionner sur la seule CI ni lancer 04.
+
+## Propositions de cartes IA — Sprint 04B-2
+
+Depuis une connaissance **vérifiée par vous**, demander des propositions après un
+consentement distinct, puis modifier/accepter/rejeter chaque question. Aucune carte
+n'entre automatiquement dans les quiz. Provenance consultable et révisions conservées ;
+validation personnelle et citation ne constituent pas une garantie factuelle.
+
+Archive pédagogique v2 incluant les cartes IA acceptées et leur provenance ; anciennes
+archives v1 toujours restaurables. JSON non chiffré, sans audio ni secrets. Room6 et
+backend SQLite6 utilisent des migrations additives. [Contrat et limites](docs/AI_CARD_PROPOSALS.md).
+Développement testé avec fournisseurs simulés ; aucun appel Qwen réel de ce sprint.
+PR en brouillon, validation physique du nouveau parcours encore en attente.

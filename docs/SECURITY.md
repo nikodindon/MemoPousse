@@ -157,3 +157,18 @@ La conservation privée des quatre voix humaines précédentes reste obligatoire
 ## Sauvegardes explicites 04B-1
 
 Le JSON pédagogique est non chiffré : SHA-256 détecte une altération accidentelle mais ne garantit ni authenticité ni confidentialité. SAF est choisi explicitement ; un fournisseur cloud peut synchroniser le document, avertissement affiché. Liste blanche excluant secrets, configuration réseau, chemins, médias, outbox, tombstones, STT/IA et budgets. Les textes eux-mêmes restent sensibles. Import strict borné, preview sans mutation, collisions refusées, confirmation puis transaction avec rollback ; aucun réseau activé. Voir [BACKUP_RESTORE](BACKUP_RESTORE.md).
+
+## Propositions de cartes — 04B-2
+
+Le consentement d'extraction n'autorise pas la génération de cartes. Action explicite
+par connaissance vérifiée, destination/modèle affichés, accord distant supplémentaire
+pour le cloud. Cards désactivé par défaut. Pas de fournisseur choisi par le contenu,
+pas d'outil LLM, secret/payload/réponse brute journalisé, ni nouveau cloud implicite.
+Transport IA existant conservé : TLS, origine, DNS rebinding, métadonnées interdites,
+redirections interdites, taille et timeout bornés. Quotas et tentatives persistants.
+
+La carte et sa provenance sont locales, acceptées individuellement. Une citation
+exacte n'est pas une preuve logique/factuelle. Les courses HTTP/Room ne sont pas une
+transaction distribuée ; les limites et l'invalidation sont documentées dans
+AI_CARD_PROPOSALS. Sauvegarde v2 sans URL, clés, cache de propositions ni audio,
+non chiffrée et sans garantie d'authenticité par son SHA-256.

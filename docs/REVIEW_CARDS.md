@@ -155,3 +155,14 @@ sa référence. La preuve des tables et fichiers privés est calculée sur le t�
 sans exporter leurs contenus. Les variantes visuelles opt-in utilisent uniquement les
 cartes de la fixture et peuvent augmenter la densité de police dans la composition
 de test, sans changer le réglage global Android.
+
+## Cartes issues de propositions IA — 04B-2
+
+Origines MANUAL, AI_ACCEPTED et AI_EDITED. Chaque carte IA a une provenance persistante,
+consultable dans son détail. Accepter/modifier est une décision humaine individuelle ;
+une proposition seule reste exclue des quiz. Une édition ultérieure marque AI_EDITED,
+sans modifier les anciens événements. Les quiz et statistiques restent locaux.
+La suppression de la source retire transactionnellement cartes et provenance.
+Sauvegarde v2 pour cartes IA acceptées, lecture des anciennes v1 maintenue.
+[Garanties et limites](AI_CARD_PROPOSALS.md). Aucune preuve scientifique de mémorisation,
+FSRS ou vérification factuelle automatique.
