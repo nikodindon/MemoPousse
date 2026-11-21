@@ -969,3 +969,26 @@ sans échec. Zéro erreur Lint, 21 avertissements (dépendances/pluriels/diction
 Dernier nettoyage de validations identiques revérifié par une passe Gradle distincte ;
 résultat final et six checks suivis sur PR #28. Le runner physique refuse effectivement
 unauthorized avant création de backend/worker : aucun nouveau test Room/UI exécuté.
+
+## Sprint05A — 21 novembre 2026, validation en cours
+
+Téléphone attendu0N14A16I24104423, Android15 RMX3834, ADB device et déverrouillé au
+départ. Installation par adb install-r, aucune désinstallation/pm clear. Référence
+privée closure-before Room6 puis closure-after Room7 : tests réussis ; toutes les
+anciennes lignes (captures/H2, outbox/config, audios, cartes/événements/sessions/étapes,
+provenance et brouillons de propositions) et les fichiers audio comparés sur appareil
+sans export de contenu. La projection nouvelle est volontairement exclue du hash
+des anciennes tables.
+
+42 tests Room ciblés réussis : FSRS10, cartes24 et propositions8, avec migrations
+6→7/1→7, rollback, suppression et réimport. Test supplémentaire des deux origines IA
+avec historique et rebasage compilé, exécution finale encore attendue.
+Banc FsrsBenchmarkTest opt-in réussi :100/1000/10000 cartes,20000 événements,
+comparaison de chaque projection restaurée ;302,574s, métriques dans FSRS_SCHEDULER.
+
+Le téléphone s'est verrouillé pendant le banc : aucun contournement ou changement
+système. Quiz physique final (trois évaluations avec oubli), suite instrumentée
+complète et comparaison finale attendent son déverrouillage. L'APK de test seul a
+été mis à jour après le banc ; aucune donnée effacée. Aucun modèle/serveur IA appelé,
+aucun changement de réseau, service, backend ou budget. TalkBack complet reste hors
+validation ; aucune nouvelle interface quotidienne n'est livrée au Sprint05A.

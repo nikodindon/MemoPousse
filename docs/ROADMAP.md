@@ -12,9 +12,11 @@
 | 03B | Qualification acoustique Small/Medium | Clos avec résultats TTS partiels documentés ; suivi français accepté en 03C, aucune validation générale ou japonaise |
 | 03C-FR | Qualification voix naturelle française | Clos pour pilote supervisé après examen du propriétaire ; huit essais, correction humaine H2, capture unique et sync vérifiées ; publication via PR #25 |
 | 04A | Cartes manuelles, quiz et historique locaux | Implémenté et testé sur Android 15 ; Room v5, revue favorable du propriétaire, clôture via PR #26 sous contrôle des six checks |
-| 04B-1 | Sauvegarde/restauration locale des découvertes et de la pédagogie | Implémentée, tests et validation dans BACKUP_RESTORE ; PR en brouillon pour examen, sans fusion automatique |
-| 04B | Propositions de cartes IA avec acceptation humaine | Reporté, aucun appel autorisé |
-| 05 | Planification locale fiable, FSRS évalué | À faire |
+| 04B-1 | Sauvegarde/restauration locale | Fusionnée PR#27, SAF physique validé |
+| 04B-2 | Propositions IA, provenance et sauvegardev2 | Fusionnée PR#28, validation technique simulée |
+| Qualification cartes | ERNIE via LiteLLM | PR#29 fusionnée,10/10, recommandation B, injection non qualifiée |
+| 05A | FSRS-6, projection locale et reconstruction | Implémentation/validation en cours, PR brouillon pour examen |
+| 05B | Parcours quotidien et échéances visibles | Non commencé, autorisation distincte |
 | 06 | Rappels pédagogiques, silence/vacances/report | À faire |
 | 07 | Exploration facultative, relations, ressources vérifiées | À faire |
 | 08 | Matrice appareils, sécurité et préversion privée | À faire |
@@ -50,3 +52,27 @@ JSON non chiffré, audio/secrets exclus. 04B-2 : propositions IA et provenance e
 d'examen, tests déterministes, qualification physique acquise avec fournisseurs simulés. Qualification réelle Qwen distincte : dix essais proposés, aucun budget accordé.
 Migrations/provenance/backup v2 et parcours avec faux fournisseur validés sur appareil. Aucun FSRS/Sprint05 commencé. La qualification pédagogique réelle
 et les décisions de fusion restent soumises à examen du propriétaire.
+
+## État actuel — Sprint 05A (21 novembre 2026)
+
+PR#27/#28/#29 fusionnées ; les anciens comptes rendus de brouillon ci-dessus sont
+historiques. Sauvegardev2/lecturev1 et provenance durables conservées. Qualification
+ERNIE via LiteLLM : dix tentatives10/10 consommées, recommandation B, injection
+non qualifiée ; aucune qualification Qwen déduite.
+
+FSRS-6 local est ajouté au Sprint05A : moteur Kotlin pur py-fsrs6.3.3/e40a5a7 MIT,
+Room7 additive et chaîne1→7. Historique append-only canonique par séquence/révision ;
+projection reconstruisible par lots, temps effectif monotone et grade atomique.
+Cartes manuelles/IA acceptées utilisent le même moteur. Modification effective =NEW,
+ancienne révision exclue, suppression en cascade. Les sauvegardesv1/v2 n’exportent
+pas le cache : reconstruction depuis les dates historiques, jamais la date d’import.
+Un réimport identique ne décale pas les échéances. Une future version pourra recalculer
+les estimations différemment.
+
+Aucun appel IA/STT, changement backend ou service personnel. Budgets ERNIE10/10,
+Whisper03B24/24 et03C8/20 intacts. H2/quatre voix/journaux préservés. Pas de fuzz,
+optimisation personnelle, notification, nouvelle sélection quotidienne ou écran
+d’échéances. 05B/06 exclus ; PR05A en brouillon sans fusion automatique. Les états
+sont des estimations statistiques, pas des preuves de mémorisation.
+
+[Spécification05A](FSRS_SCHEDULER.md).

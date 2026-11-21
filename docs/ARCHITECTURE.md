@@ -135,3 +135,27 @@ Room6 ajoute cache de demandes, brouillons/décisions et provenance des cartes a
 Accepter est une transaction locale, pas une synchronisation pédagogique. Archive v2
 portable (v1 lisible). Voir [AI_CARD_PROPOSALS](AI_CARD_PROPOSALS.md) pour états, courses,
 limites distribuées, migrations et sources éligibles.
+
+## État actuel — Sprint 05A (21 novembre 2026)
+
+PR#27/#28/#29 fusionnées ; les anciens comptes rendus de brouillon ci-dessus sont
+historiques. Sauvegardev2/lecturev1 et provenance durables conservées. Qualification
+ERNIE via LiteLLM : dix tentatives10/10 consommées, recommandation B, injection
+non qualifiée ; aucune qualification Qwen déduite.
+
+FSRS-6 local est ajouté au Sprint05A : moteur Kotlin pur py-fsrs6.3.3/e40a5a7 MIT,
+Room7 additive et chaîne1→7. Historique append-only canonique par séquence/révision ;
+projection reconstruisible par lots, temps effectif monotone et grade atomique.
+Cartes manuelles/IA acceptées utilisent le même moteur. Modification effective =NEW,
+ancienne révision exclue, suppression en cascade. Les sauvegardesv1/v2 n’exportent
+pas le cache : reconstruction depuis les dates historiques, jamais la date d’import.
+Un réimport identique ne décale pas les échéances. Une future version pourra recalculer
+les estimations différemment.
+
+Aucun appel IA/STT, changement backend ou service personnel. Budgets ERNIE10/10,
+Whisper03B24/24 et03C8/20 intacts. H2/quatre voix/journaux préservés. Pas de fuzz,
+optimisation personnelle, notification, nouvelle sélection quotidienne ou écran
+d’échéances. 05B/06 exclus ; PR05A en brouillon sans fusion automatique. Les états
+sont des estimations statistiques, pas des preuves de mémorisation.
+
+[Référence, licence, équations, politique, tests et limites](FSRS_SCHEDULER.md).

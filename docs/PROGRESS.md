@@ -1,3 +1,18 @@
+# Sprint 05A — état courant, 21 novembre 2026
+
+Base main7dfe7a9, branche feat/05a-fsrs-scheduler. Développement explicitement autorisé.
+FSRS-6 pur, projection Room7, grade atomique et reconstruction ; sauvegardev2 inchangée.
+134 séquences/963 transitions indépendantes ;95 JVM verts, Lint/builds debug/release
+et APK instrumenté réussis.42 Room ciblés et benchmark synthétique physique réussis.
+Empreintes privées Room6→7 identiques. Téléphone verrouillé après le banc ; quiz et
+suite instrumentée finale attendent déverrouillage. Aucun contournement.
+261 backend réussis/19 opt-in ignorés, Ruff conforme. Aucun appel modèle ni service
+personnel modifié. PR à publier en brouillon pour examen, pas de05B/06.
+PR#27/#28/#29 sont fusionnées ; leurs mentions de brouillon ci-dessous sont historiques.
+[Contrat actuel](FSRS_SCHEDULER.md).
+
+---
+
 # Qualification cartes LiteLLM — 20 novembre 2026
 
 Sprint04B-2 fusionné en main bd7f622 (PR#28). Campagne distincte autorisée par le

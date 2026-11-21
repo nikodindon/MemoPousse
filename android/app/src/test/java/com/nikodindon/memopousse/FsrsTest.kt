@@ -34,6 +34,18 @@ class FsrsTest {
         }
         assertEquals(963, transitions)
     }
+    @Test fun demonstrationUsesActualEngineOutput() {
+        val cases = vectors().getJSONArray("cases")
+        val example = (0 until cases.length()).map { cases.getJSONObject(it) }.single { it.getString("name") == "example" }.getJSONArray("rows")
+        var state = SchedulingState()
+        for (i in 0 until example.length()) {
+            val row = example.getJSONObject(i)
+            val transition = Fsrs().review(state, FsrsRating.from(row.getInt("rating")), row.getLong("at"))
+            state = transition.state
+            println("FSRS_EXAMPLE|${java.time.Instant.ofEpochMilli(row.getLong("at"))}|${row.getInt("rating")}|${state.memory!!.difficulty}|${state.memory.stability}|${transition.intervalMillis}|${java.time.Instant.ofEpochMilli(state.due!!)}")
+        }
+        assertEquals(MemoryPhase.REVIEW, state.phase)
+    }
     @Test fun rollbackClockUsesMonotoneEffectiveTime() {
         val e = Fsrs(); val first = e.review(SchedulingState(), FsrsRating.GOOD, 1000).state
         val same = e.review(first, FsrsRating.GOOD, 1000)
