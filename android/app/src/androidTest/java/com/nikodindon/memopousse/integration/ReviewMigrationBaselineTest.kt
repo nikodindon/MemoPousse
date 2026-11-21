@@ -20,7 +20,7 @@ class ReviewMigrationBaselineTest {
     private fun fingerprints(db: SQLiteDatabase, includeReview: Boolean = false): String {
         val result = JSONObject()
         for (table in listOf("captures", "sync_outbox", "sync_config", "audio_drafts") +
-            if (includeReview) listOf("review_cards", "review_events", "review_steps", "review_sessions") else emptyList()) {
+            if (includeReview) listOf("review_cards", "review_events", "review_steps", "review_sessions", "review_card_provenance", "card_generation_requests", "card_proposal_drafts") else emptyList()) {
             val digest = MessageDigest.getInstance("SHA-256")
             var count = 0
             db.rawQuery("SELECT * FROM $table ORDER BY 1", null).use { cursor ->

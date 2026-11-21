@@ -100,6 +100,7 @@ class ProposalRepository(private val db: CaptureDatabase, private val now: () ->
         if (db.reviews().card(cardId) != null) throw ReviewConflict()
         val time = now()
         db.reviews().insertCard(ReviewCard(cardId, old.captureId, old.question, old.answer, time, time, origin = if (modified) "AI_EDITED" else "AI_ACCEPTED"))
+        com.nikodindon.memopousse.review.scheduling.ScheduleRepository(db).initialize(requireNotNull(db.reviews().card(cardId)))
         dao.insertProvenance(old.provenance.copy(cardId = cardId, acceptedAt = time, humanModified = modified))
         dao.updateDraft(old.copy(decision = "ACCEPTED"))
         cardId

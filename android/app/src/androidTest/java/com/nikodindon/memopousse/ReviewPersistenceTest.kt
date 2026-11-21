@@ -34,7 +34,7 @@ class ReviewPersistenceTest {
     private fun open() {
         db = Room.databaseBuilder(context, CaptureDatabase::class.java, name).addMigrations(
             CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3,
-            CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6).build()
+            CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6, CaptureDatabase.MIGRATION_6_7).build()
         captures = CaptureRepository(db)
         repo = ReviewRepository(db) { 1000L }
     }
@@ -287,7 +287,7 @@ class ReviewPersistenceTest {
                     val f = fields.getJSONObject(j); val column = f.getString("columnName")
                     if (f.getString("affinity") == "TEXT") values.put(column, "synthetic-$column-日本🌱") else values.put(column, 0)
                 }
-                if (table == "sync_config") values.put("id", 1) else values.put("id", captureId)
+                if (table == "sync_config") values.put("id", 1) else if ((0 until fields.length()).any { fields.getJSONObject(it).getString("columnName") == "id" }) values.put("id", captureId)
                 when (table) {
                     "captures" -> { values.put("originalText", "  Ancienne source 🌱\n"); values.put("language", "fr"); if (version >= 2) { values.put("syncState", "PENDING"); values.put("remoteRevision", 2) } }
                     "sync_outbox" -> { values.remove("id"); values.put("captureId", captureId); values.put("kind", "CREATE") }
@@ -295,6 +295,8 @@ class ReviewPersistenceTest {
                     "review_sessions" -> { values.put("id", sessionId); values.put("state", "COMPLETE") }
                     "review_steps" -> { values.put("id", stepId); values.put("sessionId", sessionId); values.put("cardId", cardId); values.put("cardRevision", 1); values.put("revealed", 1); values.put("state", "GRADED") }
                     "review_events" -> { values.put("id", stepId); values.put("sessionId", sessionId); values.put("cardId", cardId); values.put("cardRevision", 1); values.put("sequence", 1); values.put("rating", 3); values.put("question", "Ancienne question"); values.put("answer", "Ancienne réponse") }
+                    "review_card_provenance" -> { values.put("cardId", cardId) }
+                    "card_proposal_drafts", "card_generation_requests" -> { values.put("captureId", captureId) }
                     "audio_drafts" -> { values.put("captureId", captureId); values.put("state", "APPROVED"); values.put("receivedText", "Brut"); values.put("editedText", "Correction 日本") }
                 }
                 old.insertOrThrow(table, null, values)
@@ -325,19 +327,20 @@ class ReviewPersistenceTest {
         val expected = oldDatabase(version)
         open()
         val migrated = db.openHelper.writableDatabase
-        assertEquals(6, migrated.version)
+        assertEquals(7, migrated.version)
         for (row in expected) {
             val table = row.getValue("__table")!!
-            val key = if (table == "sync_outbox") "captureId" else "id"
+            val key = when (table) { "sync_outbox" -> "captureId"; "review_card_provenance" -> "cardId"; else -> "id" }
             migrated.query("SELECT * FROM $table WHERE $key=?", arrayOf(row[key])).use { c ->
                 assertTrue(c.moveToFirst())
                 for ((column, value) in row.filterKeys { it != "__table" }) assertEquals("$table.$column", value, c.getString(c.getColumnIndexOrThrow(column)))
             }
         }
     }
-    @Test fun migration4To6PreservesEveryLegacyColumnAndConfigurations() = runBlocking { assertMigration(4); assertEquals(0, db.reviews().count("").first()) }
-    @Test fun migration1To6PreservesOriginalSource() = runBlocking { assertMigration(1); assertEquals(0, db.reviews().count("").first()) }
-    @Test fun migration5To6PreservesCardsEventsAudioOutboxAndConfiguration() = runBlocking {
+    @Test fun migration6To7PreservesEveryLegacyTable() = runBlocking { assertMigration(6); assertTrue(db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { !it.moveToFirst() }) }
+    @Test fun migration4To7PreservesEveryLegacyColumnAndConfigurations() = runBlocking { assertMigration(4); assertEquals(0, db.reviews().count("").first()) }
+    @Test fun migration1To7PreservesOriginalSource() = runBlocking { assertMigration(1); assertEquals(0, db.reviews().count("").first()) }
+    @Test fun migration5To7PreservesCardsEventsAudioOutboxAndConfiguration() = runBlocking {
         assertMigration(5)
         assertEquals(1, db.reviews().count("").first())
         assertEquals(1, db.reviews().statistics(0, Long.MAX_VALUE).first().events)

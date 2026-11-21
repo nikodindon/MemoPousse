@@ -87,7 +87,7 @@ interface CaptureDao {
     suspend fun acknowledge(id: String)
 }
 
-@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class, ReviewCard::class, ReviewSession::class, ReviewStep::class, ReviewEvent::class, CardProvenance::class, ProposalDraft::class, LocalCardRequest::class], version = 6, exportSchema = true)
+@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class, ReviewCard::class, ReviewSession::class, ReviewStep::class, ReviewEvent::class, CardProvenance::class, ProposalDraft::class, LocalCardRequest::class, com.nikodindon.memopousse.review.scheduling.ReviewSchedule::class], version = 7, exportSchema = true)
 abstract class CaptureDatabase : RoomDatabase() {
     abstract fun captures(): CaptureDao
     abstract fun audios(): AudioDao
@@ -95,7 +95,17 @@ abstract class CaptureDatabase : RoomDatabase() {
     abstract fun proposals(): ProposalDao
     abstract fun backups(): com.nikodindon.memopousse.backup.BackupDao
 
+    abstract fun schedules(): com.nikodindon.memopousse.review.scheduling.ScheduleDao
+
     companion object {
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""CREATE TABLE IF NOT EXISTS review_schedules (cardId TEXT NOT NULL PRIMARY KEY, cardRevision INTEGER NOT NULL, algorithm TEXT NOT NULL, policy TEXT NOT NULL, fingerprint TEXT NOT NULL, status TEXT NOT NULL, phase TEXT NOT NULL, step INTEGER, stability REAL, difficulty REAL, lastReview INTEGER, due INTEGER, lastSequence INTEGER NOT NULL, lastEventId TEXT NOT NULL, clockRegressions INTEGER NOT NULL, FOREIGN KEY(cardId) REFERENCES review_cards(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_schedules_status_phase_due ON review_schedules(status,phase,due)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_schedules_fingerprint ON review_schedules(fingerprint)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_review_events_cardId_cardRevision_sequence ON review_events(cardId,cardRevision,sequence)")
+            }
+        }
         val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""CREATE TABLE IF NOT EXISTS review_card_provenance (cardId TEXT NOT NULL PRIMARY KEY, proposalId TEXT NOT NULL, requestId TEXT NOT NULL, resultId TEXT NOT NULL, resultRevision INTEGER NOT NULL, sourceRevision INTEGER NOT NULL, sourceHash TEXT NOT NULL, knowledgeHash TEXT NOT NULL, extractionJobId TEXT NOT NULL, extractionRunId TEXT NOT NULL, extractionFingerprint TEXT NOT NULL, providerFingerprint TEXT NOT NULL, model TEXT NOT NULL, promptVersion TEXT NOT NULL, schemaVersion INTEGER NOT NULL, evidence TEXT NOT NULL, sourceStart INTEGER NOT NULL, sourceEnd INTEGER NOT NULL, acceptedAt INTEGER NOT NULL, humanModified INTEGER NOT NULL, providerKind TEXT NOT NULL, FOREIGN KEY(cardId) REFERENCES review_cards(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")

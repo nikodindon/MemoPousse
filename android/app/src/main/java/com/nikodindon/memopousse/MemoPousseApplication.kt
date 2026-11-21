@@ -10,8 +10,9 @@ import com.nikodindon.memopousse.data.CaptureRepository
 
 class MemoPousseApplication : Application() {
     val database by lazy {
-        Room.databaseBuilder(this, CaptureDatabase::class.java, "memopousse.db").addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3, CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6).build()
+        Room.databaseBuilder(this, CaptureDatabase::class.java, "memopousse.db").addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3, CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6, CaptureDatabase.MIGRATION_6_7).build()
     }
+    val schedules by lazy { com.nikodindon.memopousse.review.scheduling.ScheduleRepository(database) }
     val backups by lazy { com.nikodindon.memopousse.backup.BackupRepository(database) }
     fun disposeBackup(file: java.io.File) { audioScope.launch { file.delete() } }
     val proposals by lazy { com.nikodindon.memopousse.proposals.ProposalRepository(database) }
@@ -25,6 +26,9 @@ class MemoPousseApplication : Application() {
         { config -> Credentials(config.url, tokenCipher.decrypt(config.encryptedToken, config.url)) }) }
     override fun onCreate() {
         super.onCreate()
+        audioScope.launch {
+            schedules.pending.collect { schedules.rebuild() }
+        }
         SyncScheduler.recover(this)
         AudioScheduler.recover(this)
     }
