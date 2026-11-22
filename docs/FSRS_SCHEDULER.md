@@ -199,3 +199,21 @@ nom dédié dans finally ; aucune base personnelle n'est cible de restauration.
 comptage/requête446ms doit être asynchrone et ne pas être déclenché à chaque frame.
 Pas de promesse de latence générale, ni extrapolation à d'autres appareils ou à des
 historiques plus longs. Les valeurs sont une passe debug, sans objectif arbitraire.
+
+## Qualification physique finale — 22 novembre 2026
+
+Le téléphone autorisé/déverrouillé a permis de terminer les essais restants sans
+modifier le moteur ni son banc : test AI_ACCEPTED/AI_EDITED avec historique, restauration
+et rebasage réussi ; quiz physique opt-in Correct/Facile/À revoir, trois événements,
+idempotence, recréation, réouverture Room et restauration v2 d'un état mathématique
+complet identique réussis. Suite ordinaire97 tests :86 actifs réussis,11 opt-in ignorés,
+zéro échec,41,775s ; le quiz et les comparaisons d'intégrité sont exécutés séparément.
+Les migrations et dix tests de persistance FSRS repassent. Même référence privée avant
+et après, aucune donnée historique ni audio altéré. Benchmark précédent conservé,
+aucune nouvelle passe. Voir [preuves et détail des tests ignorés](ANDROID_VALIDATION.md).
+
+Code testé au HEAD2627613, mise à jour documentaire seulement ; six checks du HEAD
+final suivis sur [PR#30](https://github.com/nikodindon/MemoPousse/pull/30). PR en brouillon
+pour décision du propriétaire, aucune fusion automatique. L'estimation FSRS reste
+un modèle statistique ; les limites pédagogiques, de sauvegarde et de performance
+ci-dessus sont inchangées. Aucun appel IA/STT ou Sprint05B/06.

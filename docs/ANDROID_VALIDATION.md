@@ -992,3 +992,92 @@ complète et comparaison finale attendent son déverrouillage. L'APK de test seu
 été mis à jour après le banc ; aucune donnée effacée. Aucun modèle/serveur IA appelé,
 aucun changement de réseau, service, backend ou budget. TalkBack complet reste hors
 validation ; aucune nouvelle interface quotidienne n'est livrée au Sprint05A.
+
+## Sprint 05A — validation physique finale du 22 novembre 2026
+
+Cette validation clôt les attentes matérielles du compte rendu du 21 novembre,
+sans effacer ce compte rendu ni rejouer le benchmark. HEAD applicatif examiné et
+testé : `2627613869d5b9bb9c4aa738908d8c0aebe5f83b`, checkout propre, six checks verts.
+Téléphone `0N14A16I24104423`, Android 15 RMX3834 : ADB `device`, écran réellement
+déverrouillé (`showing=false`, `mInputRestricted=false`). Aucune installation nouvelle
+nécessaire : APK debug/test déjà installés du HEAD examiné, empreintes locales
+respectivement `af298658604ec35e62e3e9d723a86f13c08156893dd7ec606d8d914f7bc1a84f`
+et `0d00043ba6ead8119ee4838063869c10ff69d1ba889807e641e6032ceb8af4af`.
+
+### Tests effectivement exécutés
+
+Instrumentation directe, sans connectedDebugAndroidTest, désinstallation ou pm clear.
+Tous les scénarios métier emploient des bases synthétiques dédiées, supprimées par
+leurs propres finally/After ; la base personnelle n'est jamais cible de restauration.
+
+- `ProposalPersistenceTest.fsrsForBothAiOriginsSurvivesRestoreAndSequenceRebase` :
+  **1/1 réussi, 1,689 s**. AI_ACCEPTED et AI_EDITED évaluées, provenance/révisions,
+  restauration d'événements dans une base non vide, séquences rebasées, état mathématique
+  complet identique, UUID du dernier événement conservé, second import sans décalage
+  et sans mutation de l'événement local préexistant ni création d'outbox.
+- `FsrsPhoneTest.realQuizUsesAtomicSchedulerAndIsolatedRestore`, opt-in `fsrs_phone=true` :
+  **1/1 réussi, 11,886 s**, dès la première passe. UI réelle du quiz : réponse masquée
+  puis révélée, Correct puis Facile puis À revoir dans trois sessions, LEARNING avec
+  échéance de dix minutes puis RELEARNING. Répétition d'une note déjà enregistrée sans
+  nouvelle transition, recréation d'Activity sans événement ajouté, archive v2,
+  restauration isolée avec comparaison de `SchedulingState` complet (phase, pas,
+  stabilité, difficulté, dernier temps et échéance), réimport sans objet ajouté,
+  réouverture Room avec trois événements persistants. Aucun réseau/fournisseur.
+- Suite ordinaire complète : **97 tests déclarés, 86 actifs réussis, 11 opt-in ignorés,
+  zéro échec**, durée **41,775 s**. Aucun ignoré n'est compté comme réussi.
+
+| Classe active | Réussis |
+|---|---:|
+| CapturePersistenceTest | 1 |
+| AudioPersistenceTest | 14 |
+| SyncPersistenceTest | 18 |
+| ReviewPersistenceTest | 24 |
+| BackupPersistenceTest | 9 |
+| ProposalPersistenceTest | 9 |
+| FsrsPersistenceTest | 10 |
+| ServerSettingsAccessibilityTest | 1 |
+
+Les dix tests FSRS actifs couvrent reprise d'une reconstruction de 600 événements
+après fermeture/réouverture, séquence canonique et horloge reculant, NEW après édition
+sans réattribution d'ancienne note, double grade concurrent, rollback SQL, suppressions
+physiques/tombstones et cascades, état incomplet non exposé comme prêt, sauvegardes
+v1/v2, échéances historiques indépendantes de l'import et frontière due<=at.
+Les migrations 6→7 et 1→7 ont repassé dans ReviewPersistenceTest, sans modification
+non dérivée des données. Le test de capacité de 18 millions d'octets figure parmi
+les neuf BackupPersistenceTest exécutés ; refus contrôlé sans mutation.
+
+Les onze opt-in ignorés dans la passe ordinaire sont : BackupBenchmarkTest,
+FsrsBenchmarkTest, BackupSafTest, FsrsPhoneTest, HumanVoiceE2eTest, PhoneSyncTest,
+PhoneWhisperTest, ProposalPhoneTest, ReviewMigrationBaselineTest, ReviewPhoneTest et
+ThemePreviewTest (une méthode chacun). FsrsPhoneTest est exécuté séparément ci-dessus ;
+ReviewMigrationBaselineTest l'est avant et après les essais. Le benchmark FSRS réussi
+le 21 novembre reste valide et **n'a pas été relancé**. Les huit autres bancs restent
+non exécutés aujourd'hui ; leurs qualifications historiques ne sont pas réattribuées
+à cette passe. Aucun Whisper réel ou appel IA n'a eu lieu.
+
+### Préservation finale et retour normal
+
+Avant les essais puis après : `ReviewMigrationBaselineTest` en `closure-after`,
+Room7, même UUID privé et même référence du 21 novembre, **1/1 réussi à chaque fois**
+(0,227 s puis 0,165 s). Aucune nouvelle baseline et aucune réinitialisation. Comparaison
+sur appareil de toutes les lignes captures (H2 incluse, aucun texte copié), cartes,
+provenance IA, événements, sessions, étapes, sync_config, sync_outbox, audio_drafts,
+brouillons/demandes de propositions, et SHA-256 de tous les fichiers audio privés :
+**identiques**. La projection dérivée nouvelle reste hors du hash des anciennes tables.
+Empreintes des quatre copies vocales et des journaux/budgets historiques côté PC :
+**identiques** à l'inventaire privé conservé. Les références et résultats privés restent
+hors Git ; seuls méthodes et agrégats sont publiés.
+
+Arrêt réel du processus puis ouverture normale observés : `Status: ok`, `LaunchState:
+COLD`, activité MainActivity, lancement998 ms avant le dernier contrôle. Retour à
+l'application normale après instrumentation ; aucune fixture personnelle supprimée,
+aucune configuration/règle réseau modifiée, aucun benchmark supplémentaire.
+Budgets inchangés : ERNIE cartes10/10, Whisper03B24/24,03C8/20, historiques Qwen intacts.
+
+Aucun code de production ni banc modifié pour ces résultats. Mise à jour documentaire
+uniquement ; CI du HEAD documentaire final et preuves de publication suivies sur
+[PR #30](https://github.com/nikodindon/MemoPousse/pull/30), conservée en brouillon sans fusion.
+Conclusion technique favorable à l'examen de fusion, pas une preuve de mémorisation.
+Pas d'optimisation personnelle, notification ou sélection quotidienne en05A ; backfill
+potentiellement long, JSON non chiffré, autres fournisseurs SAF et TalkBack complet
+restent non qualifiés. Aucun05B/06 commencé.

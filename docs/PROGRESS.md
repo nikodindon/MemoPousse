@@ -1,3 +1,28 @@
+# Sprint 05A — validation physique finale acquise, 22 novembre 2026
+
+PR#30, HEAD applicatif2627613869d5b9bb9c4aa738908d8c0aebe5f83b inchangé, six checks
+verts au départ. Téléphone0N14A16I24104423 device et déverrouillé. Aucun correctif de
+code ni de banc nécessaire. IA/rebasage1/1 et quiz FSRS opt-in1/1 réussis ; trois
+évaluations UI, état complet restauré identique, idempotence, recréation et réouverture.
+Suite instrumentée complète97 :86 actifs réussis,11 opt-in ignorés,0 échec,41,775s.
+Migrations6→7/1→7 et dix tests de persistance FSRS repassent.95 JVM,963 transitions
+indépendantes et Lint/builds du code inchangé restent acquis ; CI finale suivie sur PR.
+
+Comparaisons avant/après avec la même référence privée du21 novembre réussies, aucune
+réinitialisation : captures/H2, cartes/provenance/historiques/sessions/étapes, outbox,
+configuration, brouillons/fichiers audio inchangés ; copies voix/journaux PC identiques.
+Retour à l'application normale. Bases de test seules nettoyées par leurs fixtures.
+Benchmark10000 cartes non rejoué. ERNIE10/10,Whisper24/24 et8/20 conservés, aucun modèle
+appelé. [Preuves et liste des opt-in non exécutés](ANDROID_VALIDATION.md).
+
+Conclusion : PR techniquement prête pour examen et décision de fusion ; maintien en
+brouillon, aucune fusion sans accord. FSRS ne prouve pas un souvenir réel. Pas de
+personnalisation, notifications, sélection quotidienne,05B/06. Backfill long à grande
+échelle, JSON non chiffré, autres SAF et TalkBack complet non qualifiés.
+Les attentes de déverrouillage ci-dessous sont des comptes rendus historiques clos.
+
+---
+
 # Sprint 05A — état courant, 21 novembre 2026
 
 Base main7dfe7a9, branche feat/05a-fsrs-scheduler. Développement explicitement autorisé.
