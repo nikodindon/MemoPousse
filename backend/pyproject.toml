@@ -12,7 +12,7 @@ dependencies = ["fastapi==0.162.0", "pydantic==2.13.4", "uvicorn==0.54.0"]
 
 [project.optional-dependencies]
 whisper = ["faster-whisper==1.2.1", "av==16.1.0", "ctranslate2==4.9.0"]
-dev = ["pytest==9.0.3", "httpx==0.28.1", "ruff==0.17.3"]
+dev = ["pytest==9.0.3", "httpx==0.28.1", "ruff==0.17.6"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
