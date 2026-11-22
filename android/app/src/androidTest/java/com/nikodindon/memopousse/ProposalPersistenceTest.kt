@@ -49,6 +49,7 @@ class ProposalPersistenceTest {
         val ids = coroutineScope { (1..2).map { async(Dispatchers.IO) { f.repo.accept(f.proposal.id, f.batch) } }.awaitAll() }
         assertEquals(1, ids.toSet().size); assertEquals(1, f.db.reviews().count("").first())
         assertEquals("AI_ACCEPTED", f.db.reviews().card(ids.first())!!.origin)
+        assertEquals("NEW", f.db.schedules().get(ids.first())!!.phase)
         assertEquals(2000L, f.db.proposals().provenance(ids.first())!!.acceptedAt)
         assertTrue(f.db.captures().operations().isEmpty())
     }
@@ -76,6 +77,7 @@ class ProposalPersistenceTest {
     @Test fun sourceTombstoneRemovesCardsProvenanceAndDraftsWithoutResurrection() = runBlocking {
         val f = fixture(); val card = f.repo.accept(f.proposal.id, f.batch)
         CaptureRepository(f.db).delete(f.source.id)
+        assertNull(f.db.schedules().get(card))
         assertNull(f.db.reviews().card(card)); assertNull(f.db.proposals().provenance(card))
         assertNull(f.db.proposals().draft(f.proposal.id)); assertTrue(f.db.captures().find(f.source.id)!!.deleted)
         try { f.repo.cache(f.batch, f.request.serverEpoch); fail("Deleted") } catch (_: ReviewConflict) {}
@@ -84,6 +86,7 @@ class ProposalPersistenceTest {
         val f = fixture()
         f.db.openHelper.writableDatabase.execSQL("CREATE TRIGGER reject_provenance BEFORE INSERT ON review_card_provenance BEGIN SELECT RAISE(ABORT,'synthetic'); END")
         try { f.repo.accept(f.proposal.id, f.batch); fail("Rollback") } catch (_: android.database.sqlite.SQLiteException) {}
+        assertNull(f.db.schedules().get(ProposalRules.cardId(f.proposal.id)))
         assertEquals(0, f.db.reviews().count("").first()); assertEquals("PENDING", f.db.proposals().draft(f.proposal.id)!!.decision)
         f.db.openHelper.writableDatabase.execSQL("DROP TRIGGER reject_provenance")
         val card = f.repo.accept(f.proposal.id, f.batch)
@@ -132,7 +135,12 @@ class ProposalPersistenceTest {
         assertFalse(p.provenance.any { it.proposalId in setOf(rejected.proposal.id, pending.proposal.id) })
         val target = db(); val repo = BackupRepository(target)
         repo.restore(p); assertEquals(0, repo.restore(p).newObjects)
-        for (entry in p.provenance) assertEquals(entry, target.proposals().provenance(entry.cardId))
+        val schedules = com.nikodindon.memopousse.review.scheduling.ScheduleRepository(target)
+        schedules.rebuild()
+        for (entry in p.provenance) {
+            assertEquals(entry, target.proposals().provenance(entry.cardId))
+            assertEquals("NEW", schedules.state(entry.cardId)!!.phase)
+        }
         assertNull(target.captures().config()); assertTrue(target.captures().operations().isEmpty())
         for (c in p.captures) assertEquals("LOCAL_ONLY", target.captures().find(c.id)!!.syncState)
         val card = p.cards.first()
@@ -154,6 +162,36 @@ class ProposalPersistenceTest {
         assertEquals("MANUAL", card.origin); assertNull(target.proposals().provenance(card.id))
         assertEquals("LOCAL_ONLY", target.captures().find(card.captureId)!!.syncState)
         assertTrue(target.captures().operations().isEmpty())
+    }
+
+    @Test fun fsrsForBothAiOriginsSurvivesRestoreAndSequenceRebase() = runBlocking {
+        for (modified in listOf(false,true)) {
+            val f=fixture()
+            if(modified) f.repo.saveDraft(f.proposal.id,"Question corrigée ?","Trois.")
+            val card=f.repo.accept(f.proposal.id,f.batch)
+            var time=3000L
+            val reviews=ReviewRepository(f.db){time}
+            for(rating in listOf(3,4,1)) {
+                val session=reviews.start(false);val step=f.db.reviews().next(session)!!
+                reviews.reveal(step.id);reviews.grade(step.id,rating);time+=86400000L
+            }
+            val schedules=com.nikodindon.memopousse.review.scheduling.ScheduleRepository(f.db)
+            val expected=schedules.state(card)!!
+            val payload=BackupRepository(f.db).snapshot()
+            val target=db();val extra=id()
+            target.captures().insert(RawCapture(extra,"Autre fixture synthétique",1000))
+            val local=ReviewRepository(target){3000L};local.create(id(),extra,"Question locale ?","Réponse locale")
+            val session=local.start(false);val step=target.reviews().next(session)!!;local.reveal(step.id);local.grade(step.id,3)
+            val original=target.reviews().event(step.id)
+            val backup=BackupRepository(target);backup.restore(payload)
+            val restored=com.nikodindon.memopousse.review.scheduling.ScheduleRepository(target);restored.rebuild()
+            val actual=restored.state(card)!!
+            assertEquals(expected.state(),actual.state());assertEquals(expected.lastEventId,actual.lastEventId)
+            assertTrue(actual.lastSequence>expected.lastSequence)
+            assertEquals(f.db.proposals().provenance(card),target.proposals().provenance(card))
+            assertEquals(0,backup.restore(payload).newObjects);restored.rebuild();assertEquals(actual,restored.state(card))
+            assertEquals(original,target.reviews().event(step.id));assertTrue(target.captures().operations().isEmpty())
+        }
     }
 
 }

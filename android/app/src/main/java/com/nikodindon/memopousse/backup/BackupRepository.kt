@@ -121,6 +121,8 @@ class BackupRepository(private val db: CaptureDatabase) {
             if (sequence <= 0 || sequence == Long.MAX_VALUE) throw BackupFailure("LIMIT")
             db.reviews().insertEvent(event.copy(sequence = sequence++))
         }
+        // Reconstruct from historic event times, never import time. No derived cache is archived.
+        for (id in (analysis.cards.map { it.id } + analysis.events.map { it.cardId }).distinct()) db.schedules().invalidate(id)
         val verified = analyze(p)
         if (verified.plan.newObjects != 0 || verified.plan.conflicts != 0 || verified.plan.existingObjects != p.counts.total) throw BackupFailure("VERIFY")
         analysis.plan

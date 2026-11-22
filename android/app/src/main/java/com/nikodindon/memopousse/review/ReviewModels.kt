@@ -50,7 +50,7 @@ data class ReviewStep(
 @Entity(tableName = "review_events", foreignKeys = [
     ForeignKey(entity = ReviewCard::class, parentColumns = ["id"], childColumns = ["cardId"], onDelete = ForeignKey.CASCADE),
     ForeignKey(entity = ReviewSession::class, parentColumns = ["id"], childColumns = ["sessionId"], onDelete = ForeignKey.CASCADE),
-], indices = [Index(value = ["cardId", "sequence"]), Index("sessionId"), Index("occurredAt")])
+], indices = [Index(value = ["cardId", "sequence"]), Index(value = ["cardId", "cardRevision", "sequence"]), Index("sessionId"), Index("occurredAt")])
 data class ReviewEvent(
     @PrimaryKey val id: String, // Same stable identity as the session step.
     val cardId: String,

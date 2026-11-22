@@ -7,6 +7,7 @@ import java.util.UUID
 class ReviewConflict : IllegalStateException()
 
 class ReviewRepository(val database: CaptureDatabase, private val now: () -> Long = System::currentTimeMillis) {
+    private val scheduler = com.nikodindon.memopousse.review.scheduling.ScheduleRepository(database)
     val dao = database.reviews()
     val active = dao.observeActive()
 
@@ -20,7 +21,9 @@ class ReviewRepository(val database: CaptureDatabase, private val now: () -> Lon
                 check(existing.captureId == captureId && existing.question == question && existing.answer == answer)
             } else {
                 val time = now()
-                dao.insertCard(ReviewCard(id, captureId, question, answer, time, time))
+                val card = ReviewCard(id, captureId, question, answer, time, time)
+                dao.insertCard(card)
+                scheduler.initialize(card)
             }
             id
         }
@@ -38,6 +41,8 @@ class ReviewRepository(val database: CaptureDatabase, private val now: () -> Lon
                     origin = if (provenance != null) "AI_EDITED" else old.origin))
                 if (provenance != null) database.proposals().updateProvenance(provenance.copy(humanModified = true))
                 // Never attribute a grade to changed content, or reveal a newly edited answer.
+                database.schedules().invalidate(id)
+                scheduler.initialize(requireNotNull(dao.card(id)))
                 dao.skipCardSteps(id)
             }
         }
@@ -74,6 +79,7 @@ class ReviewRepository(val database: CaptureDatabase, private val now: () -> Lon
             dao.next(step.sessionId)?.id != stepId || card.revision != step.cardRevision ||
             database.captures().find(card.captureId)?.deleted != false) throw ReviewConflict()
         dao.insertEvent(ReviewEvent(step.id, card.id, step.sessionId, card.revision, now(), dao.nextSequence(), rating, card.question, card.answer))
+        scheduler.catchUp(card)
         dao.updateStep(step.copy(state = "GRADED"))
         if (dao.next(step.sessionId) == null) dao.session(step.sessionId)?.let {
             dao.updateSession(it.copy(state = "COMPLETE", finishedAt = now()))

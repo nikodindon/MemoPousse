@@ -24,7 +24,7 @@ class AudioPersistenceTest {
     private lateinit var repo: AudioRepository
     private fun open() {
         db = Room.databaseBuilder(context, CaptureDatabase::class.java, name)
-            .addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3, CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6).build()
+            .addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3, CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6, CaptureDatabase.MIGRATION_6_7).build()
         repo = AudioRepository(CaptureRepository(db), root)
     }
     @Before fun setup() { open() }
