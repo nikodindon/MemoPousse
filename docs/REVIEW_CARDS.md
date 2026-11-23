@@ -190,3 +190,12 @@ d’échéances. 05B/06 exclus ; PR05A en brouillon sans fusion automatique. Les
 sont des estimations statistiques, pas des preuves de mémorisation.
 
 [Référence, licence, équations, politique, tests et limites](FSRS_SCHEDULER.md).
+
+## État actuel — parcours quotidien 05B
+
+05A est fusionné. Le nouvel accès Accueil → Mes révisions sépare les cartes échues
+et nouvelles ; les modes Toutes/Difficiles sont conservés dans Révision libre.
+Une session existante est reprise ; sa sélection et sa révélation sont persistantes.
+Les événements, statistiques, révisions et provenance restent canoniques.
+Voir [règles, compteurs et limites](DAILY_REVIEW.md). Aucun quota quotidien global,
+notification ou garantie de mémorisation n'est ajouté.

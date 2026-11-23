@@ -1,3 +1,16 @@
+## Sprint 05B — révisions quotidiennes locales, 23 novembre 2026
+
+- Tableau quotidien : échéances présentes/futures, retard inclus dans les échues,
+  nouvelles et phases d'apprentissage ; fuseau local uniquement pour la présentation.
+- Sessions transactionnelles et déterministes : 30 échues ou 5 nouvelles, reprise
+  ACTIVE, révision libre historique et grade FSRS atomique conservés.
+- Reconstruction explicite, compteurs partiels masqués, reprise après erreur ;
+  rafraîchissement Room, premier plan, horloge/fuseau et frontières temporelles.
+- Détail de carte enrichi, français/anglais, tailles de texte et navigation accessibles.
+- Room7, FSRS6 et formats de sauvegardev1/v2 inchangés ; aucun appel IA/STT.
+- Tests numériques de calendrier, sélection Room, parcours physique et banc synthétique ;
+  preuves et limites dans DAILY_REVIEW et ANDROID_VALIDATION.
+
 ## Qualification cartes via LiteLLM — 20 novembre2026
 
 - Runner opt-in isolé, journal durable anti-rejeu et tentative unique ; transport

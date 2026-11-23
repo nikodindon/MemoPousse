@@ -1081,3 +1081,86 @@ Conclusion technique favorable à l'examen de fusion, pas une preuve de mémoris
 Pas d'optimisation personnelle, notification ou sélection quotidienne en05A ; backfill
 potentiellement long, JSON non chiffré, autres fournisseurs SAF et TalkBack complet
 restent non qualifiés. Aucun05B/06 commencé.
+
+## Sprint05B — révisions quotidiennes, 23 novembre2026
+
+Base main05758e6, PR#30 fusionnée ; toutes les mentions précédentes d'attente05A
+sont historiques. Téléphone0N14A16I24104423 `device`, déverrouillage vérifié séparément
+avant installations/tests. `adb install -r` uniquement ; instrumentation directe,
+aucun connectedDebugAndroidTest, pm clear, désinstallation ou réglage global.
+
+### Parcours et contrôle UI synthétiques
+
+`DailyPhoneTest.dailyQuizRecoveryAndRestorableHistory` opt-in : deux bases nommées
+aléatoirement, source/cible synthétiques ; aucune restauration dans memopousse.db.
+Historiques préparés par le vrai moteur local, sans modèle IA. Compteurs initiaux
+2échues (dont1enretard),2NEW,1LEARNING et1RELEARNING. Priorité RELEARNING, réponse
+masquée/révélation, grade Hard, échéance validée +15min, pause/reprise puis recréation
+avec réponse déjà révélée. GradeGood, double grade sans événement/transition de plus,
+résumé, découverte de2NEW, révision libre volontaire d'une carte future et abandon.
+Détail avec provenance/historique/planification. Sauvegardev2 programmatique, restauration
+isolée, reconstruction de tous les états mathématiques, provenance/événements identiques,
+réimport zéro nouvel objet. Aucune outbox/config créée. Il ne s'agit pas d'une nouvelle
+qualification du sélecteur SAF, dont le bilan04B reste conservé.
+
+Erreur SQL de reconstruction injectée dans la base cible : état récupérable, réessai
+et READY seulement après pending=0. Test défensif d'un statut localREADY avec pending>0 :
+aucun zéro définitif ni départ quotidien. Clair/sombre et130% en fenêtre de test,
+largeur280dp, contrôle Tab du focus, labels accessibles et cibles>=48dp. Inspection
+visuelle des compteurs/détail/quiz/chargement/erreur ; valeurs alignées après correction
+d'une mauvaise coupure à130%. [Captures exclusivement synthétiques](DAILY_REVIEW.md#captures-synthétiques-android15).
+Aucun audit vocal TalkBack complet, rotation physique ou réglage système modifié ;
+la recréation Activity est réellement exécutée par ActivityScenario.
+
+Parcours avant optimisation :1/1,23,424s (une première version visuelle avait aussi
+réussi en24,854s). La passe finale est consignée ci-dessous. Le benchmark05B opt-in
+réussit1/1 en88,886s pour100/1000/10000 cartes ; les temps détaillés excluent la
+préparation des fixtures et sont publiés dans DAILY_REVIEW. Backfill10000=42,825s,
+contre75,022s avant regroupement des lectures. La première tentative échouée du banc
+est conservée ; aucun échec transformé en résultat réussi. Benchmark05A non relancé.
+
+### Suites et non-régression
+
+Première passe complète :118 déclarés,105 actifs réussis,13 opt-in ignorés,0échec,
+44,259s. Répartition active : Audio14,Backup9,Capture1,DailySelection19,Fsrs10,
+Proposal9,Review24,Sync18,accessibilité paramètres1. Migrations6→7 et1→7, suppression,
+rollback, curseurs/horloge, provenance IA, sauvegardesv1/v2 et rebasage couverts.
+Room reste7 : aucun nouveau schéma/migration05B. Les quatre tests JVM05B portent le
+total à99, zéro échec ;963 transitions indépendantes conservées. Lintdebug/release,
+buildsdebug/release et APK instrumenté du code optimisé réussis. Backend261réussis,
+19live ignorés ; Ruff check/format54fichiers conformes. Docker isolé réussi avec
+fournisseurs OpenAI/STT **simulés**, aucun appel de modèle réel ni service personnel.
+
+Les13 opt-in ignorés en suite ordinaire : BackupBenchmark,DailyBenchmark,FsrsBenchmark,
+BackupSaf,DailyPhone,FsrsPhone,HumanVoiceE2e,PhoneSync,PhoneWhisper,ProposalPhone,
+ReviewMigrationBaseline,ReviewPhone,ThemePreview (une méthode chacun). DailyPhone et
+DailyBenchmark sont exécutés séparément ; la baseline aussi avant/après. Les dix autres
+restent ignorés dans cette passe ; les succès historiques ne leur sont pas réattribués.
+Les références mathématiques et schémas/archives n'ont pas changé.
+
+### Passe finale après optimisation et intégrité
+
+Parcours DailyPhone : **1/1 réussi,24,179s**. Suite complète : **118 déclarés,
+105 actifs réussis,13 opt-in ignorés,0échec,44,393s**. Aucun test ignoré revendiqué
+comme exécuté. Build optimisé :99JVM, Lintdebug/release, buildsdebug/release et
+instrumenté réussis. APK debug installé SHA-256 `4c9f0360e1d42e3f01c972d9f24fdadbb286bd1237066d58a7db0971ee9a9012`.
+
+Avant installation : contrôle avec la référence privée05A conservée,1/1réussi,
+puis référence05B additionnelle incluant aussi review_schedules, sans remplacer
+l'ancienne. Après tous les tests : **les deux références sont identiques**,1/1chacune.
+Captures/H2, cartes/provenance, événements/sessions/étapes, sync/outbox/configuration,
+brouillons/propositions et SHA-256 des fichiers audio privés inchangés. Comparaisons
+sur appareil uniquement, aucun contenu personnel copié/publié.23entrées d'inventaire
+historique PC contrôlées,0différence : quatre copies voix, budgets et journaux05A/03B/03C/
+ERNIE préservés. Les bases synthétiques sont supprimées uniquement par leurs noms UUID ;
+aucun nettoyage des données personnelles ou des voix autorisé/effectué.
+
+Arrêt du processus et ouverture normale : Status ok, lancement COLD, MainActivity,
+1780ms. Aucun état de test laissé comme destination de restauration. Aucun changement
+réseau/Tailscale/service personnel ou global Android. ERNIEcartes10/10,Whisper03B24/24,
+03C8/20 et Qwen inchangés ; aucun appel IA/STT. Les logs détaillés restent privés hors Git.
+
+Qualification favorable à un examen technique de05B, PR en brouillon sans fusion.
+Limites : backfill10000≈42,8s, mesures à une passe/debug, TalkBack vocal complet non
+réalisé, pas de notification ni personnalisation FSRS ; JSON non chiffré et autres SAF
+non requalifiés. Une échéance ou autoévaluation ne prouve pas un souvenir réel.

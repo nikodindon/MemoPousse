@@ -364,3 +364,17 @@ d’échéances. 05B/06 exclus ; PR05A en brouillon sans fusion automatique. Les
 sont des estimations statistiques, pas des preuves de mémorisation.
 
 [Référence, licence, équations, politique, tests et limites](docs/FSRS_SCHEDULER.md).
+
+## Instruction courante — Sprint 05B
+
+05A fusionné PR #30/main05758e6 ; ses mentions de brouillon sont historiques.
+05B explicitement autorisé : écran quotidien, compteurs canoniques, sessions bornées
+et déterministes (30 échues, 5 nouvelles/session), révision libre conservée.
+Lire docs/DAILY_REVIEW.md. Room7/schémas, équations/paramètres FSRS et sauvegardesv1/v2
+inchangés. La validité dépend de pending réel, révision, fingerprint et dernier événement,
+jamais du seul statut READY d'une instance. Sélection+étapes transactionnelles ; session
+ACTIVE reprise sans nouvelle sélection. Aucun calendrier partiel annoncé comme définitif.
+Fixtures et bases isolées uniquement ; instrumentation directe sans effacement.
+H2/voix/historiques préservés, ERNIE10/10,Whisper24/24 et8/20,Qwen inchangés.
+Aucun appel IA/STT, service personnel modifié, notification ou Sprint06.
+PR05B en brouillon pour examen ; aucune fusion automatique.

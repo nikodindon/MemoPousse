@@ -7,6 +7,12 @@
 Clôture vocale approuvée après examen du propriétaire ; détails et publication dans
 [PR #25](https://github.com/nikodindon/MemoPousse/pull/25).
 
+**Sprint 05B : révisions quotidiennes locales.** Depuis Accueil → Mes révisions,
+consultez les cartes échues, nouvelles et à venir. Les sessions sélectionnent au plus
+30 cartes échues ou 5 nouvelles, avec reprise durable. La révision libre demeure
+accessible. Room v7, FSRS-6 et les sauvegardes v1/v2 sont conservés.
+[Parcours, règles et limites](docs/DAILY_REVIEW.md). Aucun rappel ni appel IA.
+
 MemoPousse est un compagnon de curiosité Android, local-first, privé et
 autohébergeable. Capture, liste, recherche, détail, suppression confirmée et export
 JSON fonctionnent localement. La synchronisation facultative envoie les nouvelles
@@ -243,3 +249,10 @@ d’échéances. 05B/06 exclus ; PR05A en brouillon sans fusion automatique. Les
 sont des estimations statistiques, pas des preuves de mémorisation.
 
 [Référence, licence, équations, politique, tests et limites](docs/FSRS_SCHEDULER.md).
+
+## État actuel — Sprint05B (23 novembre2026)
+
+05A est fusionné par PR#30 en05758e6. Les mentions de brouillon/exclusion05B dans
+les comptes rendus précédents sont historiques. Le parcours quotidien05B est
+autorisé et livré pour examen, sans notifications ni Sprint06.
+[Documentation du parcours](docs/DAILY_REVIEW.md).
