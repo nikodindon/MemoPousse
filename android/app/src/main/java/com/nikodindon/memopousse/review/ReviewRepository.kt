@@ -61,6 +61,30 @@ class ReviewRepository(val database: CaptureDatabase, private val now: () -> Lon
         id
     }
 
+    /** Daily selections are distinct from free review. Any ACTIVE session is resumed unchanged; null means no selectable cards. */
+    suspend fun startDueReview(at: Long = now(), maxCards: Int = com.nikodindon.memopousse.review.daily.DailyPolicy.DUE_LIMIT): String? {
+        com.nikodindon.memopousse.review.daily.DailyPolicy.dueLimit(maxCards)
+        require(at in 0..com.nikodindon.memopousse.domain.fsrs.Fsrs.MAX_TIME)
+        return selectedSession(at) { database.daily().dueCards(com.nikodindon.memopousse.domain.fsrs.Fsrs().fingerprint,at,maxCards) }
+    }
+    suspend fun startNewCards(maxCards: Int = com.nikodindon.memopousse.review.daily.DailyPolicy.NEW_LIMIT): String? {
+        com.nikodindon.memopousse.review.daily.DailyPolicy.newLimit(maxCards)
+        return selectedSession(now()) { database.daily().newCards(com.nikodindon.memopousse.domain.fsrs.Fsrs().fingerprint,maxCards) }
+    }
+    private suspend fun selectedSession(at: Long, select: suspend () -> List<com.nikodindon.memopousse.review.daily.DailyCandidate>): String? = database.withTransaction {
+        dao.active()?.let { return@withTransaction it.id }
+        require(at in 0..com.nikodindon.memopousse.domain.fsrs.Fsrs.MAX_TIME)
+        val fingerprint = com.nikodindon.memopousse.domain.fsrs.Fsrs().fingerprint
+        // Canonical database readiness, not one repository instance's in-memory status.
+        if (database.daily().pendingCount(fingerprint) != 0) throw com.nikodindon.memopousse.review.daily.CalendarNotReady()
+        val cards = select()
+        if(cards.isEmpty()) return@withTransaction null // No empty rows or failure on a stale/empty dashboard.
+        val id = UUID.randomUUID().toString()
+        dao.insertSession(ReviewSession(id,at))
+        dao.insertSteps(cards.mapIndexed { index, card -> ReviewStep(UUID.randomUUID().toString(),id,card.id,index,card.revision) })
+        id
+    }
+
     suspend fun reveal(stepId: String) = database.withTransaction {
         val step = dao.step(stepId) ?: return@withTransaction
         val card = dao.card(step.cardId) ?: return@withTransaction

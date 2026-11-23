@@ -79,7 +79,10 @@ class ReviewViewModel(val repository: ReviewRepository, private val saved: Saved
     fun more() { limit.value += 50 }
     fun open(id: String) { saved["reviewCard"] = id; saved["reviewRoute"] = "detail"; limit.value = 50 }
     fun statistics() { saved["reviewRoute"] = "statistics" }
-    fun list() { saved["reviewRoute"] = "list"; _error.value = false }
+    fun daily() { saved["reviewRoute"] = "daily"; saved["reviewReturn"] = "daily"; _error.value = false }
+    fun free() { saved["reviewRoute"]="free"; saved["reviewReturn"]="free"; _error.value=false }
+    fun pause() { when(saved.get<String>("reviewReturn")) { "daily"->daily();"free"->free();else->list() } }
+    fun list() { saved["reviewReturn"] = "list"; saved["reviewRoute"] = "list"; _error.value = false }
     fun beginEditor(source: String) {
         saved["reviewSource"] = source
         saved["reviewEditId"] = UUID.randomUUID().toString()
@@ -113,12 +116,21 @@ class ReviewViewModel(val repository: ReviewRepository, private val saved: Saved
         }
     }
     fun delete(id: String) = work { repository.delete(id); list() }
+    fun startDue() = work {
+        val id=repository.startDueReview()
+        if(id==null) daily() else { saved["reviewSession"]=id; saved["reviewReturn"]="daily"; saved["reviewRoute"]="session" }
+    }
+    fun discover() = work {
+        val id=repository.startNewCards()
+        if(id==null) daily() else { saved["reviewSession"]=id; saved["reviewReturn"]="daily"; saved["reviewRoute"]="session" }
+    }
     fun start(difficult: Boolean) = work {
+        saved["reviewReturn"] = if(route.value=="free") "free" else "list"
         saved["reviewSession"] = repository.start(difficult)
         saved["reviewRoute"] = "session"
     }
     fun resume(id: String) { saved["reviewSession"] = id; saved["reviewRoute"] = "session" }
     fun reveal(id: String) = work { repository.reveal(id) }
     fun grade(id: String, rating: Int) = work { repository.grade(id, rating) }
-    fun finish() = work { repository.finish(sessionId.value); list() }
+    fun finish() = work { repository.finish(sessionId.value); pause() }
 }

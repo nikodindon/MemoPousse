@@ -95,6 +95,7 @@ abstract class CaptureDatabase : RoomDatabase() {
     abstract fun proposals(): ProposalDao
     abstract fun backups(): com.nikodindon.memopousse.backup.BackupDao
 
+    abstract fun daily(): com.nikodindon.memopousse.review.daily.DailyDao
     abstract fun schedules(): com.nikodindon.memopousse.review.scheduling.ScheduleDao
 
     companion object {
