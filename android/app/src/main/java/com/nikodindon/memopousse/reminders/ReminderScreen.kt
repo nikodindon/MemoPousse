@@ -26,12 +26,13 @@ private fun ReminderToggle(label: String, checked: Boolean, change: (Boolean) ->
 }
 
 @Composable
-fun ReminderScreen(model: ReminderViewModel, back: () -> Unit, modifier: Modifier = Modifier) {
+fun ReminderScreen(model: ReminderViewModel, back: () -> Unit, modifier: Modifier = Modifier, delivery: ReminderRuntime? = null) {
     val state by model.state.collectAsStateWithLifecycle()
     val invalid by model.invalid.collectAsStateWithLifecycle()
     LazyColumn(modifier, contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { Text(stringResource(R.string.reminder_title), style = MaterialTheme.typography.headlineMedium) }
         item { Text(stringResource(R.string.reminder_preview)) }
+        if (delivery != null) item { ReminderDeliveryControls(delivery) }
         item { Text(stringResource(R.string.reminder_help)) }
         item { OutlinedButton(back, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.back)) } }
         when (val current = state) {

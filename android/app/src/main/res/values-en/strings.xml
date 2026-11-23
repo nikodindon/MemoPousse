@@ -342,10 +342,10 @@
     <string name="daily_learning_label">Learning</string>
     <string name="daily_relearning_label">Relearning</string>
     <string name="reminder_title">Review reminders</string>
-    <string name="reminder_preview">Version 06A: preparation only. No notifications will be scheduled or sent.</string>
+    <string name="reminder_preview">Reminders are optional. Previous preparation consent is insufficient: explicitly activate notifications below.</string>
     <string name="reminder_help">Prepare optional reminders for due cards. You can withdraw consent at any time. Android may delay future reminders; no exact time is guaranteed.</string>
-    <string name="reminder_enabled">Allow future review reminders</string>
-    <string name="reminder_permission">This consent is separate from Android permission. No system permission is requested here. Version 06B must check both before delivery.</string>
+    <string name="reminder_enabled">Reminder policy consent</string>
+    <string name="reminder_permission">App consent and Android permission are independent. Withdrawing either blocks reminders.</string>
     <string name="reminder_frequency">At most one reminder per day, with at least 24 hours between deliveries. New cards alone do not trigger reminders.</string>
     <string name="reminder_time">Preferred time (HH:mm)</string>
     <string name="reminder_quiet_enabled">Enable quiet hours</string>
@@ -368,4 +368,17 @@
     <string name="reminder_storage_error">Preferences unavailable: reminders remain blocked. Retry or reset only these preferences, with reminders disabled.</string>
     <string name="reminder_retry">Reload preferences</string>
     <string name="reminder_reset">Reset these preferences and disable</string>
+    <string name="reminder_channel">MemoPousse reviews</string>
+    <string name="reminder_notification_text">Your reviews are ready.</string>
+    <string name="reminder_delivery_help">Delivery requires explicit activation and system permission. Android may delay or miss a reminder. You can disable notifications at any time.</string>
+    <string name="reminder_delivery_state">System permission: %1$s</string>
+    <string name="reminder_delivery_error">Storage unavailable: delivery is blocked. An unsaved revocation may be lost after closing; retry before leaving.</string>
+    <string name="reminder_delivery_enable">Activate notifications</string>
+    <string name="reminder_delivery_disable">Disable notifications immediately</string>
+    <string name="reminder_delivery_permission">Request Android permission</string>
+    <string name="reminder_delivery_settings">Android notification settings</string>
+    <string name="reminder_delivery_next">Approximate next check: %1$s</string>
+    <string name="reminder_permission_allowed">Allowed</string>
+    <string name="reminder_permission_denied">Denied or channel blocked</string>
+    <string name="reminder_permission_unknown">Unknown</string>
 </resources>

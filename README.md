@@ -1,5 +1,12 @@
 # 🌱 MemoPousse
 
+**Sprint06B en revue : rappels Android facultatifs.** Activation réelle distincte,
+permission Android sur action dédiée, registre durable anti-doublon et travail unique
+hors ligne. Désactivés par défaut, y compris après06A ; aucune heure exacte garantie.
+Un rappel peut être manqué pour éviter un doublon après crash. Notification réelle
+non qualifiée faute d'autorisation distincte de test ; PR en brouillon.
+[Garanties et limites](docs/REMINDER_DELIVERY.md).
+
 **Chaque découverte mérite de rester.** / *Every discovery deserves to stay.*
 
 **« Pilote vocal français supervisé validé sur un corpus limité ; relecture et correction obligatoires, fiabilité générale non garantie. »**
@@ -10,8 +17,8 @@ Clôture vocale approuvée après examen du propriétaire ; détails et publicat
 **Sprint 05B : révisions quotidiennes locales.** Depuis Accueil → Mes révisions,
 consultez les cartes échues, nouvelles et à venir. Les sessions sélectionnent au plus
 30 cartes échues ou 5 nouvelles, avec reprise durable. La révision libre demeure
-accessible. Room v7, FSRS-6 et les sauvegardes v1/v2 sont conservés.
-[Parcours, règles et limites](docs/DAILY_REVIEW.md). Aucun rappel ni appel IA.
+accessible. Room v8, FSRS-6 et les sauvegardes v1/v2 sont conservés.
+[Parcours, règles et limites](docs/DAILY_REVIEW.md). Aucun appel IA implicite.
 
 MemoPousse est un compagnon de curiosité Android, local-first, privé et
 autohébergeable. Capture, liste, recherche, détail, suppression confirmée et export

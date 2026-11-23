@@ -1,3 +1,55 @@
+## Qualification finale06B — 23 novembre2026
+
+- Build Gradle complet réussi :139 JVM,0 échec/ignoré ; FSRS963 transitions de
+  référence et tests06A conservés. Lint debug/release0 erreur/25avertissements :
+  13 annonces de versions,7 candidats pluriels historiques et5 mots du dictionnaire.
+  Aucune baseline/règle désactivée ou dépendance changée pour les masquer.
+- APK debug12 928 028octets, release unsigned9 161 124octets, instrumenté1 499 383octets.
+  APK debug installé identique au build final par SHA256. Les empreintes restent
+  dans le journal privé, pas des captures ou bases utilisateur dans Git.
+- Android15/0N14A16I24104423 :33 ciblés réussis (registre10/runtime20/contrat Android3),
+  puis150 actifs réussis/15opt-in ignorés/0échec dans la suite standard56,207s.
+  Les33 ciblés sont aussi inclus dans150, pas des cas distincts supplémentaires.
+- UI06B isolée1/1 en3,672s, UI06A isolée1/1 en22,514s, opt-in séparés. Activation réelle
+  synthétique, révocation, recréation, clair/sombre et130% sans réglage global. Aucune
+  permission demandée/modifiée ni nouvelle notification. Images06A synthétiques
+  inspectées, aucune image d'écran personnel conservée. UI06B utilise un diffuseur
+  qui échoue si un envoi ou une programmation malgré permission refusée est tenté.
+- Backend261 réussis/19opt-in ignorés,74,08s ; Ruff54 fichiers conformes ; container
+  isolé API/worker/fournisseurs factices réussi. Aucun modèle IA/STT réel appelé.
+- Même référence privée05B réutilisée :1/1 avant installation enRoom7,1/1 après tests
+  enRoom8,1/1 après ouverture normale. Anciennes données/tables et projections FSRS
+  identiques. Préférences personnelles AtomicFile et compagnons identiques ;59 fichiers
+  privés et67 preuves sans différence. Aucun nouveau baseline, nettoyage personnel,
+  effacement, reset de permission, uninstall ou restauration personnelle.
+- Application normale rouverte, APK/PID vérifiés et aucune exception fatale dans son
+  AndroidRuntime filtré. Fixtures seules nettoyées, journaux originaux conservés.
+- Première tentativeA :7/8, attente de corruption incorrecte ; journal conservé.
+  Le helper préservant final et ses10 tests de registre passent. Les erreurs intermédiaires
+  de compilation (import R ambigu dans les nouveaux fichiers) sont corrigées ; la
+  compilation complète finale passe, aucun résultat partiel présenté comme réussite.
+- CI finale à consulter sur la PR du HEAD publié ; les tests instrumentés ne sont
+  pas exécutés par le jobCI, leur exécution ci-dessus est physique et distincte.
+
+**Limite de qualification : aucun test notify réel autorisé/exécuté.** Permission runtime,
+rendu OEM/verrouillage, toucher d'une vraie notification (premier plan/arrière-plan/processus
+arrêté/recréation), Doze et reboot physique restent à qualifier sur profil isolé après
+accord distinct. Le contrat PendingIntent et le routage sont testés/audités, pas présentés
+comme ce parcours réel. PR en brouillon pour revue, pas de fusion automatique.
+Budgets ERNIE10/10,Whisper03B24/24,03C8/20,Qwen inchangés ; aucun07/08 commencé.
+
+## Sprint06B — état courant
+
+06A est fusionné PR#36/main3476fb1, qualification physique finale réussie :9 tests
+persistance,1 UI opt-in,114 instrumentés actifs et14 ignorés ; voir la PR pour les
+preuves finales. Les mentions historiques d'attente ci-dessous sont conservées.
+06B ajoute Room8 et le registre local, activation réelle distincte désactivée par
+défaut, worker unique sans réseau et notification générique secrète. Aucune activation
+du profil personnel ou notification réelle de test autorisée. Les garanties, limites
+et procédures sont dans [REMINDER_DELIVERY](REMINDER_DELIVERY.md). Pas d'exactement
+une fois ; consommation avant appel, reprise incertaine sans rejeu. FSRS-6/quotidien,
+sauvegardesv1/v2, budgets et backend inchangés. PR06B en brouillon, aucun07/08.
+
 # Sprint06A — état matériel du 23 novembre2026
 
 ADB n'est pas utilisable dans la session actuelle : ouverture de tcp5037 refusée.

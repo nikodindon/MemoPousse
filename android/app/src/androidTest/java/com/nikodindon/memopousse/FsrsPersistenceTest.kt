@@ -27,7 +27,7 @@ class FsrsPersistenceTest {
         if (name !in names) names += name
         return Room.databaseBuilder(context,CaptureDatabase::class.java,name)
             .addMigrations(CaptureDatabase.MIGRATION_1_2,CaptureDatabase.MIGRATION_2_3,CaptureDatabase.MIGRATION_3_4,
-                CaptureDatabase.MIGRATION_4_5,CaptureDatabase.MIGRATION_5_6,CaptureDatabase.MIGRATION_6_7).build().also { databases += it }
+                CaptureDatabase.MIGRATION_4_5,CaptureDatabase.MIGRATION_5_6,CaptureDatabase.MIGRATION_6_7, CaptureDatabase.MIGRATION_7_8).build().also { databases += it }
     }
     @After fun close() { databases.forEach { if(it.isOpen)it.close() };names.forEach(context::deleteDatabase) }
     private var time = 1767225600000L

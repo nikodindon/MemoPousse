@@ -121,7 +121,7 @@ class ReminderPersistenceTest {
             val reopened=store();reopened.load();assertFalse(ready(reopened).enabled)
         } finally { db.close() }
     }
-    @Test fun backupRestoreDoesNotRestoreConsentOrAlterFsrsAndNoReminderPermissionExists()=runBlocking<Unit> {
+    @Test fun backupRestoreDoesNotRestoreConsentOrAlterFsrsAndNotificationPermissionIsDeclaredWithoutExactAlarms()=runBlocking<Unit> {
         val source=Room.inMemoryDatabaseBuilder(app,CaptureDatabase::class.java).build()
         val target=Room.inMemoryDatabaseBuilder(app,CaptureDatabase::class.java).build()
         try {
@@ -137,7 +137,7 @@ class ReminderPersistenceTest {
             }
             @Suppress("DEPRECATION")
             val permissions=app.packageManager.getPackageInfo(app.packageName,android.content.pm.PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty()
-            assertFalse(permissions.contains("android.permission.POST_NOTIFICATIONS"))
+            assertTrue(permissions.contains("android.permission.POST_NOTIFICATIONS"))
             assertFalse(permissions.any { it.contains("EXACT_ALARM") })
         } finally { source.close();target.close() }
     }

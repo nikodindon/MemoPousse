@@ -1,3 +1,11 @@
+## Sprint06B — en revue
+
+- Room8 additive : activation réelle distincte, registre durable et exclusion transactionnelle.
+- Consommation avant appel système, résultats incertains sans rejeu ; pertes possibles explicites.
+- Worker unique, anticipation FSRS future, consentement/permission séparés, notification générique.
+- Navigation vers le tableau quotidien sans créer de session, tests synthétiques de panne/concurrence.
+- Aucun essai de notification réelle autorisé, aucun changement FSRS/quiz/backend ou sauvegardesv1/v2.
+
 ## Sprint06A — préférences et politique des rappels
 
 - Accord local distinct, désactivé par défaut, révocable ; horaires/jours/silence,
