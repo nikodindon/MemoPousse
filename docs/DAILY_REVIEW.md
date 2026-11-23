@@ -212,3 +212,13 @@ Les corpus/conditions et résultats ne sont pas identiques : aucun gain statisti
 corpus prennent358ms, mais upcoming renvoie50 objets alors que le snapshot quotidien
 produit des agrégats et4 groupes. La reconstruction avec écran reste coûteuse à10000.
 Le banc05A et ses journaux n'ont pas été rejoués/modifiés.
+
+
+## Clôture05B et préparation06A — 23 novembre2026
+
+05B est fusionné par PR#35 en `ceaebf52c302ccf9143939971e47147084a93d07`.
+Les mentions antérieures de brouillon/non-autorisation06 sont historiques.
+Le Sprint06A explicitement autorisé ajoute seulement les préférences hors sauvegarde
+et un lecteur du snapshot canonique pour le moteur de rappels ; il ne modifie aucune
+sélection, étape, équation FSRS ou échéance. La fin d'une reconstruction ne déclenche
+aucun rappel. [Contrat et validation06A](REMINDER_POLICY.md).

@@ -378,3 +378,20 @@ Fixtures et bases isolées uniquement ; instrumentation directe sans effacement.
 H2/voix/historiques préservés, ERNIE10/10,Whisper24/24 et8/20,Qwen inchangés.
 Aucun appel IA/STT, service personnel modifié, notification ou Sprint06.
 PR05B en brouillon pour examen ; aucune fusion automatique.
+
+## Instruction courante — Sprint06A explicitement autorisé
+
+05B fusionné PR#35/mainceaebf5 ; ses consignes de brouillon antérieures sont historiques.
+Branche feat/06a-reminder-policy : préférences désactivées par défaut et moteur Kotlin
+pur, aucun envoi/programme de notification. Lire docs/REMINDER_POLICY.md.
+AtomicFile dans noBackupFilesDir, IO/Mutex, format strict borné ; aucune nouvelle
+dépendance, migration Room, modification FSRS/sélection ou sauvegardesv1/v2.
+Le consentement est distinct des permissions Android/IA/audio/sync. Pas de demande
+POST_NOTIFICATIONS, alarme exacte, worker pédagogique, service ou réveil ajouté.
+Une décision éligible n'est ni une réservation ni une délivrance ; registre durable
+et exécution atomique des règles restent un prérequis06B, non implémenté ici.
+Tests synthétiques/fichiers et bases isolés, instrumentation directe ; préserver
+référence05B incluant schedules et inventaires privés sans les réinitialiser.
+Aucun appel IA/STT, Docker/service personnel/Tailscale modifié. Budgets ERNIE10/10,
+Whisper24/24 et8/20,Qwen inchangés ; H2/voix/journaux/config/outbox intacts.
+PR06A obligatoirement en brouillon ; ne pas fusionner ni commencer06B/07/08.

@@ -12,6 +12,7 @@ class MemoPousseApplication : Application() {
     val database by lazy {
         Room.databaseBuilder(this, CaptureDatabase::class.java, "memopousse.db").addMigrations(CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3, CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6, CaptureDatabase.MIGRATION_6_7).build()
     }
+    val reminderPreferences by lazy { com.nikodindon.memopousse.reminders.ReminderStore { java.io.File(noBackupFilesDir, "reminder-preferences-v1") } }
     val schedules by lazy { com.nikodindon.memopousse.review.scheduling.ScheduleRepository(database) }
     val backups by lazy { com.nikodindon.memopousse.backup.BackupRepository(database) }
     fun disposeBackup(file: java.io.File) { audioScope.launch { file.delete() } }

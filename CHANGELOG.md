@@ -1,3 +1,14 @@
+## Sprint06A — préférences et politique des rappels
+
+- Accord local distinct, désactivé par défaut, révocable ; horaires/jours/silence,
+  report24h et vacances civiles inclusives. FR/EN et écran Paramètres dédié.
+- Domaine Kotlin déterministe, fenêtres locales, permission simulée en entrée,
+  calendrier canonique, carte échue requise, fréquence conservatrice et refus explicites.
+- Préférences atomiques bornées hors sauvegarde, IO et sérialisation des mutations ;
+  aucun changement Room7/FSRS/quiz/sauvegardesv1/v2 ou backend.
+- Aucun worker de rappel, notification réelle, permission demandée ou alarme exacte.
+  Délivrance/idempotence durable et intégration Android reportées explicitement à06B.
+
 ## Sprint 05B — révisions quotidiennes locales, 23 novembre 2026
 
 - Tableau quotidien : échéances présentes/futures, retard inclus dans les échues,

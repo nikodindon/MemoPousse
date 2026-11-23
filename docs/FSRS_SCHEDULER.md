@@ -228,3 +228,10 @@ distincte : [révision quotidienne](DAILY_REVIEW.md). Aucun intervalle n'est ava
 Une projection dont le curseur n'appartient plus à l'historique courant ou dont la phase
 est inconnue est reconstruite, sans modifier les événements. Ce contrôle évite un
 cache invalide bloquant la reconstruction ; il ne change pas les formules FSRS.
+
+## État courant06A
+
+05B est fusionné PR#35/mainceaebf5 : les échéances sont désormais visibles via le parcours
+quotidien. La politique de rappels06A ne change ni ces échéances UTC, ni les paramètres,
+ni la sélection quotidienne. Aucun rappel réel, notification ou travail programmé.
+[Préférences et moteur indépendant](REMINDER_POLICY.md).

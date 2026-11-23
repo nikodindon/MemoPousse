@@ -1,3 +1,54 @@
+# Sprint06A — préférences et politique de rappels, 23 novembre2026
+
+Base exacte `ceaebf52c302ccf9143939971e47147084a93d07`, PR#35 fusionnée et close.
+Branche `feat/06a-reminder-policy`, PR à conserver en brouillon sans fusion.
+[Contrat et preuves détaillées](REMINDER_POLICY.md).
+
+Implémenté : accord local distinct désactivé par défaut ; AtomicFile privé hors
+sauvegardes/Room, IO et mutations sérialisées ; écran FR/EN Material3 ; moteur Kotlin
+pur avec heure/fuseau explicites, calendrier canonique, permission simulée, cartes
+échues requises, refus stables et candidats conditionnels. Fenêtre par jour, silence,
+jours, report24h, vacances inclusives ; maximum un par jour ET24h entre délivrances.
+La reprise ACTIVE ne modifie aucune étape. Révocation immédiate barrée par ticket ;
+un accord ancien ne peut la dépasser. Voyage/DST25h protège aussi le jour recalculé.
+
+Aucune notification réelle, permission demandée, alarme, service ou worker de rappel.
+Pas de registre factice de délivrance : réserver/délivrer/idempotence durable relèvent
+explicitement de06B. La reconstruction terminée ne déclenche aucun rappel.
+FSRS, DailyRepository/sélection, Room7, sauvegardesv1/v2, backend et workers audio/sync
+sont inchangés. Aucune nouvelle dépendance et aucun réseau pédagogique.
+
+Validation locale de cette session :91 JVM sans socket, dont30 de politique et les
+963 transitions FSRS, passent ;78 sources production/JVM recompilées directement.
+26sources instrumentées recompilées (sans exécution Android). Lint CLI hors ligne
+0erreur/12avertissements historiques, Ruff54 fichiers conforme.
+La suite backend entière tente261 cas :207 passent,19live ignorés,54 erreurs de
+serveurs loopback interdits. Les tests JVM HTTP échouent aussi faute de sockets.
+Cela ne remplace pas la CI complète. Gradle/cache et Docker locaux bloqués ; aucun
+APK final construit ici. Les commandes complètes seront exécutées par la CI inchangée.
+
+ADB refuse son socket ; aucun accès ni contournement du téléphone. Les preuves
+préexistantes06A sont préservées et distinguées : parcours UI1/1 antérieur réussi ;
+7 tests de persistance antérieurs dont1 échec de fixture d'obstruction, corrigée dans
+les sources. Le banc matériel final utilise une clé ViewModel unique et vérifie son stockage
+synthétique avant affichage. Les9 tests de persistance actuels et le contrôle d'intégrité05B sur
+appareil restent à rejouer. Ne pas qualifier le HEAD final physiquement validé.
+Inventaire privé PC59/59 identique et67preuves antérieures inchangées, H2/voix/budgets
+non modifiés ; aucun appel modèle, backend ou service personnel.
+
+La PR doit attendre les six checks Android/backend/container des deux événements
+push/PR au HEAD exact. Les résultats distants et liens sont suivis dans la PR ;
+une CI verte ne résout pas la limite de validation matérielle. Aucun merge06A ni
+Sprint06B/07/08 autorisé. Prochaine étape recommandée : contrôle matériel puis conception
+explicite du registre durable/permission et worker unique06B, après accord distinct.
+
+---
+
+# Historique05B — livré puis fusionné PR#35
+
+Les mentions de brouillon/non-autorisation06 ci-dessous sont historiques ; elles
+sont remplacées par l'autorisation06A actuelle, sans effacer les résultats antérieurs.
+
 # Sprint05B — parcours quotidien livré pour examen, 23 novembre2026
 
 05A fusionné PR#30/main05758e6. Branche feat/05b-daily-review : tableau local des

@@ -16,8 +16,9 @@
 | 04B-2 | Propositions IA, provenance et sauvegardev2 | Fusionnée PR#28, validation technique simulée |
 | Qualification cartes | ERNIE via LiteLLM | PR#29 fusionnée,10/10, recommandation B, injection non qualifiée |
 | 05A | FSRS-6, projection locale et reconstruction | Fusionné PR #30, main 05758e6 ; références numériques et Android validés |
-| 05B | Parcours quotidien et échéances visibles | Implémenté sur feat/05b-daily-review ; validation et PR en brouillon pour examen |
-| 06 | Rappels pédagogiques, silence/vacances/report | À faire |
+| 05B | Parcours quotidien et échéances visibles | Fusionné PR#35, main ceaebf5 ; quotidien Android15 validé |
+| 06A | Consentement, préférences et politique locale des rappels | Implémentation pour examen ; aucun envoi ni travail programmé |
+| 06B | Permission et délivrance différée des rappels | Non commencé, autorisation distincte |
 | 07 | Exploration facultative, relations, ressources vérifiées | À faire |
 | 08 | Matrice appareils, sécurité et préversion privée | À faire |
 

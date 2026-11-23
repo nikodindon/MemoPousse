@@ -172,3 +172,13 @@ exacte n'est pas une preuve logique/factuelle. Les courses HTTP/Room ne sont pas
 transaction distribuée ; les limites et l'invalidation sont documentées dans
 AI_CARD_PROPOSALS. Sauvegarde v2 sans URL, clés, cache de propositions ni audio,
 non chiffrée et sans garantie d'authenticité par son SHA-256.
+
+## Rappels — préparation06A
+
+Accord applicatif désactivé par défaut et indépendant des permissions Android, IA,
+audio et sync. Préférences sans payload pédagogique, hors Room/archives/system backup,
+lecture/écriture bornées et fail-closed. Fichier absent =désactivé ; fichier corrompu
+ou futur =erreur visible, pas d'activation implicite. Aucune notification/alarme/worker
+ou permission ajoutée. Le futur registre de délivrance devra réserver durablement la
+période et revérifier le consentement : l'éligibilité seule n'est pas un verrou.
+Voir REMINDER_POLICY. Les tests utilisent uniquement des espaces synthétiques UUID.

@@ -254,5 +254,15 @@ sont des estimations statistiques, pas des preuves de mémorisation.
 
 05A est fusionné par PR#30 en05758e6. Les mentions de brouillon/exclusion05B dans
 les comptes rendus précédents sont historiques. Le parcours quotidien05B est
-autorisé et livré pour examen, sans notifications ni Sprint06.
+fusionné par PR#35/mainceaebf5. Les résultats et limites du parcours restent
+conservés ; la préparation des rappels relève désormais du Sprint06A séparé.
 [Documentation du parcours](docs/DAILY_REVIEW.md).
+
+## État actuel — Sprint06A
+
+05B fusionné PR#35/mainceaebf5. Paramètres → **Rappels de révision** prépare un accord
+volontaire désactivé par défaut, horaires/jours, silence, report24h et vacances.
+**Aucune notification n'est programmée ou envoyée en06A, aucune permission demandée.**
+Moteur de décision local testable, indépendant des IA ; préférences exclues des sauvegardes.
+[Politique, refus et limites06B](docs/REMINDER_POLICY.md). Les mentions antérieures de
+05B en brouillon sont historiques. Le Sprint06B n'est pas commencé.
