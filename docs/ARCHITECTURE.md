@@ -159,3 +159,12 @@ d’échéances. 05B/06 exclus ; PR05A en brouillon sans fusion automatique. Les
 sont des estimations statistiques, pas des preuves de mémorisation.
 
 [Référence, licence, équations, politique, tests et limites](FSRS_SCHEDULER.md).
+
+## État actuel — Sprint 05B (23 novembre 2026)
+
+05A est fusionné (PR#30, main05758e6) ; les états en attente ci-dessus sont historiques.
+DailyDao fournit des agrégats et sélections SQL bornées avec jointures capture/carte/
+projection/dernier événement. DailyRepository lit un snapshot cohérent ; DailyViewModel
+observe Room et les frontières temporelles, sans service permanent. ReviewRepository
+crée les sessions30échues/5nouvelles atomiquement, ou reprend ACTIVE.
+Room7, moteur FSRS et sauvegardesv1/v2 inchangés. [Contrat quotidien](DAILY_REVIEW.md).

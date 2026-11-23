@@ -46,6 +46,9 @@ import kotlinx.coroutines.withContext
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPousseApplication) {
+    val dailyModel: com.nikodindon.memopousse.review.daily.DailyViewModel = viewModel(factory = viewModelFactory {
+        initializer { com.nikodindon.memopousse.review.daily.DailyViewModel(com.nikodindon.memopousse.review.daily.DailyRepository(app.database,app.schedules)) }
+    })
     val reviewModel: ReviewViewModel = viewModel(factory = viewModelFactory {
         initializer { ReviewViewModel(app.reviews, createSavedStateHandle()) }
     })
@@ -158,7 +161,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             when {
                 selected != null && showAnalysis -> CaptureAnalysisScreen(app, selected, { showAnalysis = false }, contentModifier)
                 screen == "backup" -> BackupScreen(backupModel, { screen = "settings" }, contentModifier)
-                screen == "review" -> ReviewArea(reviewModel, notes, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier)
+                screen == "review" -> ReviewArea(reviewModel, notes, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier,daily=dailyModel)
                 screen == "audio" -> AudioScreen(app, locale, audioFocus, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier)
                 screen == "ai_settings" -> AiSettingsScreen(app, contentModifier)
                 selected != null -> {
@@ -233,7 +236,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                             }
                             item { Button(onClick = { screen = "capture" }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.add)) } }
                             item { OutlinedButton(onClick = { audioFocus = null; screen = "audio" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.audio_title)) } }
-                            item { OutlinedButton(onClick = { reviewModel.list(); screen = "review" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.review_title)) } }
+                            item { OutlinedButton(onClick = { reviewModel.daily(); screen = "review" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.daily_title)) } }
                             item { Text(stringResource(R.string.recent), style = MaterialTheme.typography.titleLarge) }
                         } else {
                             item { OutlinedButton(onClick = { reviewModel.list(); screen = "review" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.review_cards)) } }

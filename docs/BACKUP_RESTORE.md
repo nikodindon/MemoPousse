@@ -252,3 +252,13 @@ d’échéances. 05B/06 exclus ; PR05A en brouillon sans fusion automatique. Les
 sont des estimations statistiques, pas des preuves de mémorisation.
 
 [Référence, licence, équations, politique, tests et limites](FSRS_SCHEDULER.md).
+
+## Compatibilité du parcours quotidien 05B
+
+Room7 et archivesv1/v2 inchangés. Les sessions quotidiennes utilisent les tables
+existantes sans nouveau champ durable : la sélection est conservée par les étapes.
+Comme auparavant, ACTIVE restaurée devient STOPPED ; aucune note n'est inventée.
+Les projections ne sont pas exportées : les échéances historiques se reconstruisent
+depuis les évaluations, sans déplacement à la date d'import. Le parcours physique05B
+vérifie un exportv2/restauration isolée/réimport avec projections complètes identiques ;
+la lecturev1, provenance et rebasage restent couverts par les tests Room.

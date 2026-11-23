@@ -17,10 +17,11 @@ import java.security.MessageDigest
 class ReviewMigrationBaselineTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private fun hash(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-    private fun fingerprints(db: SQLiteDatabase, includeReview: Boolean = false): String {
+    private fun fingerprints(db: SQLiteDatabase, includeReview: Boolean = false, includeSchedule: Boolean = false): String {
         val result = JSONObject()
         for (table in listOf("captures", "sync_outbox", "sync_config", "audio_drafts") +
-            if (includeReview) listOf("review_cards", "review_events", "review_steps", "review_sessions", "review_card_provenance", "card_generation_requests", "card_proposal_drafts") else emptyList()) {
+            (if (includeReview) listOf("review_cards", "review_events", "review_steps", "review_sessions", "review_card_provenance", "card_generation_requests", "card_proposal_drafts") else emptyList()) +
+            if (includeSchedule) listOf("review_schedules") else emptyList()) {
             val digest = MessageDigest.getInstance("SHA-256")
             var count = 0
             db.rawQuery("SELECT * FROM $table ORDER BY 1", null).use { cursor ->
@@ -53,10 +54,10 @@ class ReviewMigrationBaselineTest {
                 val key = "closure:$id"
                 if (phase == "closure-before") {
                     check(!prefs.contains(key)) { "Do not overwrite a closure baseline" }
-                    assertTrue(prefs.edit().putString(key, fingerprints(db, includeReview = true)).commit())
+                    assertTrue(prefs.edit().putString(key, fingerprints(db, includeReview = true, includeSchedule = InstrumentationRegistry.getArguments().getString("include_schedules") == "true")).commit())
                 } else {
                     val original = checkNotNull(prefs.getString(key, null))
-                    assertTrue("All existing rows, review history and audio files must remain unchanged", original == fingerprints(db, includeReview = true))
+                    assertTrue("All existing rows, review history and audio files must remain unchanged", original == fingerprints(db, includeReview = true, includeSchedule = InstrumentationRegistry.getArguments().getString("include_schedules") == "true"))
                 }
             } else if (phase == "before") {
                 assertEquals(4, db.version)

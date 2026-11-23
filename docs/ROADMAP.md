@@ -15,8 +15,8 @@
 | 04B-1 | Sauvegarde/restauration locale | Fusionnée PR#27, SAF physique validé |
 | 04B-2 | Propositions IA, provenance et sauvegardev2 | Fusionnée PR#28, validation technique simulée |
 | Qualification cartes | ERNIE via LiteLLM | PR#29 fusionnée,10/10, recommandation B, injection non qualifiée |
-| 05A | FSRS-6, projection locale et reconstruction | Implémentation/validation en cours, PR brouillon pour examen |
-| 05B | Parcours quotidien et échéances visibles | Non commencé, autorisation distincte |
+| 05A | FSRS-6, projection locale et reconstruction | Fusionné PR #30, main 05758e6 ; références numériques et Android validés |
+| 05B | Parcours quotidien et échéances visibles | Implémenté sur feat/05b-daily-review ; validation et PR en brouillon pour examen |
 | 06 | Rappels pédagogiques, silence/vacances/report | À faire |
 | 07 | Exploration facultative, relations, ressources vérifiées | À faire |
 | 08 | Matrice appareils, sécurité et préversion privée | À faire |

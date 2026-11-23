@@ -37,7 +37,7 @@ fun ratingLabel(rating: Int) = when (rating) {
 }
 
 @Composable
-fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (String) -> Unit, modifier: Modifier = Modifier) {
+fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (String) -> Unit, modifier: Modifier = Modifier, daily: com.nikodindon.memopousse.review.daily.DailyViewModel? = null) {
     val route by model.route.collectAsStateWithLifecycle()
     val busy by model.busy.collectAsStateWithLifecycle()
     val error by model.error.collectAsStateWithLifecycle()
@@ -61,7 +61,12 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
     var sourceSearch by rememberSaveable { mutableStateOf("") }
     val scroll = rememberLazyListState()
     LaunchedEffect(route, current?.step?.id) { scroll.scrollToItem(0) }
-    BackHandler(route != "list") { if (!busy) model.list() }
+    BackHandler(route !in listOf("list","daily","free")) { if (!busy) model.pause() }
+    if(route=="daily" && daily!=null) {
+        com.nikodindon.memopousse.review.daily.DailyScreen(daily,active!=null,busy,error,
+            { active?.let { model.resume(it.id) } },model::startDue,model::discover,model::list,model::statistics,modifier,free=model::free)
+        return
+    }
     LazyColumn(state = scroll, modifier = modifier, contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (route != "list") item { Action(R.string.review_all_cards, !busy, model::list) }
         if (error) item {
@@ -69,6 +74,16 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
         when (route) {
+            "free" -> {
+                item { Text(stringResource(R.string.daily_free),style=MaterialTheme.typography.headlineSmall) }
+                item { Text(stringResource(R.string.daily_free_hint)) }
+                if(active!=null) item { Action(R.string.review_resume,!busy) { model.resume(active!!.id) } }
+                else {
+                    item { Action(R.string.review_start,!busy && stats.total>0) { model.start(false) } }
+                    item { Action(R.string.review_start_difficult,!busy && stats.difficult>0) { model.start(true) } }
+                }
+                item { Action(R.string.daily_title,!busy,model::daily) }
+            }
             "statistics" -> {
                 item { Text(stringResource(R.string.review_statistics_title), style = MaterialTheme.typography.headlineSmall) }
                 item { Text(stringResource(R.string.review_statistics, stats.total, stats.neverReviewed, stats.events, stats.today, stats.difficult, stats.positive)) }
@@ -99,6 +114,7 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
                     item { SelectionContainer { Text(c.question, style = MaterialTheme.typography.headlineSmall) } }
                     item { SelectionContainer { Text(c.answer, style = MaterialTheme.typography.bodyLarge) } }
                     item { Text(stringResource(R.string.review_revision, c.revision)) }
+                    if(daily!=null) item { com.nikodindon.memopousse.review.daily.CardSchedule(daily,c.id,c.revision) }
                     item { Action(R.string.review_open_source) { openSource(c.captureId) } }
                     item { Action(R.string.review_edit, !busy) { model.edit(c) } }
                     item { Action(R.string.delete, !busy) { confirmDelete = true } }
@@ -136,7 +152,7 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
                         item { Text(stringResource(R.string.review_self_report)) }
                         for (rating in 1..4) item { Action(ratingLabel(rating), !busy) { model.grade(next.step.id, rating) } }
                     }
-                    item { Action(R.string.review_pause, !busy, model::list) }
+                    item { Action(R.string.review_pause, !busy, model::pause) }
                     item { Action(R.string.review_end, !busy, model::finish) }
                 } else if (session != null) {
                     item { Text(stringResource(R.string.review_summary), style = MaterialTheme.typography.titleLarge) }
@@ -150,6 +166,11 @@ fun ReviewArea(model: ReviewViewModel, sources: List<RawCapture>, openSource: (S
             else -> {
                 item { Text(stringResource(R.string.review_cards), style = MaterialTheme.typography.headlineSmall) }
                 item { Text(stringResource(R.string.review_local)) }
+                if(daily!=null) {
+                    item { Action(R.string.daily_title,!busy,model::daily) }
+                    item { Text(stringResource(R.string.daily_free_hint)) }
+                    if(active==null) item { Action(R.string.review_start_difficult,!busy && stats.difficult>0) { model.start(true) } }
+                }
                 if (active != null) item { Action(R.string.review_resume, !busy) { model.resume(active!!.id) } }
                 else item { Action(R.string.review_start, !busy && stats.total > 0) { model.start(false) } }
                 item { Action(R.string.review_statistics_title, !busy, model::statistics) }

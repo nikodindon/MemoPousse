@@ -26,8 +26,14 @@ class ScheduleRepository(private val db: CaptureDatabase) {
     suspend fun advance(card: ReviewCard, limit: Int = 256): ReviewSchedule {
         require(limit in 1..256)
         val existing = dao.get(card.id)
-        var row = existing?.takeIf { it.cardRevision == card.revision && it.fingerprint == engine.fingerprint }
-            ?: ReviewSchedule(card.id, card.revision, fingerprint = engine.fingerprint)
+        // A cache is reusable only when its cursor still names a real prefix of this history.
+        // Never loop forever on an incoherent derived row: replay the immutable source instead.
+        val cursor = existing?.lastEventId?.takeIf { it.isNotEmpty() }?.let { db.reviews().event(it) }
+        val prefix = existing != null && existing.cardRevision == card.revision && existing.fingerprint == engine.fingerprint &&
+            existing.phase in MemoryPhase.entries.map { it.name } &&
+            ((existing.lastSequence == 0L && existing.lastEventId.isEmpty() && existing.phase == "NEW") ||
+                (cursor?.cardId == card.id && cursor.cardRevision == card.revision && cursor.sequence == existing.lastSequence))
+        var row = existing?.takeIf { prefix } ?: ReviewSchedule(card.id, card.revision, fingerprint = engine.fingerprint)
         val events = dao.events(card.id, card.revision, row.lastSequence, limit)
         check(events.zipWithNext().all { (a,b) -> a.sequence < b.sequence }) { "Invalid event order" }
         for (event in events) {
@@ -67,7 +73,7 @@ class ScheduleRepository(private val db: CaptureDatabase) {
         val card = db.reviews().card(id) ?: return@withTransaction null
         if (db.captures().find(card.captureId)?.deleted != false) return@withTransaction null
         val row = dao.get(id) ?: return@withTransaction null
-        row.takeIf { it.status == "READY" && it.cardRevision == card.revision && it.fingerprint == engine.fingerprint &&
+        row.takeIf { it.phase in MemoryPhase.entries.map { p -> p.name } && it.status == "READY" && it.cardRevision == card.revision && it.fingerprint == engine.fingerprint &&
             dao.latest(id, card.revision)?.id.orEmpty() == it.lastEventId }
     }
     suspend fun counts(at: Long): ScheduleCounts { require(at in 0..Fsrs.MAX_TIME); return dao.counts(engine.fingerprint, at) }

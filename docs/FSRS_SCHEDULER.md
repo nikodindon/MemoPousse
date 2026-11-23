@@ -217,3 +217,14 @@ final suivis sur [PR#30](https://github.com/nikodindon/MemoPousse/pull/30). PR e
 pour décision du propriétaire, aucune fusion automatique. L'estimation FSRS reste
 un modèle statistique ; les limites pédagogiques, de sauvegarde et de performance
 ci-dessus sont inchangées. Aucun appel IA/STT ou Sprint05B/06.
+
+## État actuel — après fusion 05A, intégration 05B
+
+PR#30 fusionnée en05758e6. Les sections anciennes de validation en attente sont
+historiques. 05B réutilise le moteur et les 963 transitions indépendantes sans changer
+les équations, paramètres, fingerprint ou politique mathématique. Room reste7.
+La priorité RELEARNING/LEARNING/REVIEW et les plafonds30/5 sont une politique produit
+distincte : [révision quotidienne](DAILY_REVIEW.md). Aucun intervalle n'est avancé.
+Une projection dont le curseur n'appartient plus à l'historique courant ou dont la phase
+est inconnue est reconstruite, sans modifier les événements. Ce contrôle évite un
+cache invalide bloquant la reconstruction ; il ne change pas les formules FSRS.

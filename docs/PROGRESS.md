@@ -1,3 +1,36 @@
+# Sprint05B — parcours quotidien livré pour examen, 23 novembre2026
+
+05A fusionné PR#30/main05758e6. Branche feat/05b-daily-review : tableau local des
+échéances, compteurs SQL canoniques, session30échues/5NEW, reprise ACTIVE et révision
+libre conservée. Room7, moteur/paramètres FSRS et sauvegardesv1/v2 inchangés.
+Pending réel bloque tout calendrier partiel ; snapshots regroupés pendant backfill,
+réessai, lecture au premier plan et frontières heure/fuseau. Aucun service permanent.
+
+99JVM verts (963 transitions indépendantes),105instrumentés actifs réussis/13opt-in
+ignorés/0échec (44,393s), parcours DailyPhone1/1(24,179s), benchmark05B1/1(88,886s).
+Lint/buildsdebug/release/instrumenté réussis ;261backend/19live ignorés, Ruff conforme,
+Docker isolé avec faux fournisseurs réussi. Migrations/provenance/restauration/rollback
+et sélection sont couverts sans assertions affaiblies. Les échecs initiaux de banc
+restent consignés, avec leur cause/correctif, dans DAILY_REVIEW.
+
+10000cartes : snapshot166ms, sélectiondue117ms, session30+étapes220ms, grade29ms,
+compteur428ms ; reconstruction avec écran42,825s, contre75,022s avant regroupement.
+Un seul passage par taille, pas une garantie de performance générale. UI utilisable
+pendant reconstruction, nombres partiels masqués. [Méthodes et captures](DAILY_REVIEW.md).
+
+Références privées05A et05B finales identiques, y compris projections existantes.
+H2/captures/cartes/provenance/historiques/sessions/étapes/outbox/config/audio inchangés ;
+23entrées historiques PC identiques. Retour application normale COLD réussi. Aucun appel
+IA/STT ni changement des services personnels ; budgets ERNIE10/10,Whisper24/24 et8/20,
+Qwen préservés. [Preuves physiques](ANDROID_VALIDATION.md).
+
+PR à publier en brouillon pour examen, aucun merge. Pas de Sprint06/notification.
+TalkBack complet non réalisé, backfill long, FSRS estimation non preuve, JSON non
+chiffré ; autres SAF non requalifiés. Les mentions antérieures05A en attente sont
+historiques ; la feuille de route indique désormais sa fusion.
+
+---
+
 # Sprint 05A — validation physique finale acquise, 22 novembre 2026
 
 PR#30, HEAD applicatif2627613869d5b9bb9c4aa738908d8c0aebe5f83b inchangé, six checks
