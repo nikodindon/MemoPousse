@@ -44,7 +44,8 @@ class ReminderPhoneTest {
                 if(activity is MainActivity) {
                     activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     activity.setContent {
-                        val model:ReminderViewModel=viewModel(factory=viewModelFactory { initializer { ReminderViewModel(store) { Instant.parse("2026-11-23T18:00:00Z") } } })
+                        val model:ReminderViewModel=viewModel(key="reminder-fixture-${directory.name}",factory=viewModelFactory { initializer { ReminderViewModel(store) { Instant.parse("2026-11-23T18:00:00Z") } } })
+                        check(model.store === store) { "Isolated reminder preferences required" }
                         val density=LocalDensity.current
                         val colors=if(dark.value)darkColorScheme() else lightColorScheme()
                         MaterialTheme(colorScheme=colors) { CompositionLocalProvider(LocalDensity provides Density(density.density,1.3f)) {

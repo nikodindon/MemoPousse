@@ -30,7 +30,8 @@ APK final construit ici. Les commandes complètes seront exécutées par la CI i
 ADB refuse son socket ; aucun accès ni contournement du téléphone. Les preuves
 préexistantes06A sont préservées et distinguées : parcours UI1/1 antérieur réussi ;
 7 tests de persistance antérieurs dont1 échec de fixture d'obstruction, corrigée dans
-les sources. Les9 tests de persistance actuels et le contrôle d'intégrité05B sur
+les sources. Le banc matériel final utilise une clé ViewModel unique et vérifie son stockage
+synthétique avant affichage. Les9 tests de persistance actuels et le contrôle d'intégrité05B sur
 appareil restent à rejouer. Ne pas qualifier le HEAD final physiquement validé.
 Inventaire privé PC59/59 identique et67preuves antérieures inchangées, H2/voix/budgets
 non modifiés ; aucun appel modèle, backend ou service personnel.

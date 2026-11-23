@@ -217,7 +217,9 @@ La première passe de persistance rapporte7 tests avec1 échec : une destination
 considérée comme obstruction pouvait être remplacée par AtomicFile. Le test emploie
 maintenant un parent qui est un fichier ordinaire, sans modifier les permissions ni
 assouplir l'assertion. Le cas IO hors thread principal et le cas ticket de révocation
-portent la suite actuelle à9 tests de persistance, **pas encore rejoués sur appareil**.
+portent la suite actuelle à9 tests de persistance, **pas encore rejoués sur appareil**. Le banc final emploie une clé ViewModel UUID
+propre au corpus et vérifie l'identité du stockage avant d'afficher les commandes :
+il ne peut pas réutiliser par accident le ViewModel des paramètres personnels.
 Les deux captures synthétiques antérieures ont été inspectées/lues uniquement ;
 aucune capture d'un écran personnel ni aucun accès aux notes du téléphone n'a eu lieu ici.
 
