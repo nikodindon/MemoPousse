@@ -168,3 +168,12 @@ projection/dernier événement. DailyRepository lit un snapshot cohérent ; Dail
 observe Room et les frontières temporelles, sans service permanent. ReviewRepository
 crée les sessions30échues/5nouvelles atomiquement, ou reprend ACTIVE.
 Room7, moteur FSRS et sauvegardesv1/v2 inchangés. [Contrat quotidien](DAILY_REVIEW.md).
+
+## Sprint06A — décision, aucun envoi
+
+05B est fusionné PR#35/mainceaebf5. Le domaine pur domain/reminders calcule une décision
+à partir d'entrées explicites et ne modifie pas le calendrier. ReminderReader consomme
+le snapshot canonique DailyRepository et ACTIVE en transaction, sans abonnement/worker.
+ReminderStore conserve un record AtomicFile borné dans noBackupFilesDir, résolu/lu/écrit
+sur IO sous Mutex ; pas de nouvelle table/dépendance. L'UI prépare les préférences mais
+ne demande aucune permission et ne programme rien. [Contrat et limites06B](REMINDER_POLICY.md).

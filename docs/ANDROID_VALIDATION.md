@@ -1,3 +1,19 @@
+# Sprint06A — état matériel du 23 novembre2026
+
+ADB n'est pas utilisable dans la session actuelle : ouverture de tcp5037 refusée.
+Aucune nouvelle installation, réinitialisation de permission ou manipulation de
+notes. Les traces06A préexistantes rapportent UI synthétique1/1 réussie, clair/sombre
+130% et recréation ; persistance7 cas avec1 échec de fixture AtomicFile corrigée.
+Les9 tests actuels de persistance, la barrière de révocation et le contrôle d'intégrité
+05B du HEAD final restent à rejouer sur l'appareil autorisé, sans nouvelle référence.
+
+59fichiers de l'inventaire privé PC inchangés,67preuves antérieures inchangées.
+Aucun appel IA/STT, aucun budget modifié. Les captures examinées sont exclusivement
+le banc synthétique06A ; aucune capture personnelle publiée. [Méthode et limites](REMINDER_POLICY.md).
+Les rapports antérieurs ci-dessous sont conservés comme historiques.
+
+---
+
 # PR #28 — validation physique finale, 20 novembre 2026
 
 ADB `0N14A16I24104423` en état device, téléphone RMX3834 Android15 déverrouillé.

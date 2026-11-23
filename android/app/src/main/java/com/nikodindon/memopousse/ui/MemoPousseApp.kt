@@ -46,6 +46,9 @@ import kotlinx.coroutines.withContext
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPousseApplication) {
+    val reminderModel: com.nikodindon.memopousse.reminders.ReminderViewModel = viewModel(factory = viewModelFactory {
+        initializer { com.nikodindon.memopousse.reminders.ReminderViewModel(app.reminderPreferences) }
+    })
     val dailyModel: com.nikodindon.memopousse.review.daily.DailyViewModel = viewModel(factory = viewModelFactory {
         initializer { com.nikodindon.memopousse.review.daily.DailyViewModel(com.nikodindon.memopousse.review.daily.DailyRepository(app.database,app.schedules)) }
     })
@@ -118,7 +121,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
         if (screen == "backup") { if (!backupModel.state.value.busy) { backupModel.cancel(); screen = "settings" }; return }
         if (!saving) {
             if (showAnalysis) showAnalysis = false
-            else if (screen == "ai_settings") screen = "settings"
+            else if (screen == "ai_settings" || screen == "reminders") screen = "settings"
             else { selectedId = null; screen = "home" }
         }
     }
@@ -135,7 +138,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             topBar = {
                 TopAppBar(title = { Text(stringResource(if (screen == "capture") R.string.capture else R.string.app_name)) },
                     navigationIcon = {
-                        if (selectedId != null || screen in listOf("capture", "ai_settings", "audio", "review", "backup")) {
+                        if (selectedId != null || screen in listOf("capture", "ai_settings", "audio", "review", "backup", "reminders")) {
                             TextButton(enabled = !saving && !(screen == "backup" && backupState.busy), onClick = ::goBack) {
                                 Text(stringResource(R.string.back))
                             }
@@ -160,6 +163,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             val contentModifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             when {
                 selected != null && showAnalysis -> CaptureAnalysisScreen(app, selected, { showAnalysis = false }, contentModifier)
+                screen == "reminders" -> com.nikodindon.memopousse.reminders.ReminderScreen(reminderModel, { screen = "settings" }, contentModifier)
                 screen == "backup" -> BackupScreen(backupModel, { screen = "settings" }, contentModifier)
                 screen == "review" -> ReviewArea(reviewModel, notes, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier,daily=dailyModel)
                 screen == "audio" -> AudioScreen(app, locale, audioFocus, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier)
@@ -213,6 +217,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
                         item { Text(stringResource(R.string.privacy_help)) }
                         item { OutlinedButton(enabled = !loading && !loadFailed, onClick = { export.launch("memopousse-export.json") }) { Text(stringResource(R.string.export)) } }
                         item { OutlinedButton(onClick = { screen = "backup" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.backup_title)) } }
+                        item { OutlinedButton(onClick = { screen = "reminders" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.reminder_title)) } }
                         item { ServerSettings(app) }
                         item { OutlinedButton(enabled = server?.enabled == true, onClick = { screen = "ai_settings" }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.ai_settings_title))
