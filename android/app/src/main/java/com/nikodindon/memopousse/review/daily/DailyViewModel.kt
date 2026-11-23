@@ -17,7 +17,7 @@ class DailyViewModel(
 ) : ViewModel() {
     private val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var recovery: Job? = null
-    private fun <T> observe(failed: T, read: suspend () -> Pair<T,Long>): Flow<T> = channelFlow {
+    private fun <T> observe(failed: T, cooldown: (T) -> Long = { 0 }, read: suspend () -> Pair<T,Long>): Flow<T> = channelFlow {
         val signals = Channel<Unit>(Channel.CONFLATED)
         val observer = launch {
             merge(repository.changes.map { Unit }, repository.schedules.status.map { Unit }, refreshes)
@@ -33,10 +33,14 @@ class DailyViewModel(
                 catch (_: Exception) { failed to 30000L }
                 send(value)
                 timer = launch { delay(wait); signals.send(Unit) }
+                // A backfill can commit thousands of rows. Coalesce its invalidations instead
+                // of making the worker compete with one whole-library aggregate per commit.
+                delay(cooldown(value))
             }
         } finally { timer?.cancel(); observer.cancel(); signals.close() }
     }
-    val state = observe(DailyState(CalendarPhase.RECOVERABLE_ERROR)) {
+    val state = observe(DailyState(CalendarPhase.RECOVERABLE_ERROR),
+        cooldown = { if ((it.snapshot?.counts?.pending ?: 0) > 0) 500L else 0L }) {
         val snapshot = repository.snapshot(clock(),zone())
         val phase = if (snapshot.counts.pending == 0) CalendarPhase.READY
             else if (repository.schedules.status.value == ReconstructionStatus.RECOVERABLE_ERROR) CalendarPhase.RECOVERABLE_ERROR
