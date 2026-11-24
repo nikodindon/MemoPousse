@@ -413,3 +413,13 @@ privés et67preuves, aucun appel IA/STT ni modification de services personnels.
 Notification réelle : accord distinct et profil isolé obligatoires, pas de dialogue
 sur le téléphone personnel. PR06B en brouillon, six checks verts requis, pas de fusion
 automatique. Aucun07/08. Budgets ERNIE10/10,Whisper24/24 et8/20,Qwen inchangés.
+
+### Revue06B — RUNNING et campagne réelle
+
+Reproduction/correctif documentés dans REMINDER_DELIVERY. Ne pas réintroduire REPLACE
+pour un RUNNING compatible lors d'une réconciliation froide ; les horaires/générations
+obsolètes restent remplaçables. WorkManager réel testé avec debug FixtureWorker, base,
+fichier et nom UUID dédiés ; aucun callback de fixture dans le release. Pas de changement
+global WorkManager ou de permission du téléphone personnel. Protocole réel préparé
+pour AVD/profil isolé : autorisation distincte requise avant tout dialogue/notify,
+Doze ou reboot. PR#37 toujours brouillon ; aucun merge ni07/08.

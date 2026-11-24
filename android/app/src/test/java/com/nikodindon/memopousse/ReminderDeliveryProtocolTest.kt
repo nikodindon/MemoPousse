@@ -1,7 +1,7 @@
 package com.nikodindon.memopousse
 
 import com.nikodindon.memopousse.domain.reminders.*
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.*
 import org.junit.Test
 import org.junit.Assert.*
 import java.time.*
@@ -10,7 +10,7 @@ class ReminderDeliveryProtocolTest {
     private class Crash : RuntimeException()
     private class Port : ReminderAttemptPort {
         var reserved = false; var consumed = false; var calls = 0; var confirmed = false
-        var valid = true; var fail = ""; var published = true
+        var valid = true; var cancelBeforePublish=false; var fail = ""; var published = true
         override suspend fun reserve(): String? {
             if (reserved) return null
             reserved = true
@@ -23,7 +23,7 @@ class ReminderDeliveryProtocolTest {
             if (fail == "consumed") throw Crash()
             return true
         }
-        override suspend fun revalidate() = valid
+        override suspend fun revalidate():Boolean { if(cancelBeforePublish) currentCoroutineContext().cancel();return valid }
         override fun publish(): Boolean { calls++; if (fail == "published") throw Crash(); return published }
         override suspend fun finish(id: String, published: Boolean, attempted: Boolean) { confirmed = published }
     }
@@ -48,6 +48,11 @@ class ReminderDeliveryProtocolTest {
     @Test fun persistenceFailurePreventsCall() = runBlocking {
         val p=Port();p.fail="write"
         assertThrows(Crash::class.java) { runBlocking { ReminderDeliveryProtocol.run(p) } };assertEquals(0,p.calls)
+    }
+    @Test fun stoppedCoroutineAfterConsumptionCannotCallPublisher() = runBlocking {
+        val p=Port();p.cancelBeforePublish=true
+        launch { ReminderDeliveryProtocol.run(p) }.join()
+        assertTrue(p.consumed);assertEquals(0,p.calls);assertFalse(p.confirmed)
     }
     @Test fun observedSystemFailureIsNotSuccess() = runBlocking {
         val p=Port();p.published=false;ReminderDeliveryProtocol.run(p);assertEquals(1,p.calls);assertFalse(p.confirmed)

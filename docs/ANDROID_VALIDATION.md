@@ -1,3 +1,61 @@
+## Qualification de la correction RUNNING — 24 novembre2026
+
+- Régression reproduite avant correctif : un vrai worker RUNNING suspendu avant execute
+  disparaît après deux réconciliations froides (REPLACE, getWorkInfoById=null). Journal
+  rouge conservé hors Git. Après correction, le même scénario passe sans retirer
+  l'assertion de conservation de l'ID et avec une seule publication simulée.
+- ReminderWorkManagerTest :13/13 réussis sur Android15 en15,36s. Scénarios : RUNNING
+  compatible/deux réconciliations, ENQUEUED avancé au mêmeID, BLOCKED préservé, updateWork
+  d'un RUNNING retournant APPLIED_FOR_NEXT_RUN, génération obsolète, nouvel horaire,
+  révocation utilisateur, permission révoquée, nouvelle carte due pendant exécution,
+  failure avant consommation, interruption après réservation/réouverture, interruption
+  après consommation/réouverture, véritable Result.retry/backoff après publication
+  simulée non acquittée (un appel total, état UNCERTAIN et publishedAt nul).
+- Suite instrumentée complète :163 actifs réussis,15opt-in ignorés,0 échec,73,248s.
+  Les13 nouveaux tests et les33 registre/runtime/contrat antérieurs y sont inclus ;
+  ne pas les additionner comme cas distincts supplémentaires. Les9 AtomicFile et les
+  migrations Room/historiques/FSRS/audio/sync/sauvegardes restent aussi exécutés.
+- UI06B synthétique1/1 en3,625s et UI06A synthétique1/1 en26,215s, opt-in séparés.
+  Aucune demande de permission réelle, aucune nouvelle notification ; état système
+  inchangé. Aucun réglage global ou préférence personnelle utilisé pour ces UI.
+- JVM140/140,0 échec/ignoré, dont vérification additionnelle d'une coroutine annulée
+  après consommation ne pouvant publier. Les963 transitions FSRS sont conservées.
+- Gradle complet debug/release/instrumenté et Lint réussis (2m38s) :0 erreur,
+  25 avertissements historiques/de versions, aucune baseline/règle affaiblie.
+- Backend261 réussis/19opt-in ignorés en80,26s, Ruff54 fichiers conformes ; container
+  API/worker/fournisseurs factices isolés réussi. Aucun modèle réel appelé.
+- APK debug installé identique au build final par SHA256 ; FixtureWorker présent
+  dans le DEX debug et absent du DEX release, vérification effective des deux APK.
+- Référence privée05B originale avec schedules :1/1 avant,1/1 après tests,1/1 après
+  ouverture normale, Room8. Aucun nouveau baseline. Préférences AtomicFile personnelles
+  et compagnons identiques à la clôture06B précédente et à l'avant-test ;59 fichiers
+  privés/67preuves inchangés. Nettoyage limité aux fixtures et images cache synthétiques.
+  Application normale rouverte, PID vivant, aucune exception fatale dans son log filtré.
+- Room8/schéma/migration7→8, FSRS-6/21 paramètres, quotidien30/5 et sauvegardesv1/v2
+  inchangés. Budgets ERNIE10/10,Whisper24/24 et8/20,Qwen intacts ; aucun07/08.
+- Outillage de future qualification : émulateur, images système et /dev/kvm présents ;
+  un AVD existant inventorié sans le démarrer ni le réutiliser. Prévoir un AVD neuf dédié,
+  par exemple memopousse-reminders-06b-api35, après accord distinct. Aucun AVD créé,
+  aucune permission ou notification réelle demandée/publiée, aucun Doze/reboot exécuté.
+
+Les six checks du nouveau HEAD publié sont à consulter dans la PR#37, qui reste en
+brouillon pour une **nouvelle revue**. Le précédent HEAD e5d5697 et ses checks verts
+sont historiques ; ils ne valident pas à eux seuls cette correction. La préparation
+à une revue logicielle est favorable, mais la notification réelle et les véritables
+scénarios de mort du processus/Doze/reboot nécessitent toujours l'accord explicite et
+l'environnement isolé définis dans le protocole. Pas de fusion automatique.
+
+## Revue06B RUNNING — 24 novembre2026
+
+Le risque du HEAD e5d5697 est reproduit sur Android15/WorkManager réel : la réconciliation
+froide peut supprimer un RUNNING valide avant execute. Correctif : préserver RUNNING
+compatible, updateWork pour avancer un ENQUEUED/BLOCKED compatible sans interruption,
+REPLACE pour génération/configuration obsolète et chaînage borné du successeur.
+Voir REMINDER_DELIVERY, section de revue et protocole futur de notification réelle.
+Banc UUID/debug uniquement, permission/diffuseur simulés, aucun essai réel autorisé.
+Room8, FSRS/21paramètres,30/5 et sauvegardesv1/v2 inchangés. Référence05B et inventaires
+privés préservés ; aucune inférence IA/STT. PR#37 reste en brouillon, sans fusion.
+
 ## Qualification finale06B — 23 novembre2026
 
 - Build Gradle complet réussi :139 JVM,0 échec/ignoré ; FSRS963 transitions de

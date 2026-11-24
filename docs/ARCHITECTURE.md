@@ -1,3 +1,14 @@
+## Revue06B RUNNING — 24 novembre2026
+
+Le risque du HEAD e5d5697 est reproduit sur Android15/WorkManager réel : la réconciliation
+froide peut supprimer un RUNNING valide avant execute. Correctif : préserver RUNNING
+compatible, updateWork pour avancer un ENQUEUED/BLOCKED compatible sans interruption,
+REPLACE pour génération/configuration obsolète et chaînage borné du successeur.
+Voir REMINDER_DELIVERY, section de revue et protocole futur de notification réelle.
+Banc UUID/debug uniquement, permission/diffuseur simulés, aucun essai réel autorisé.
+Room8, FSRS/21paramètres,30/5 et sauvegardesv1/v2 inchangés. Référence05B et inventaires
+privés préservés ; aucune inférence IA/STT. PR#37 reste en brouillon, sans fusion.
+
 ## Sprint06B — état courant
 
 06A est fusionné PR#36/main3476fb1, qualification physique finale réussie :9 tests

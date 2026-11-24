@@ -1,3 +1,11 @@
+## Revue06B — correction WorkManager
+
+- Préserve le RUNNING compatible au démarrage froid ; avance les candidats compatibles
+  par updateWork sans annuler une exécution devenue RUNNING entre-temps.
+- Garde le remplacement des configurations obsolètes, l'annulation utilisateur et le
+  registre durable ; ajoute une vérification de cancellation avant publication.
+- Banc WorkManager réel et protocole futur de qualification Android strictement isolée.
+
 ## Sprint06B — en revue
 
 - Room8 additive : activation réelle distincte, registre durable et exclusion transactionnelle.

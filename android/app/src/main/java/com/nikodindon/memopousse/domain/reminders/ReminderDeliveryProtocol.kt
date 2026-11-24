@@ -1,5 +1,8 @@
 package com.nikodindon.memopousse.domain.reminders
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
 /** Pure, fault-injectable protocol. The durable consume MUST commit before any OS call.
  * Re-entry always reserves a new period; consumed/uncertain attempts are never replayed. */
 interface ReminderAttemptPort {
@@ -15,6 +18,7 @@ object ReminderDeliveryProtocol {
         if (!port.consume(id)) return
         if (!port.revalidate()) { port.finish(id, false, false); return }
         // No suspending operation between the final in-memory gate inside publish and notify.
+        currentCoroutineContext().ensureActive()
         val published = port.publish()
         port.finish(id, published, true)
     }

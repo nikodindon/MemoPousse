@@ -14,15 +14,21 @@ import com.nikodindon.memopousse.MainActivity
 import com.nikodindon.memopousse.R
 import com.nikodindon.memopousse.domain.reminders.ReminderPermission
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 
-class AndroidReminderEffects(private val context: Context, private val workName: String = WORK) : ReminderEffects {
+class AndroidReminderEffects(private val context: Context, private val workName: String = WORK,
+    private val request: (Data) -> OneTimeWorkRequest.Builder = { OneTimeWorkRequestBuilder<ReminderWorker>().setInputData(it) },
+    private val clock: () -> Instant = Instant::now) : ReminderEffects {
     companion object {
         const val WORK = "memopousse-pedagogical-reminder"
         const val CHANNEL = "memopousse-reviews"
         const val NOTIFICATION = 606
         const val OPEN_REVIEWS = "com.nikodindon.memopousse.OPEN_REVIEWS"
+        // All in-process schedulers share the read/choose/enqueue lock, including cold-start recovery.
+        private val scheduling = Mutex()
     }
     private val manager get() = context.getSystemService(NotificationManager::class.java)
     override fun permission(): ReminderPermission = try {
@@ -40,21 +46,48 @@ class AndroidReminderEffects(private val context: Context, private val workName:
         })
     }
     override suspend fun schedule(at: Instant, generation: Long, configuration: String, successor: Boolean) = withContext(Dispatchers.IO) {
-        val wm = WorkManager.getInstance(context)
-        val tags = setOf("generation:$generation", "configuration:$configuration")
-        run {
-            val existing = wm.getWorkInfosForUniqueWork(workName).get().filter {
-                it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED
+        scheduling.withLock {
+            val wm = WorkManager.getInstance(context)
+            val tags = setOf("generation:$generation", "configuration:$configuration")
+            fun candidate(info: WorkInfo) = info.tags.firstOrNull { it.startsWith("candidate:") }?.substringAfter(':')?.toLongOrNull()
+            fun builder(delay: Long) = request(workDataOf("generation" to generation,"configuration" to configuration))
+                .setInitialDelay(maxOf(0,delay),TimeUnit.MILLISECONDS).addTag("candidate:${at.toEpochMilli()}")
+                .also { b -> tags.forEach(b::addTag) }
+            // Two bounded passes handle a terminal transition during updateWork, without polling.
+            repeat(2) {
+                val active = wm.getWorkInfosForUniqueWork(workName).get().filter { !it.state.isFinished }
+                val compatible = active.filter { it.tags.containsAll(tags) }
+                val running = compatible.any { it.state == WorkInfo.State.RUNNING }
+                // Application recovery can win the runtime mutex before a started Worker reaches execute.
+                // Its next-day forecast must NOT cancel that valid execution, regardless of candidate time.
+                if (running && !successor) return@withLock
+                val pending = compatible.filter { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
+                    .minByOrNull { candidate(it) ?: Long.MAX_VALUE }
+                if (pending != null) {
+                    val previous = candidate(pending)
+                    if (previous != null && previous <= at.toEpochMilli()) return@withLock
+                    // updateWork preserves enqueue time. Advance its existing delay by the UTC delta,
+                    // not by a fresh delay anchored to now. If ENQUEUED became RUNNING meanwhile,
+                    // WorkManager applies this for a later run without interrupting the current one.
+                    val delay = if (previous != null) pending.initialDelayMillis - (previous-at.toEpochMilli())
+                        else at.toEpochMilli()-clock().toEpochMilli()
+                    val updated = wm.updateWork(builder(delay).setId(pending.id).build()).get()
+                    if (updated != WorkManager.UpdateResult.NOT_APPLIED) return@withLock
+                } else {
+                    val policy = when {
+                        // Cancellation here is intentional: old consent/configuration cannot authorize delivery.
+                        active.any { !it.tags.containsAll(tags) } -> ExistingWorkPolicy.REPLACE
+                        running && successor -> ExistingWorkPolicy.APPEND_OR_REPLACE
+                        // Atomic KEEP protects a newly started compatible job even after an empty snapshot.
+                        else -> ExistingWorkPolicy.KEEP
+                    }
+                    wm.enqueueUniqueWork(workName,policy,builder(at.toEpochMilli()-clock().toEpochMilli()).build()).result.get()
+                    return@withLock
+                }
             }
-            if (existing.any { it.tags.containsAll(tags) && it.tags.any { tag -> tag.startsWith("candidate:") &&
-                    tag.substringAfter(':').toLongOrNull()?.let { ms -> ms <= at.toEpochMilli() } == true } }) return@withContext
+            // A job finished during both updates. Its own successor/recovery will re-evaluate;
+            // prefer a missed reminder over replacing an unknown live execution.
         }
-        val delay = maxOf(0, at.toEpochMilli()-Instant.now().toEpochMilli())
-        val builder = OneTimeWorkRequestBuilder<ReminderWorker>().setInitialDelay(delay,TimeUnit.MILLISECONDS)
-            .setInputData(workDataOf("generation" to generation,"configuration" to configuration))
-            .addTag("candidate:${at.toEpochMilli()}")
-        tags.forEach(builder::addTag)
-        wm.enqueueUniqueWork(workName,if (successor) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE,builder.build()).result.get()
     }
     override fun cancelWork() { WorkManager.getInstance(context).cancelUniqueWork(workName) }
     override fun cancelNotification() { manager.cancel(NOTIFICATION) }

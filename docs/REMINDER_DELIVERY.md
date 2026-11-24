@@ -213,3 +213,211 @@ accord distinct. Le contrat PendingIntent et le routage sont testés/audités, p
 comme ce parcours réel. PR en brouillon pour revue, pas de fusion automatique.
 Budgets ERNIE10/10,Whisper03B24/24,03C8/20,Qwen inchangés ; aucun07/08 commencé.
 
+
+## Protocole futur de notification réelle — accord distinct obligatoire
+
+Ce protocole est une préparation, **aucune étape réelle n'est autorisée/exécutée par
+la revue RUNNING**. L'autorisation de développement et les six checks CI ne valent
+pas accord de permission/publication. Avant campagne, le propriétaire doit approuver
+explicitement : HEAD/APK, environnement et numéro de série exacts, cas à exécuter,
+nombre maximal d'appels notify, manipulation éventuelle de Doze/reboot de cet
+**environnement isolé uniquement**, périmètre de collecte et nettoyage.
+
+### Environnement et arrêt de sécurité
+
+Priorité : un AVD Android15 neuf, sans compte Google, notes personnelles, audio, token,
+backend, IA/STT ou réseau personnel configuré. Sinon environnement secondaire/profil
+Android dédié expressément identifié. Aucun remplacement implicite par le téléphone
+habituel `0N14A16I24104423` ou par son package personnel. Ne pas modifier sa permission,
+son canal, son horloge, ses réglages d'alimentation/accessibilité ou ses notifications.
+Le numéro de série de qualification doit être vérifié avant **chaque** commande ADB ;
+si l'émulateur/profil n'est pas disponible, arrêter au lieu de changer de cible.
+
+Installer l'APK examiné avec sa signature de debug attendue, relever SHA256/version,
+API, empreinte d'image Android, fuseau et heure. Sur l'environnement neuf, vérifier
+l'absence de données personnelles et le consentement réel désactivé. N'importer que
+une sauvegarde explicitement synthétique ; jamais une sauvegarde du propriétaire.
+Configurer les horaires/fenêtres de fixtures autour de l'heure réelle locale ; créer
+une échéance par le parcours normal FSRS, sans modifier équations/paramètres/date
+historique ni forcer les dates de production. Capturer l'état durable du registre
+synthétique avant/après chaque essai.
+
+Les cas indépendants demandant plusieurs notifications utilisent des AVD/profils
+synthétiques distincts explicitement approuvés, ou attendent la vraie période24h.
+**Ne jamais supprimer un registre ou modifier l'horloge pour contourner le quota.**
+Une réinstallation `-r` doit conserver le registre et ne pas produire de doublon.
+
+### Matrice à approuver puis exécuter
+
+| Cas | Action autorisée après accord | Attendu et preuve |
+|---|---|---|
+| Installation/upgrade06A | Sur fixture neuve, upgrade depuis06A avec enabled=true | Aucun envoi, aucune demande automatique, activation réelle absente |
+| Restaurationv1/v2 | Restaurer seulement un corpus synthétique | Ni permission, accord ni travail réactivé par import |
+| Permission refusée | Appuyer sur le bouton dédié puis refuser dans le vrai dialogue Android | Aucun notify ; état refusé affiché, pas de dialogue répété automatiquement |
+| Permission accordée seule | Accorder via l'action dédiée, accord applicatif réel toujours désactivé | Aucun envoi ; les deux consentements ne sont pas confondus |
+| Activation volontaire | Activer les notifications avec permission accordée | Canal dédié LOW, travail unique et candidat approximatif visibles |
+| Premier plan | Laisser le worker autorisé s'exécuter dans sa fenêtre | Une notification, texte générique, registre consommé puis résultat API observé |
+| Arrière-plan | Quitter l'Activity sans arrêt forcé du package | Même contrat ; aucun service permanent ou payload pédagogique |
+| Processus absent | Terminer seulement le processus de la fixture sans force-stop du package | Android peut lancer le worker, aucun remplacement de son RUNNING par le démarrage applicatif |
+| Toucher/Activity ouverte | Toucher la notification de fixture | Tableau Mes révisions ; réutilisation de l'Activity, aucune session créée |
+| Toucher/processus absent et recréation | Toucher une notification ancienne puis recréer l'Activity | Route conservée, ACTIVE proposée en reprise ; sinon tableau réel, pas de session automatique |
+| Notification devenue ancienne | Évaluer les cartes synthétiques avant le toucher | Tableau sans échéance ou reconstruction affichée ; aucun quiz lancé automatiquement |
+| Écran verrouillé | Verrouiller uniquement l'AVD/profil de qualification | Visibilité SECRET : aucune question/réponse/source/quantité privée affichée |
+| Canal bloqué | Désactiver le canal via les réglages de la fixture | Aucun envoi, refus explicite même avec permission runtime accordée |
+| Permission révoquée | Retirer l'autorisation dans les réglages isolés | Aucun envoi suivant ; activation applicative ne remplace pas la permission |
+| Doze | Appliquer le mode idle seulement à l'émulateur approuvé | Retard accepté ; si réveil hors fenêtre, abandon sans rafale ni appel tardif |
+| Reboot physique/AVD | Redémarrer seulement l'environnement approuvé, sans réinstaller | WorkManager récupère sa file ; registre conservé ; consommée jamais rejouée |
+| Désactivation avant/après réservation | Révoquer depuis l'interface synthétique | Barrière mémoire, annulation du travail et de la notification active ; aucun appel supplémentaire |
+| Réactivation et upgrade `-r` | Réactiver volontairement puis réinstaller sans effacement | Le quota historique et les consommations sont conservés |
+
+La demande réelle de POST_NOTIFICATIONS se fait **par le bouton et le dialogue système**,
+jamais par `pm grant`, reset de permission ou fixture qui présente une permission simulée
+comme réelle. Pour Android<33, qualifier séparément l'interdiction globale et le canal ;
+Android15 seul ne constitue pas une matrice complète API26→36.
+
+### Relevés et acceptation
+
+Pour chaque cas : HEAD/SHA APK, environnement et série, heures UTC/civiles/fuseau,
+configuration synthétique, permission/canal, états WorkInfo avec ID/génération,
+transitions du registre, nombre d'appels observés, notification réellement visible,
+route obtenue et état des sessions. Distinguer retour notify, affichage constaté et
+interaction humaine ; PUBLISHED seul ne prouve pas l'affichage. Ne pas promettre une
+minute précise ni exactement une fois. Mesurer les retards autorisés sans déclarer
+un échec uniquement parce que Doze diffère l'exécution dans la fenêtre.
+
+Journaux limités au package/PID de qualification ; captures uniquement de l'AVD/profil
+synthétique, jamais du téléphone personnel ni des notifications tierces. Comparer les
+empreintes privées PC existantes avant/après ; la référence privée05B reste inchangée,
+pas de nouvelle référence destinée à la remplacer. Pour le nettoyage : seulement les
+notifications, travaux, bases et fichiers synthétiques identifiés. Pas de `pm clear`,
+désinstallation destructive, suppression de registre de production ou reset de permission.
+Rouvrir l'application normale si le propriétaire a utilisé son environnement secondaire,
+sans toucher ses données. Fournir un bilan par cas et laisser la PR en brouillon tant
+que la décision de revue/qualification n'a pas été prise. Aucun appel IA/STT ni07/08.
+
+## Revue RUNNING/REPLACE — 24 novembre2026
+
+### Diagnostic et reproduction
+
+HEAD examiné : e5d569772aaf5d1c017a44bf4c27edb894123d4b, PR#37 en brouillon.
+Le verrou de ReminderRuntime sérialise reconcile/execute, **pas la transition WorkManager
+vers RUNNING**. Au démarrage à froid, Application.onCreate peut lancer reconcile(false)
+avant que le worker RUNNING n'entre dans execute. À19h avec une carte échue, cette
+réconciliation calcule demain19h ; le filtre initial ignore RUNNING puis REPLACE
+annule et supprime l'exécution actuelle. Un rappel du jour peut donc être perdu.
+
+Reproduction sur le véritable WorkManager Android15 : fichier/base/nom de travail UUID,
+carte échue, activation durable et permission simulée accordées. Un vrai CoroutineWorker
+est suspendu après son entrée en RUNNING mais avant execute. Nouveau runtime (lecture
+durable, simulant Application au démarrage), deux reconcile. **Avant correctif : l'ID
+RUNNING disparaît de getWorkInfoById**, qui renvoie null après remplacement ; le test
+attendant sa conservation échoue. Le journal rouge est conservé hors Git. Il ne
+s'agit pas d'une déduction à partir d'un faux repository. Les premiers problèmes du
+banc (nullabilité Kotlin, nettoyageJUnit devant retourner Unit) sont distingués et
+corrigés avant cette reproduction ; aucune assertion fonctionnelle retirée.
+
+Références officielles examinées :
+[REPLACE/KEEP/APPEND_OR_REPLACE](https://developer.android.com/reference/androidx/work/ExistingWorkPolicy),
+[arrêt du worker](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/manage-work#stop_a_running_worker),
+[updateWork](https://developer.android.com/reference/androidx/work/WorkManager#updateWork(androidx.work.WorkRequest)),
+[guide de mise à jour](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/update-work).
+REPLACE annule aussi RUNNING ; updateWork ne l'interrompt pas si l'état a changé après
+lecture. Ce comportement API est également vérifié sur appareil, pas uniquement cité.
+
+### Contrat corrigé
+
+| Situation observée | Décision |
+|---|---|
+| RUNNING de même génération d'accord et empreinte de préférences, réconciliation externe | Préserver l'ID, quelle que soit l'heure du candidat futur ; le worker relit les conditions |
+| ENQUEUED/BLOCKED compatible, candidat existant aussi tôt ou plus tôt | Conserver sans accumuler de demande |
+| ENQUEUED/BLOCKED compatible, nouvelle échéance plus tôt | updateWork avec le même ID ; si entre-temps RUNNING, appliquer au prochain run sans annuler |
+| Worker courant valide demandant son successeur, aucun futur équivalent | APPEND_OR_REPLACE : un seul successeur différé |
+| Génération/empreinte obsolète | REPLACE intentionnel ; l'ancien input reste refusé par le runtime/registre |
+| Aucun travail inachevé | KEEP atomique au démarrage de chaîne, protégeant une apparition concurrente compatible |
+| Consentement/permission/calendrier invalide ou révocation explicite | Annulation conservée ; barrière mémoire immédiate et registre restent autoritaires |
+
+Le contrat normal est **au plus un worker courant et un successeur ENQUEUED/BLOCKED**
+dans la chaîne unique, pas plusieurs exécutions ou plusieurs successeurs. Un travail
+RUNNING préservé n'est pas dispensé de relire consentement, génération, calendrier,
+échéances et plage horaire. Préserver un worker devenu invalide n'autorise aucun envoi.
+Le mécanisme n'est pas un remplacement global de REPLACE par KEEP.
+
+Un Mutex partagé entre instances de l'adaptateur sérialise les opérations locales
+lecture/choix/mise à jour/enqueue. La transition interne WorkManager peut toujours
+survenir entre lecture et mutation : updateWork traite cette course sans annulation.
+Deux passes bornées couvrent un travail terminé pendant l'update ; pas de polling ou
+boucle de réveil. Si les deux updates arrivent sur un état terminal, préférer manquer
+le candidat à remplacer une exécution dont l'état est devenu inconnu. Les changements
+d'heure/préférences explicites font évoluer la génération durable et restent remplaçables.
+
+updateWork conserve l'instant d'enqueue : le nouveau délai est l'ancien délai corrigé
+du delta entre candidats UTC, pas un délai recalculé depuis maintenant. La génération
+WorkInfo incrémentée par updateWork est **distincte de la génération de consentement**
+dans Room/WorkData ; seule cette dernière vaut autorisation. Un contrôle de cancellation
+coopérative supplémentaire précède publish dans le protocole, après consommation :
+un coroutine stoppé laisse une tentative consommée/incertaine, sans rejouer l'appel.
+L'annulation explicite ne prend pas le Mutex de planification et garde son effet immédiat.
+
+### Banc isolé et portée
+
+ReminderWorkManagerTest utilise le WorkManager réellement initialisé de l'application,
+sans remplacement global de sa configuration, et uniquement un nom UUID dédié.
+ReminderFixtureWorker appartient **au source set debug**, absent du build release.
+Ses callbacks en mémoire ne connaissent que les dépendances synthétiques enregistrées
+par l'instrumentation ; UUID inconnu après vraie mort du processus = failure, aucun
+accès au repository personnel ou diffuseur Android. La production continue de créer
+ReminderWorker ; seuls constructeur de WorkRequest et horloge sont injectables dans
+l'adaptateur. Aucun nouveau composant réseau ni dépendance de test n'est ajouté.
+
+Les reprises du runtime et fermetures/réouvertures de la base simulent la mort du
+processus pour la qualification déterministe. Le cycle WorkManager RUNNING, BLOCKED,
+annulation, updateWork et retry/backoff est réel. **Pas de prétendue mort OS réelle
+entre deux instructions ou de coupure électrique** : cela reste au protocole futur
+isolé et autorisé. Les résultats finaux ci-dessous doivent distinguer ces deux portées.
+
+## Qualification de la correction RUNNING — 24 novembre2026
+
+- Régression reproduite avant correctif : un vrai worker RUNNING suspendu avant execute
+  disparaît après deux réconciliations froides (REPLACE, getWorkInfoById=null). Journal
+  rouge conservé hors Git. Après correction, le même scénario passe sans retirer
+  l'assertion de conservation de l'ID et avec une seule publication simulée.
+- ReminderWorkManagerTest :13/13 réussis sur Android15 en15,36s. Scénarios : RUNNING
+  compatible/deux réconciliations, ENQUEUED avancé au mêmeID, BLOCKED préservé, updateWork
+  d'un RUNNING retournant APPLIED_FOR_NEXT_RUN, génération obsolète, nouvel horaire,
+  révocation utilisateur, permission révoquée, nouvelle carte due pendant exécution,
+  failure avant consommation, interruption après réservation/réouverture, interruption
+  après consommation/réouverture, véritable Result.retry/backoff après publication
+  simulée non acquittée (un appel total, état UNCERTAIN et publishedAt nul).
+- Suite instrumentée complète :163 actifs réussis,15opt-in ignorés,0 échec,73,248s.
+  Les13 nouveaux tests et les33 registre/runtime/contrat antérieurs y sont inclus ;
+  ne pas les additionner comme cas distincts supplémentaires. Les9 AtomicFile et les
+  migrations Room/historiques/FSRS/audio/sync/sauvegardes restent aussi exécutés.
+- UI06B synthétique1/1 en3,625s et UI06A synthétique1/1 en26,215s, opt-in séparés.
+  Aucune demande de permission réelle, aucune nouvelle notification ; état système
+  inchangé. Aucun réglage global ou préférence personnelle utilisé pour ces UI.
+- JVM140/140,0 échec/ignoré, dont vérification additionnelle d'une coroutine annulée
+  après consommation ne pouvant publier. Les963 transitions FSRS sont conservées.
+- Gradle complet debug/release/instrumenté et Lint réussis (2m38s) :0 erreur,
+  25 avertissements historiques/de versions, aucune baseline/règle affaiblie.
+- Backend261 réussis/19opt-in ignorés en80,26s, Ruff54 fichiers conformes ; container
+  API/worker/fournisseurs factices isolés réussi. Aucun modèle réel appelé.
+- APK debug installé identique au build final par SHA256 ; FixtureWorker présent
+  dans le DEX debug et absent du DEX release, vérification effective des deux APK.
+- Référence privée05B originale avec schedules :1/1 avant,1/1 après tests,1/1 après
+  ouverture normale, Room8. Aucun nouveau baseline. Préférences AtomicFile personnelles
+  et compagnons identiques à la clôture06B précédente et à l'avant-test ;59 fichiers
+  privés/67preuves inchangés. Nettoyage limité aux fixtures et images cache synthétiques.
+  Application normale rouverte, PID vivant, aucune exception fatale dans son log filtré.
+- Room8/schéma/migration7→8, FSRS-6/21 paramètres, quotidien30/5 et sauvegardesv1/v2
+  inchangés. Budgets ERNIE10/10,Whisper24/24 et8/20,Qwen intacts ; aucun07/08.
+- Outillage de future qualification : émulateur, images système et /dev/kvm présents ;
+  un AVD existant inventorié sans le démarrer ni le réutiliser. Prévoir un AVD neuf dédié,
+  par exemple memopousse-reminders-06b-api35, après accord distinct. Aucun AVD créé,
+  aucune permission ou notification réelle demandée/publiée, aucun Doze/reboot exécuté.
+
+Les six checks du nouveau HEAD publié sont à consulter dans la PR#37, qui reste en
+brouillon pour une **nouvelle revue**. Le précédent HEAD e5d5697 et ses checks verts
+sont historiques ; ils ne valident pas à eux seuls cette correction. La préparation
+à une revue logicielle est favorable, mais la notification réelle et les véritables
+scénarios de mort du processus/Doze/reboot nécessitent toujours l'accord explicite et
+l'environnement isolé définis dans le protocole. Pas de fusion automatique.
