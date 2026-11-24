@@ -87,7 +87,7 @@ interface CaptureDao {
     suspend fun acknowledge(id: String)
 }
 
-@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class, ReviewCard::class, ReviewSession::class, ReviewStep::class, ReviewEvent::class, CardProvenance::class, ProposalDraft::class, LocalCardRequest::class, com.nikodindon.memopousse.review.scheduling.ReviewSchedule::class], version = 7, exportSchema = true)
+@Database(entities = [RawCapture::class, OutboxOperation::class, SyncConfig::class, AudioDraft::class, ReviewCard::class, ReviewSession::class, ReviewStep::class, ReviewEvent::class, CardProvenance::class, ProposalDraft::class, LocalCardRequest::class, com.nikodindon.memopousse.review.scheduling.ReviewSchedule::class, com.nikodindon.memopousse.reminders.ReminderActivation::class, com.nikodindon.memopousse.reminders.ReminderAttempt::class], version = 8, exportSchema = true)
 abstract class CaptureDatabase : RoomDatabase() {
     abstract fun captures(): CaptureDao
     abstract fun audios(): AudioDao
@@ -98,7 +98,18 @@ abstract class CaptureDatabase : RoomDatabase() {
     abstract fun daily(): com.nikodindon.memopousse.review.daily.DailyDao
     abstract fun schedules(): com.nikodindon.memopousse.review.scheduling.ScheduleDao
 
+    abstract fun reminders(): com.nikodindon.memopousse.reminders.ReminderLedger
+
     companion object {
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS reminder_activation (id INTEGER NOT NULL PRIMARY KEY, enabled INTEGER NOT NULL, generation INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS reminder_attempts (id TEXT NOT NULL PRIMARY KEY, reservedAt INTEGER NOT NULL, localDay TEXT NOT NULL, zone TEXT NOT NULL, policy TEXT NOT NULL, generation INTEGER NOT NULL, state TEXT NOT NULL, consumedAt INTEGER, publishedAt INTEGER, outcome TEXT NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_reminder_attempts_localDay ON reminder_attempts(localDay)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_reminder_attempts_reservedAt ON reminder_attempts(reservedAt)")
+            }
+        }
+
         val MIGRATION_6_7 = object : Migration(6, 7) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""CREATE TABLE IF NOT EXISTS review_schedules (cardId TEXT NOT NULL PRIMARY KEY, cardRevision INTEGER NOT NULL, algorithm TEXT NOT NULL, policy TEXT NOT NULL, fingerprint TEXT NOT NULL, status TEXT NOT NULL, phase TEXT NOT NULL, step INTEGER, stability REAL, difficulty REAL, lastReview INTEGER, due INTEGER, lastSequence INTEGER NOT NULL, lastEventId TEXT NOT NULL, clockRegressions INTEGER NOT NULL, FOREIGN KEY(cardId) REFERENCES review_cards(id) ON UPDATE NO ACTION ON DELETE CASCADE)""")

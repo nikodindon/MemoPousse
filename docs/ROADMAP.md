@@ -1,3 +1,15 @@
+## Sprint06B — état courant
+
+06A est fusionné PR#36/main3476fb1, qualification physique finale réussie :9 tests
+persistance,1 UI opt-in,114 instrumentés actifs et14 ignorés ; voir la PR pour les
+preuves finales. Les mentions historiques d'attente ci-dessous sont conservées.
+06B ajoute Room8 et le registre local, activation réelle distincte désactivée par
+défaut, worker unique sans réseau et notification générique secrète. Aucune activation
+du profil personnel ou notification réelle de test autorisée. Les garanties, limites
+et procédures sont dans [REMINDER_DELIVERY](REMINDER_DELIVERY.md). Pas d'exactement
+une fois ; consommation avant appel, reprise incertaine sans rejeu. FSRS-6/quotidien,
+sauvegardesv1/v2, budgets et backend inchangés. PR06B en brouillon, aucun07/08.
+
 # Feuille de route
 
 | Sprint | But | État |

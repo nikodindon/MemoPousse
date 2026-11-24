@@ -395,3 +395,31 @@ référence05B incluant schedules et inventaires privés sans les réinitialiser
 Aucun appel IA/STT, Docker/service personnel/Tailscale modifié. Budgets ERNIE10/10,
 Whisper24/24 et8/20,Qwen inchangés ; H2/voix/journaux/config/outbox intacts.
 PR06A obligatoirement en brouillon ; ne pas fusionner ni commencer06B/07/08.
+
+## Instruction courante — Sprint06B
+
+06A fusionné PR#36/main3476fb1 après qualification finale Android15. Les interdictions
+historiques06B ci-dessus sont remplacées par cette mission. Lire REMINDER_DELIVERY.
+Room8, migration additive7→8, chaîne1→8 et schéma versionné ; registre local hors
+sauvegardesv1/v2. enabled06A ne vaut jamais activation réelle : singleton Room distinct,
+absent/désactivé par défaut et génération durable. Ne pas activer la production lors
+qualifications. Consommation avant notify, aucun rejeu d'une tentative incertaine ;
+pas d'exactement une fois. Révocation mémoire immédiate, deux barrières durables tentées,
+limite explicite si aucun disque ne peut persister avant mort du processus.
+Travail pédagogique unique sans réseau, notification générique SECRET, pas d'alarme
+exacte. Tests factices et fichiers/bases/travaux UUID isolés ; référence privée05B
+réutilisée avec expected_version8 après migration, jamais remplacée. Garder59 fichiers
+privés et67preuves, aucun appel IA/STT ni modification de services personnels.
+Notification réelle : accord distinct et profil isolé obligatoires, pas de dialogue
+sur le téléphone personnel. PR06B en brouillon, six checks verts requis, pas de fusion
+automatique. Aucun07/08. Budgets ERNIE10/10,Whisper24/24 et8/20,Qwen inchangés.
+
+### Revue06B — RUNNING et campagne réelle
+
+Reproduction/correctif documentés dans REMINDER_DELIVERY. Ne pas réintroduire REPLACE
+pour un RUNNING compatible lors d'une réconciliation froide ; les horaires/générations
+obsolètes restent remplaçables. WorkManager réel testé avec debug FixtureWorker, base,
+fichier et nom UUID dédiés ; aucun callback de fixture dans le release. Pas de changement
+global WorkManager ou de permission du téléphone personnel. Protocole réel préparé
+pour AVD/profil isolé : autorisation distincte requise avant tout dialogue/notify,
+Doze ou reboot. PR#37 toujours brouillon ; aucun merge ni07/08.

@@ -34,7 +34,7 @@ class ReviewPersistenceTest {
     private fun open() {
         db = Room.databaseBuilder(context, CaptureDatabase::class.java, name).addMigrations(
             CaptureDatabase.MIGRATION_1_2, CaptureDatabase.MIGRATION_2_3,
-            CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6, CaptureDatabase.MIGRATION_6_7).build()
+            CaptureDatabase.MIGRATION_3_4, CaptureDatabase.MIGRATION_4_5, CaptureDatabase.MIGRATION_5_6, CaptureDatabase.MIGRATION_6_7, CaptureDatabase.MIGRATION_7_8).build()
         captures = CaptureRepository(db)
         repo = ReviewRepository(db) { 1000L }
     }
@@ -295,7 +295,7 @@ class ReviewPersistenceTest {
                     "review_sessions" -> { values.put("id", sessionId); values.put("state", "COMPLETE") }
                     "review_steps" -> { values.put("id", stepId); values.put("sessionId", sessionId); values.put("cardId", cardId); values.put("cardRevision", 1); values.put("revealed", 1); values.put("state", "GRADED") }
                     "review_events" -> { values.put("id", stepId); values.put("sessionId", sessionId); values.put("cardId", cardId); values.put("cardRevision", 1); values.put("sequence", 1); values.put("rating", 3); values.put("question", "Ancienne question"); values.put("answer", "Ancienne réponse") }
-                    "review_card_provenance" -> { values.put("cardId", cardId) }
+                    "review_card_provenance", "review_schedules" -> { values.put("cardId", cardId) }
                     "card_proposal_drafts", "card_generation_requests" -> { values.put("captureId", captureId) }
                     "audio_drafts" -> { values.put("captureId", captureId); values.put("state", "APPROVED"); values.put("receivedText", "Brut"); values.put("editedText", "Correction 日本") }
                 }
@@ -327,20 +327,26 @@ class ReviewPersistenceTest {
         val expected = oldDatabase(version)
         open()
         val migrated = db.openHelper.writableDatabase
-        assertEquals(7, migrated.version)
+        assertEquals(8, migrated.version)
         for (row in expected) {
             val table = row.getValue("__table")!!
-            val key = when (table) { "sync_outbox" -> "captureId"; "review_card_provenance" -> "cardId"; else -> "id" }
+            val key = when (table) { "sync_outbox" -> "captureId"; "review_card_provenance", "review_schedules" -> "cardId"; else -> "id" }
             migrated.query("SELECT * FROM $table WHERE $key=?", arrayOf(row[key])).use { c ->
                 assertTrue(c.moveToFirst())
                 for ((column, value) in row.filterKeys { it != "__table" }) assertEquals("$table.$column", value, c.getString(c.getColumnIndexOrThrow(column)))
             }
         }
     }
-    @Test fun migration6To7PreservesEveryLegacyTable() = runBlocking { assertMigration(6); assertTrue(db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { !it.moveToFirst() }) }
-    @Test fun migration4To7PreservesEveryLegacyColumnAndConfigurations() = runBlocking { assertMigration(4); assertEquals(0, db.reviews().count("").first()) }
-    @Test fun migration1To7PreservesOriginalSource() = runBlocking { assertMigration(1); assertEquals(0, db.reviews().count("").first()) }
-    @Test fun migration5To7PreservesCardsEventsAudioOutboxAndConfiguration() = runBlocking {
+    @Test fun migration2To8PreservesLegacyColumns() = runBlocking { assertMigration(2) }
+    @Test fun migration3To8PreservesLegacyColumns() = runBlocking { assertMigration(3) }
+    @Test fun migration7To8PreservesSchedulesAndLeavesDeliveryDisabled() = runBlocking {
+        assertMigration(7); assertNull(db.reminders().activation()); assertNull(db.reminders().latest())
+        assertTrue(db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { !it.moveToFirst() })
+    }
+    @Test fun migration6To8PreservesEveryLegacyTable() = runBlocking { assertMigration(6); assertTrue(db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { !it.moveToFirst() }) }
+    @Test fun migration4To8PreservesEveryLegacyColumnAndConfigurations() = runBlocking { assertMigration(4); assertEquals(0, db.reviews().count("").first()) }
+    @Test fun migration1To8PreservesOriginalSource() = runBlocking { assertMigration(1); assertEquals(0, db.reviews().count("").first()) }
+    @Test fun migration5To8PreservesCardsEventsAudioOutboxAndConfiguration() = runBlocking {
         assertMigration(5)
         assertEquals(1, db.reviews().count("").first())
         assertEquals(1, db.reviews().statistics(0, Long.MAX_VALUE).first().events)

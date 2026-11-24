@@ -1,3 +1,113 @@
+## Qualification de la correction RUNNING — 24 novembre2026
+
+- Régression reproduite avant correctif : un vrai worker RUNNING suspendu avant execute
+  disparaît après deux réconciliations froides (REPLACE, getWorkInfoById=null). Journal
+  rouge conservé hors Git. Après correction, le même scénario passe sans retirer
+  l'assertion de conservation de l'ID et avec une seule publication simulée.
+- ReminderWorkManagerTest :13/13 réussis sur Android15 en15,36s. Scénarios : RUNNING
+  compatible/deux réconciliations, ENQUEUED avancé au mêmeID, BLOCKED préservé, updateWork
+  d'un RUNNING retournant APPLIED_FOR_NEXT_RUN, génération obsolète, nouvel horaire,
+  révocation utilisateur, permission révoquée, nouvelle carte due pendant exécution,
+  failure avant consommation, interruption après réservation/réouverture, interruption
+  après consommation/réouverture, véritable Result.retry/backoff après publication
+  simulée non acquittée (un appel total, état UNCERTAIN et publishedAt nul).
+- Suite instrumentée complète :163 actifs réussis,15opt-in ignorés,0 échec,73,248s.
+  Les13 nouveaux tests et les33 registre/runtime/contrat antérieurs y sont inclus ;
+  ne pas les additionner comme cas distincts supplémentaires. Les9 AtomicFile et les
+  migrations Room/historiques/FSRS/audio/sync/sauvegardes restent aussi exécutés.
+- UI06B synthétique1/1 en3,625s et UI06A synthétique1/1 en26,215s, opt-in séparés.
+  Aucune demande de permission réelle, aucune nouvelle notification ; état système
+  inchangé. Aucun réglage global ou préférence personnelle utilisé pour ces UI.
+- JVM140/140,0 échec/ignoré, dont vérification additionnelle d'une coroutine annulée
+  après consommation ne pouvant publier. Les963 transitions FSRS sont conservées.
+- Gradle complet debug/release/instrumenté et Lint réussis (2m38s) :0 erreur,
+  25 avertissements historiques/de versions, aucune baseline/règle affaiblie.
+- Backend261 réussis/19opt-in ignorés en80,26s, Ruff54 fichiers conformes ; container
+  API/worker/fournisseurs factices isolés réussi. Aucun modèle réel appelé.
+- APK debug installé identique au build final par SHA256 ; FixtureWorker présent
+  dans le DEX debug et absent du DEX release, vérification effective des deux APK.
+- Référence privée05B originale avec schedules :1/1 avant,1/1 après tests,1/1 après
+  ouverture normale, Room8. Aucun nouveau baseline. Préférences AtomicFile personnelles
+  et compagnons identiques à la clôture06B précédente et à l'avant-test ;59 fichiers
+  privés/67preuves inchangés. Nettoyage limité aux fixtures et images cache synthétiques.
+  Application normale rouverte, PID vivant, aucune exception fatale dans son log filtré.
+- Room8/schéma/migration7→8, FSRS-6/21 paramètres, quotidien30/5 et sauvegardesv1/v2
+  inchangés. Budgets ERNIE10/10,Whisper24/24 et8/20,Qwen intacts ; aucun07/08.
+- Outillage de future qualification : émulateur, images système et /dev/kvm présents ;
+  un AVD existant inventorié sans le démarrer ni le réutiliser. Prévoir un AVD neuf dédié,
+  par exemple memopousse-reminders-06b-api35, après accord distinct. Aucun AVD créé,
+  aucune permission ou notification réelle demandée/publiée, aucun Doze/reboot exécuté.
+
+Les six checks du nouveau HEAD publié sont à consulter dans la PR#37, qui reste en
+brouillon pour une **nouvelle revue**. Le précédent HEAD e5d5697 et ses checks verts
+sont historiques ; ils ne valident pas à eux seuls cette correction. La préparation
+à une revue logicielle est favorable, mais la notification réelle et les véritables
+scénarios de mort du processus/Doze/reboot nécessitent toujours l'accord explicite et
+l'environnement isolé définis dans le protocole. Pas de fusion automatique.
+
+## Revue06B RUNNING — 24 novembre2026
+
+Le risque du HEAD e5d5697 est reproduit sur Android15/WorkManager réel : la réconciliation
+froide peut supprimer un RUNNING valide avant execute. Correctif : préserver RUNNING
+compatible, updateWork pour avancer un ENQUEUED/BLOCKED compatible sans interruption,
+REPLACE pour génération/configuration obsolète et chaînage borné du successeur.
+Voir REMINDER_DELIVERY, section de revue et protocole futur de notification réelle.
+Banc UUID/debug uniquement, permission/diffuseur simulés, aucun essai réel autorisé.
+Room8, FSRS/21paramètres,30/5 et sauvegardesv1/v2 inchangés. Référence05B et inventaires
+privés préservés ; aucune inférence IA/STT. PR#37 reste en brouillon, sans fusion.
+
+## Qualification finale06B — 23 novembre2026
+
+- Build Gradle complet réussi :139 JVM,0 échec/ignoré ; FSRS963 transitions de
+  référence et tests06A conservés. Lint debug/release0 erreur/25avertissements :
+  13 annonces de versions,7 candidats pluriels historiques et5 mots du dictionnaire.
+  Aucune baseline/règle désactivée ou dépendance changée pour les masquer.
+- APK debug12 928 028octets, release unsigned9 161 124octets, instrumenté1 499 383octets.
+  APK debug installé identique au build final par SHA256. Les empreintes restent
+  dans le journal privé, pas des captures ou bases utilisateur dans Git.
+- Android15/0N14A16I24104423 :33 ciblés réussis (registre10/runtime20/contrat Android3),
+  puis150 actifs réussis/15opt-in ignorés/0échec dans la suite standard56,207s.
+  Les33 ciblés sont aussi inclus dans150, pas des cas distincts supplémentaires.
+- UI06B isolée1/1 en3,672s, UI06A isolée1/1 en22,514s, opt-in séparés. Activation réelle
+  synthétique, révocation, recréation, clair/sombre et130% sans réglage global. Aucune
+  permission demandée/modifiée ni nouvelle notification. Images06A synthétiques
+  inspectées, aucune image d'écran personnel conservée. UI06B utilise un diffuseur
+  qui échoue si un envoi ou une programmation malgré permission refusée est tenté.
+- Backend261 réussis/19opt-in ignorés,74,08s ; Ruff54 fichiers conformes ; container
+  isolé API/worker/fournisseurs factices réussi. Aucun modèle IA/STT réel appelé.
+- Même référence privée05B réutilisée :1/1 avant installation enRoom7,1/1 après tests
+  enRoom8,1/1 après ouverture normale. Anciennes données/tables et projections FSRS
+  identiques. Préférences personnelles AtomicFile et compagnons identiques ;59 fichiers
+  privés et67 preuves sans différence. Aucun nouveau baseline, nettoyage personnel,
+  effacement, reset de permission, uninstall ou restauration personnelle.
+- Application normale rouverte, APK/PID vérifiés et aucune exception fatale dans son
+  AndroidRuntime filtré. Fixtures seules nettoyées, journaux originaux conservés.
+- Première tentativeA :7/8, attente de corruption incorrecte ; journal conservé.
+  Le helper préservant final et ses10 tests de registre passent. Les erreurs intermédiaires
+  de compilation (import R ambigu dans les nouveaux fichiers) sont corrigées ; la
+  compilation complète finale passe, aucun résultat partiel présenté comme réussite.
+- CI finale à consulter sur la PR du HEAD publié ; les tests instrumentés ne sont
+  pas exécutés par le jobCI, leur exécution ci-dessus est physique et distincte.
+
+**Limite de qualification : aucun test notify réel autorisé/exécuté.** Permission runtime,
+rendu OEM/verrouillage, toucher d'une vraie notification (premier plan/arrière-plan/processus
+arrêté/recréation), Doze et reboot physique restent à qualifier sur profil isolé après
+accord distinct. Le contrat PendingIntent et le routage sont testés/audités, pas présentés
+comme ce parcours réel. PR en brouillon pour revue, pas de fusion automatique.
+Budgets ERNIE10/10,Whisper03B24/24,03C8/20,Qwen inchangés ; aucun07/08 commencé.
+
+## Sprint06B — état courant
+
+06A est fusionné PR#36/main3476fb1, qualification physique finale réussie :9 tests
+persistance,1 UI opt-in,114 instrumentés actifs et14 ignorés ; voir la PR pour les
+preuves finales. Les mentions historiques d'attente ci-dessous sont conservées.
+06B ajoute Room8 et le registre local, activation réelle distincte désactivée par
+défaut, worker unique sans réseau et notification générique secrète. Aucune activation
+du profil personnel ou notification réelle de test autorisée. Les garanties, limites
+et procédures sont dans [REMINDER_DELIVERY](REMINDER_DELIVERY.md). Pas d'exactement
+une fois ; consommation avant appel, reprise incertaine sans rejeu. FSRS-6/quotidien,
+sauvegardesv1/v2, budgets et backend inchangés. PR06B en brouillon, aucun07/08.
+
 # Sprint06A — état matériel du 23 novembre2026
 
 ADB n'est pas utilisable dans la session actuelle : ouverture de tcp5037 refusée.

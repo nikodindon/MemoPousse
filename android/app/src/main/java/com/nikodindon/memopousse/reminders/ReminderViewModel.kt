@@ -7,7 +7,8 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.time.*
 
-class ReminderViewModel(val store: ReminderStore, private val clock: () -> Instant = Instant::now) : ViewModel() {
+class ReminderViewModel(val store: ReminderStore, private val onChanged: suspend () -> Unit = {}, private val onRevoked: () -> Unit = {},
+    private val clock: () -> Instant = Instant::now) : ViewModel() {
     val state = store.state
     private val messageState = MutableStateFlow(false)
     val invalid = messageState.asStateFlow()
@@ -18,13 +19,15 @@ class ReminderViewModel(val store: ReminderStore, private val clock: () -> Insta
         if (!acceptWhileBusy && work?.isActive == true) return
         messageState.value = false
         work = viewModelScope.launch {
-            try { if (!store.update(revocationTicket, transform)) messageState.value = true }
+            try { if (!store.update(revocationTicket, transform)) messageState.value = true
+                onChanged() }
             catch (_: IllegalArgumentException) { messageState.value = true }
             catch (_: DateTimeException) { messageState.value = true }
             catch (_: ArithmeticException) { messageState.value = true }
         }
     }
     fun enable(value: Boolean) {
+        if (!value) onRevoked()
         val ticket = if (!value) store.requestRevocation() else null
         val generation = store.revocationVersion
         // Never discard revocation. A previously queued grant must not overtake it.
@@ -46,5 +49,5 @@ class ReminderViewModel(val store: ReminderStore, private val clock: () -> Insta
         it.copy(vacationEnabled = enabled, vacationFrom = from.takeIf(String::isNotBlank)?.let(LocalDate::parse),
             vacationThrough = through.takeIf(String::isNotBlank)?.let(LocalDate::parse))
     }
-    fun resetDisabled() { if (work?.isActive != true) { messageState.value = false; work = viewModelScope.launch { store.resetDisabled() } } }
+    fun resetDisabled() { onRevoked(); if (work?.isActive != true) { messageState.value = false; work = viewModelScope.launch { store.resetDisabled(); onChanged() } } }
 }

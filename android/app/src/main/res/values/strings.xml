@@ -342,10 +342,10 @@
     <string name="daily_learning_label">Apprentissage</string>
     <string name="daily_relearning_label">Réapprentissage</string>
     <string name="reminder_title">Rappels de révision</string>
-    <string name="reminder_preview">Version 06A : préparation uniquement. Aucune notification ne sera programmée ni envoyée.</string>
+    <string name="reminder_preview">Les rappels sont facultatifs. Un ancien accord de préparation ne suffit pas : active les notifications explicitement ci-dessous.</string>
     <string name="reminder_help">Prépare des rappels facultatifs pour les cartes échues. Tu peux retirer ton accord à tout moment. Android pourra retarder les futurs rappels ; aucune heure exacte n’est garantie.</string>
-    <string name="reminder_enabled">Autoriser les futurs rappels de révision</string>
-    <string name="reminder_permission">Cet accord reste distinct de la permission Android. Aucune permission système n’est demandée ici. La version 06B devra vérifier les deux avant tout envoi.</string>
+    <string name="reminder_enabled">Accord pour la politique de rappels</string>
+    <string name="reminder_permission">L’accord applicatif et la permission Android sont indépendants. Refuser ou retirer l’un suffit à bloquer les rappels.</string>
     <string name="reminder_frequency">Maximum un rappel par jour, avec au moins 24 heures entre deux délivrances. Les cartes nouvelles seules ne déclenchent rien.</string>
     <string name="reminder_time">Heure souhaitée (HH:mm)</string>
     <string name="reminder_quiet_enabled">Activer la plage de silence</string>
@@ -368,4 +368,17 @@
     <string name="reminder_storage_error">Préférences indisponibles : les rappels restent bloqués. Réessaie ou réinitialise uniquement ces préférences, avec les rappels désactivés.</string>
     <string name="reminder_retry">Relire les préférences</string>
     <string name="reminder_reset">Réinitialiser ces préférences et désactiver</string>
+    <string name="reminder_channel">Révisions MemoPousse</string>
+    <string name="reminder_notification_text">Tes révisions sont prêtes.</string>
+    <string name="reminder_delivery_help">Aucun envoi sans activation réelle et autorisation système. Android peut retarder ou manquer un rappel. Tu peux désactiver les notifications à tout moment.</string>
+    <string name="reminder_delivery_state">Permission système : %1$s</string>
+    <string name="reminder_delivery_error">Stockage indisponible : les envois sont bloqués. Une désactivation non enregistrée peut être perdue après fermeture ; réessaie avant de quitter.</string>
+    <string name="reminder_delivery_enable">Activer les notifications</string>
+    <string name="reminder_delivery_disable">Désactiver immédiatement les notifications</string>
+    <string name="reminder_delivery_permission">Demander la permission Android</string>
+    <string name="reminder_delivery_settings">Réglages de notification Android</string>
+    <string name="reminder_delivery_next">Prochaine vérification approximative : %1$s</string>
+    <string name="reminder_permission_allowed">Autorisée</string>
+    <string name="reminder_permission_denied">Refusée ou canal bloqué</string>
+    <string name="reminder_permission_unknown">Indéterminée</string>
 </resources>

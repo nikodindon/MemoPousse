@@ -1,3 +1,26 @@
+## Revue06B RUNNING — 24 novembre2026
+
+Le risque du HEAD e5d5697 est reproduit sur Android15/WorkManager réel : la réconciliation
+froide peut supprimer un RUNNING valide avant execute. Correctif : préserver RUNNING
+compatible, updateWork pour avancer un ENQUEUED/BLOCKED compatible sans interruption,
+REPLACE pour génération/configuration obsolète et chaînage borné du successeur.
+Voir REMINDER_DELIVERY, section de revue et protocole futur de notification réelle.
+Banc UUID/debug uniquement, permission/diffuseur simulés, aucun essai réel autorisé.
+Room8, FSRS/21paramètres,30/5 et sauvegardesv1/v2 inchangés. Référence05B et inventaires
+privés préservés ; aucune inférence IA/STT. PR#37 reste en brouillon, sans fusion.
+
+## Sprint06B — état courant
+
+06A est fusionné PR#36/main3476fb1, qualification physique finale réussie :9 tests
+persistance,1 UI opt-in,114 instrumentés actifs et14 ignorés ; voir la PR pour les
+preuves finales. Les mentions historiques d'attente ci-dessous sont conservées.
+06B ajoute Room8 et le registre local, activation réelle distincte désactivée par
+défaut, worker unique sans réseau et notification générique secrète. Aucune activation
+du profil personnel ou notification réelle de test autorisée. Les garanties, limites
+et procédures sont dans [REMINDER_DELIVERY](REMINDER_DELIVERY.md). Pas d'exactement
+une fois ; consommation avant appel, reprise incertaine sans rejeu. FSRS-6/quotidien,
+sauvegardesv1/v2, budgets et backend inchangés. PR06B en brouillon, aucun07/08.
+
 # Architecture
 
 ## Itération 1

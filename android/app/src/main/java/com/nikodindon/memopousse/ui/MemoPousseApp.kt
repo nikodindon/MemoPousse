@@ -45,9 +45,9 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPousseApplication) {
+fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPousseApplication, reminderOpen: Int = 0) {
     val reminderModel: com.nikodindon.memopousse.reminders.ReminderViewModel = viewModel(factory = viewModelFactory {
-        initializer { com.nikodindon.memopousse.reminders.ReminderViewModel(app.reminderPreferences) }
+        initializer { com.nikodindon.memopousse.reminders.ReminderViewModel(app.reminderPreferences, onChanged = app.reminderDelivery::preferencesChanged, onRevoked = app.reminderDelivery::revoke) }
     })
     val dailyModel: com.nikodindon.memopousse.review.daily.DailyViewModel = viewModel(factory = viewModelFactory {
         initializer { com.nikodindon.memopousse.review.daily.DailyViewModel(com.nikodindon.memopousse.review.daily.DailyRepository(app.database,app.schedules)) }
@@ -72,6 +72,12 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
     var audioFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val audios by app.audios.all.collectAsStateWithLifecycle(initialValue = emptyList())
     var showAnalysis by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(reminderOpen) {
+        if (reminderOpen > 0) {
+            selectedId = null; showAnalysis = false
+            reviewModel.daily(); screen = "review"
+        }
+    }
     var confirmDelete by remember { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
     val selected = notes.find { it.id == selectedId }
@@ -163,7 +169,7 @@ fun MemoPousseApp(model: CaptureViewModel, app: com.nikodindon.memopousse.MemoPo
             val contentModifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
             when {
                 selected != null && showAnalysis -> CaptureAnalysisScreen(app, selected, { showAnalysis = false }, contentModifier)
-                screen == "reminders" -> com.nikodindon.memopousse.reminders.ReminderScreen(reminderModel, { screen = "settings" }, contentModifier)
+                screen == "reminders" -> com.nikodindon.memopousse.reminders.ReminderScreen(reminderModel, { screen = "settings" }, contentModifier, app.reminderDelivery)
                 screen == "backup" -> BackupScreen(backupModel, { screen = "settings" }, contentModifier)
                 screen == "review" -> ReviewArea(reviewModel, notes, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier,daily=dailyModel)
                 screen == "audio" -> AudioScreen(app, locale, audioFocus, { id -> selectedId = id; showAnalysis = false; screen = "memory" }, contentModifier)
