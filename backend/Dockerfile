@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MEMOPOUSSE_DATABASE_PATH=/data/memopousse.sqlite3
 WORKDIR /service
 COPY pyproject.toml ./
